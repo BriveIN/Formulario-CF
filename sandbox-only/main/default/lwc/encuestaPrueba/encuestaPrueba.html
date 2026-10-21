@@ -1,0 +1,48 @@
+<template>
+    <lightning-card title="Enviar encuesta de prueba" icon-name="standard:email">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium contenido">
+            <p class="slds-m-bottom_small">
+                Manda la encuesta de <strong>Mes 3</strong> a tu correo para ver cómo llega y cómo se llena. El correo sale de
+                <strong>clientesfelices@brivesoluciones.com</strong> con datos de prueba; no se envía nada a clientes.
+            </p>
+
+            <lightning-input
+                type="email"
+                label="Correo de Brivé"
+                placeholder="nombre.apellido@brivesoluciones.com"
+                value={correo}
+                required
+                onchange={manejarCambio}
+                onkeyup={manejarTecla}
+            ></lightning-input>
+
+            <div class="slds-m-top_small">
+                <lightning-button
+                    variant="brand"
+                    label={textoBoton}
+                    disabled={botonDeshabilitado}
+                    onclick={enviar}
+                ></lightning-button>
+            </div>
+
+            <template lwc:if={error}>
+                <div class="slds-m-top_medium slds-text-color_error" role="alert">{error}</div>
+            </template>
+
+            <template lwc:if={resultado}>
+                <div class="slds-m-top_medium slds-box slds-theme_success" role="status">
+                    <p><strong>Enviada a {resultado.correo}.</strong></p>
+                    <p class="slds-m-top_x-small">
+                        Si no la ves, revisa spam. También puedes abrir el enlace directo:
+                        <a href={resultado.enlace} target="_blank" rel="noopener noreferrer">abrir la encuesta</a>.
+                    </p>
+                </div>
+            </template>
+
+            <p class="slds-m-top_medium slds-text-body_small slds-text-color_weak">
+                Solo funciona en sandbox, solo a correos @brivesoluciones.com, y tiene un tope de envíos por hora.
+                Cada envío crea una encuesta nueva (un registro y un enlace propios), así que puedes probar las veces que quieras.
+            </p>
+        </div>
+    </lightning-card>
+</template>

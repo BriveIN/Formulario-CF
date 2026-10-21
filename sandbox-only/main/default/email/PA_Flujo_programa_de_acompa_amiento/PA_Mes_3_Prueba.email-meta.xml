@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <encodingKey>ISO-8859-1</encodingKey>
+    <name>PA Mes 3 Prueba</name>
+    <style>none</style>
+    <subject>[PRUEBA] ¡Validemos tu avance {!Programa_de_Acompa_amiento__c.CuentaAsociada__c}!</subject>
+    <textOnly>¡Hola {!Programa_de_Acompa_amiento__c.Contacto__c}!
+
+Queremos asegurarnos de que se cumplan los objetivos de {!Programa_de_Acompa_amiento__c.CuentaAsociada__c} con nuestras soluciones.
+
+Por favor, tómate un momento para compartirnos cómo vamos hasta el momento:
+
+Compartir: {!Programa_de_Acompa_amiento__c.Enlace_Encuesta__c}
+
+
+
+Tus comentarios son muy valiosos, nos ayudan a mejorar y hacer que tu experiencia sea extraordinaria.
+
+Saludos.
+
+
+
+Síguenos en brivesoluciones.com
+
+Argentina: +54 11 5273 4058​
+Colombia: +57 601 756 4127​
+Chile: +56 2 2958 9806​
+Guatemala: +502 2315 4253​
+El Salvador: +503 2113 0831​
+
+México: +52 55 4161 6880​
+Panamá: +507 836 7784​
+Puerto Rico: +1 787 945 0578​
+Rep. Dominicana: +1 829 946 6355​
+
+Whatsapp Internacional​
++52 55 5385 8580</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

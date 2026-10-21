@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Perfil del guest user del sitio "Encuestas de calidad". Solo da acceso a EncuestaController, la única puerta
+  pública (ver docs/arquitectura.md, sección Seguridad). NO lleva permisos de objeto ni de campo: el Apex consulta
+  y guarda con AccessLevel.SYSTEM_MODE, y el único control de acceso es el token.
+
+  Si algún día se agrega un permiso aquí, recordar que un deploy de perfil solo SUMA: para quitar uno hay que
+  desplegarlo en false (o quitarlo desde Setup).
+-->
+<Profile xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>EncuestaController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <custom>true</custom>
+    <userLicense>Guest User License</userLicense>
+</Profile>

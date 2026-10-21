@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mejora__c</fullName>
+    <label>Qué mejorar / comentarios</label>
+    <description>Comentarios abiertos (Mes 3: qué mejorar; Mes 6: comentarios y recomendaciones).</description>
+    <type>LongTextArea</type>
+    <length>3000</length>
+    <visibleLines>4</visibleLines>
+    <required>false</required>
+</CustomField>

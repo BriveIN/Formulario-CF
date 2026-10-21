@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fecha_Envio__c</fullName>
+    <label>Fecha de envío</label>
+    <description>Cuándo salió el correo con el enlace.</description>
+    <type>DateTime</type>
+    <required>false</required>
+</CustomField>

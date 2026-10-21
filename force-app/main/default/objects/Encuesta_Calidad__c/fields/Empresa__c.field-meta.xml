@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Empresa__c</fullName>
+    <label>Empresa</label>
+    <description>Nombre de la cuenta al momento del envío (instantánea para reportes).</description>
+    <type>Text</type>
+    <length>255</length>
+    <required>false</required>
+</CustomField>

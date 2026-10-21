@@ -1,0 +1,14 @@
+.sfdx/
+.sf/
+.DS_Store
+*.log
+node_modules
+preview/dist/
+node_modules.nosync
+
+# generales
+.next/
+.vscode/
+.env*
+*.log
+node_modules.nosync/

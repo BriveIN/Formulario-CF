@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tipo_Respuesta__c</fullName>
+    <label>Tipo de respuesta</label>
+    <description>Cómo se captura. Las opciones de 'Opcion unica/multiple' salen del picklist del campo destino.</description>
+    <type>Picklist</type>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Texto</fullName>
+                <default>false</default>
+                <label>Texto</label>
+            </value>
+            <value>
+                <fullName>Texto largo</fullName>
+                <default>false</default>
+                <label>Texto largo</label>
+            </value>
+            <value>
+                <fullName>Correo</fullName>
+                <default>false</default>
+                <label>Correo</label>
+            </value>
+            <value>
+                <fullName>Opcion unica</fullName>
+                <default>false</default>
+                <label>Opcion unica</label>
+            </value>
+            <value>
+                <fullName>Opcion multiple</fullName>
+                <default>false</default>
+                <label>Opcion multiple</label>
+            </value>
+            <value>
+                <fullName>Escala</fullName>
+                <default>false</default>
+                <label>Escala</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <required>true</required>
+</CustomField>

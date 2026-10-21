@@ -1,0 +1,21 @@
+{
+  "name": "encuestas-calidad",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Encuestas de calidad (LWC) con visor local",
+  "scripts": {
+    "dev": "rollup -c -w",
+    "build": "rollup -c",
+    "test": "node --test scripts/encuestaUtil.test.mjs"
+  },
+  "devDependencies": {
+    "@lwc/rollup-plugin": "^9.4.3",
+    "@rollup/plugin-alias": "^6.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-replace": "^6.0.3",
+    "lwc": "^9.4.3",
+    "rollup": "^4.64.0",
+    "rollup-plugin-livereload": "^2.0.5",
+    "rollup-plugin-serve": "^3.0.0"
+  }
+}

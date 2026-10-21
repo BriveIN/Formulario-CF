@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Encuesta de calidad - Enviar pruebas</label>
+    <description>Solo sandbox. Permite usar la pestaña "Enviar encuesta de prueba". Aparte de este, quien quiera consultar las respuestas necesita "Encuesta de calidad - Interno".</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <classAccesses>
+        <apexClass>EncuestaPruebaController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <tabSettings>
+        <tab>Enviar_Encuesta_Prueba</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+</PermissionSet>

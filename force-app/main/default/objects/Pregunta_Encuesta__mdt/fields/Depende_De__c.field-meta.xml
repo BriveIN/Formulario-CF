@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Depende_De__c</fullName>
+    <label>Depende de (código)</label>
+    <description>DeveloperName de otra pregunta; la actual solo se muestra si esa respuesta es Depende_Valor__c.</description>
+    <type>Text</type>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <length>80</length>
+    <required>false</required>
+</CustomField>

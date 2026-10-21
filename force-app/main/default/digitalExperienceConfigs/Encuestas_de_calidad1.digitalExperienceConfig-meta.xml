@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DigitalExperienceConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Encuestas de calidad</label>
+    <site>
+        <urlPathPrefix>encuestas</urlPathPrefix>
+    </site>
+    <space>site/Encuestas_de_calidad1</space>
+</DigitalExperienceConfig>

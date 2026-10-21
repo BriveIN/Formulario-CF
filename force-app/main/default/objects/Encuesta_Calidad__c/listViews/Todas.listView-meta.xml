@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Todas</fullName>
+    <label>Todas las encuestas</label>
+    <filterScope>Everything</filterScope>
+    <columns>NAME</columns>
+    <columns>Empresa__c</columns>
+    <columns>Nombre_Completo__c</columns>
+    <columns>Tipo__c</columns>
+    <columns>Estatus__c</columns>
+    <columns>Recomendacion__c</columns>
+    <columns>Categoria_NPS__c</columns>
+    <columns>Consultor_Nombre__c</columns>
+    <columns>Fecha_Envio__c</columns>
+    <columns>Fecha_Respuesta__c</columns>
+</ListView>
