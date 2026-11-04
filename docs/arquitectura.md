@@ -214,6 +214,17 @@ flowchart LR
     F3 --> REP
 ```
 
+## Satisfacción en el negocio
+
+`EncuestaTrigger` (after insert, update, delete en `Encuesta__c`) llama a `EncuestaSatisfaccion`, que mantiene el porcentaje de satisfacción en el registro de origen de las express:
+
+- Se dispara solo cuando una encuesta pasa a `Contestada`, deja de estarlo o se borra. Las de programa (Mes 3, 6, 9) se ignoran: no tienen capacitación ni implementación.
+- **Promedio de promedios:** por registro, promedia el `Puntaje__c` de todas sus encuestas contestadas (cada asistente pesa igual) y lo multiplica por 10. Tres asistentes con 9, 8 y 8 dan 83.33 %.
+- Escribe en `Capacitaci_n__c.Satisfaccion_capacitacion__c` (sin decimales) o en `Delivery_y_Desarrollo__c.Satisfacion_del_Cliente__c` (2 decimales). Estos campos los leen reportes del negocio, como "Proyectos finalizados - Satisfacción".
+- Recalcula siempre con **todas** las encuestas contestadas del registro, no suma sobre el valor anterior; si una contestada cambia de estatus, de registro o se borra, el dato se corrige solo.
+- Si un registro se queda sin encuestas contestadas **no se borra su valor** (puede haber uno capturado a mano). Todo va en `SYSTEM_MODE` y, si el registro no se puede guardar (una regla de validación), solo deja un aviso en el log: nunca tira la respuesta del cliente.
+- Para llenar los que se contestaron antes del trigger, en Apex anónimo: `EncuestaSatisfaccion.recalcularTodo();` (sobrescribe el valor).
+
 ## Reglas de negocio
 
 - **Escala:** 5 estrellas con medias = 1 a 10. NPS: 9-10 Promotor, 7-8 Pasivo, 1-6 Detractor (`Categoria__c`). Frases positivas desde 8, de mejora por debajo.
@@ -244,7 +255,7 @@ Antes de migrar se analizó el código express de bi-tests (`EncuestaCE*`: ~5,00
 | Toques y candado de reenvío (hasta 3 envíos: días 0, 5 y 10, mínimo 5 días entre uno y otro) | Reenviar a quien no contesta | **No implementado por ahora.** Los campos `Numero_Toque__c` y el estatus `Reemplazada` ya existen en el modelo |
 | Job de estatus (`EncuestaCEEstatusJob`: "Sin respuesta" a los 3 días hábiles, caducar a los 15 días) | Mover el estatus por tiempo | **No implementado por ahora.** Hoy una encuesta vencida deja de servir al abrir el enlace, pero su estatus guardado no cambia |
 | Recuadro "Enviar encuesta" en Capacitación/Implementación, con asistentes adicionales (cada uno su enlace; nombre y cargo en el formulario) | Ruta de envío manual | **No implementado por ahora.** `Es_Adicional__c` existe; falta el campo para identificar al adicional sin contacto (su correo) y capturar nombre y cargo |
-| Satisfacción en el negocio (`EncuestaCETrigger` + `EncuestaCESatisfaccion`: promedio por capacitación/implementación → `Capacitaci_n__c.Satisfaccion_capacitacion__c`, `Delivery_y_Desarrollo__c.Satisfacion_del_Cliente__c`; y `Ultima_Encuesta__c`) | Alimentar campos del negocio | **Pendiente de decidir.** `Satisfacion_del_Cliente__c` lo usan los reportes "Proyectos finalizados - Satisfacción" e "Implementaciones finalizadas - satisfacc"; si las encuestas nuevas ya no lo llenan, esos reportes se quedan con el dato previo. Es un trigger pequeño (~170 líneas) que se puede agregar sobre `Encuesta__c` |
+| Satisfacción en el negocio (`EncuestaCETrigger` + `EncuestaCESatisfaccion` → `Capacitaci_n__c.Satisfaccion_capacitacion__c`, `Delivery_y_Desarrollo__c.Satisfacion_del_Cliente__c`) | Alimentar campos que leen los reportes del negocio | **Migrado** como `EncuestaTrigger` + `EncuestaSatisfaccion` (ver "Satisfacción en el negocio"). `Ultima_Encuesta__c` y `Estatus_Encuesta` no se migran: eran del recuadro de envío |
 | Panel interno y vista de la cuenta (`EncuestaCEPanelController`, `encuestaCePanel`, `encuestaCeExpressAnalisis`, `encuestaCeCuenta`: ~3,150 líneas) | Analítica | **No se migra.** Primero registros y reportes estándar; luego panel y dashboards nuevos sobre `Encuesta__c`/`Respuesta_Encuesta__c` (Fase 3) |
 | Herramienta de envío de prueba (`EncuestaCEEnviarController`, solo sandbox) | Mandar correo de prueba | Sigue en `sandbox-only/`, no desplegada en EvaTest |
 
@@ -255,10 +266,9 @@ Antes de migrar se analizó el código express de bi-tests (`EncuestaCE*`: ~5,00
 | Preguntas de Mes 3 / 6 / 9 | En validación (vienen del artifact de diseño) |
 | Preguntas y temas de las express | Migrados tal cual de bi-tests (`Aspecto_Encuesta_CE__mdt`, `Tema_Encuesta_CE__mdt`); revisar con el Centro de Especialidad |
 | Reportes por opción en Mes 3/6/9: `Valor_Texto__c` es texto largo y no se puede agrupar | Copiar la opción elegida a `Opcion__c` también en las preguntas OPCIONES (una línea en `EncuestaService.validar`) |
-| Migración de las 10 encuestas express históricas de bi-tests (ya están en `Encuesta__c`, sin sus respuestas por aspecto/tema) | Pendiente de decidir si se necesita |
+| Datos históricos de bi-tests | **No se migran**: son datos de prueba y se borran junto con `Encuesta_Calidad__c`, `Encuesta_CE__c` y `EncuestaCentralSync` |
 | Prototipo local (`preview/`): no incluye aún la pantalla `TEMAS` | Pendiente |
 | Tarjeta plegable de comentario (artifact) | Ya portada en `encuestaPasos` |
-| Satisfacción en Capacitación/Implementación (ver "Lo que quedó fuera") | Decidir si se mantiene |
 | Dashboards; retiro de `Encuesta_Calidad__c`, `Encuesta_CE__c`, `EncuestaCentralSync` en bi-tests | Fase 3 |
 | Flow de envío: Mes 3/6/9 (pasar `tipo` = "Mes 9" y plantilla) y express | Pendiente |
 | Prefijo del sitio en EvaTest: la org lo muestra como `encuestasvforcesite` | Verificar el enlace final antes de producción |

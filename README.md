@@ -55,7 +55,8 @@ Lo único que cambia entre encuestas son sus preguntas, y eso es **metadata**: a
 | Encuestas del programa de acompañamiento: Mes 3, Mes 6, Mes 9 | Desplegadas; **preguntas en validación** |
 | Encuestas express (Centro de Especialidad): Capacitación, Implementación, Proyecto (Fase 2) | Desplegadas y contestadas de punta a punta como anónimo en EvaTest |
 | Pantalla `TEMAS` (aspectos y, de cada uno, sus temas; una fila por elección para poder contar en reportes) | Desplegada |
-| Apex (`EncuestaService`, `EncuestaController`, `EncuestaDto`, `EncuestaFlowAction`) | 26 pruebas, 26/26 en EvaTest (`EncuestaService` 96 %) |
+| Apex (`EncuestaService`, `EncuestaController`, `EncuestaDto`, `EncuestaFlowAction`) y `EncuestaSatisfaccion` + `EncuestaTrigger` | 35 pruebas, 35/35 en EvaTest (`EncuestaService` 96 %, `EncuestaSatisfaccion` 100 %) |
+| Satisfacción de la capacitación/implementación (porcentaje que leen los reportes del negocio) | Se llena sola al contestar una express (trigger sobre `Encuesta__c`) |
 | Formulario único (`encuestaFormulario` → `encuestaPasos`) y sitio | Desplegado en EvaTest |
 | Flows de envío y plantillas de correo (Mes 3/6/9 y express) | **No se han tocado** (decisión: primero modelo y funcionalidad) |
 | Dashboards sobre los 2 objetos; retiro en bi-tests de `Encuesta_Calidad__c`, `Encuesta_CE__c` y `EncuestaCentralSync` | Fase 3 |
@@ -72,7 +73,8 @@ force-app/main/default/
 ├── objects/Encuesta_Definicion__mdt/ catálogo de encuestas (bienvenida, panel lateral, vigencia)
 ├── objects/Encuesta_Pregunta__mdt/   catálogo de preguntas (tipo OPCIONES/ESTRELLAS/MULTIPLE/TEMAS, orden, obligatoria, puntaje, JSON de la pantalla)
 ├── customMetadata/                   Mes 3 / 6 / 9 y Express Capacitación / Implementación / Proyecto
-├── classes/                          EncuestaService, EncuestaController, EncuestaDto, EncuestaFlowAction + pruebas
+├── classes/                          EncuestaService, EncuestaController, EncuestaDto, EncuestaFlowAction, EncuestaSatisfaccion + pruebas
+├── triggers/EncuestaTrigger          satisfacción de la capacitación/implementación al contestar una express
 ├── lwc/encuestaFormulario/           contenedor: token, Apex, avisos (vencida, contestada...)
 ├── lwc/encuestaPasos/ (+Estrellas, Frases, PasosUtil)   el formulario por pantallas
 └── permissionsets/                   lectura para usuarios internos
