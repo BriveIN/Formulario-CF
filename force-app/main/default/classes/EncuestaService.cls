@@ -380,6 +380,7 @@ public inherited sharing class EncuestaService {
                 return 'Selecciona una opción de la lista.';
             }
             fila.Valor_Texto__c = valor;
+            fila.Opcion__c = abreviar(valor, 255); // texto corto: el largo no se puede agrupar en reportes
             frasesPermitidas = valor;
         } else if (p.Tipo__c == 'MULTIPLE') {
             List<String> valores = textos(r.get('valores'));
@@ -397,6 +398,12 @@ public inherited sharing class EncuestaService {
                 return '"' + excluyente + '" no se combina con otras opciones.';
             }
             fila.Valor_Texto__c = String.join(valores, SEPARADOR);
+            // Una fila por opción elegida (`<clave>_opcion`) para poder contarlas en reportes estándar.
+            for (String v : new Set<String>(valores)) {
+                detalle.add(new Respuesta_Encuesta__c(
+                    Clave_Pregunta__c = p.Clave__c + '_opcion', Pregunta__c = fila.Pregunta__c, Opcion__c = abreviar(v, 255), Valor_Texto__c = v
+                ));
+            }
         } else if (p.Tipo__c == TIPO_TEMAS) {
             String errorTemas = validarTemas(p, cfg, r, fila, detalle, solucion);
             if (errorTemas != null) {

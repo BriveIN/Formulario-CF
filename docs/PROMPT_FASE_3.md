@@ -30,9 +30,9 @@ Fases 1 y 2 cerradas y subidas a `origin/main` (commit `a16849e`, más el de la 
 
 - `Encuesta__c`: una encuesta enviada **a una persona** (token, `Definicion__c` = nombre de la encuesta, `Estatus__c`, fechas, lookups Cuenta/Contacto/Programa/Capacitacion/Implementacion, `Especialista__c`, `Solucion__c`, `Referencia__c`, `Tipo_Servicio__c`, `Puntaje__c`, `Categoria__c` NPS, `Area_Proceso__c`). Fórmulas útiles ya existentes: `Nivel_Satisfaccion__c`, `Mes_Envio__c`, `Dias_Para_Contestar__c`, `Dias_Desde_Envio__c`, `Nombre_Comercial_de_la_Cuenta__c`.
 - `Respuesta_Encuesta__c` (master-detail): una fila por pregunta contestada (`Clave_Pregunta__c`, `Pregunta__c`, `Valor_Numerico__c`, `Valor_Texto__c`, `Frases__c`, `Comentario__c`) y, en la pantalla `TEMAS`, una fila por aspecto y por tema elegido (`Grupo__c`, `Opcion__c`, texto corto agrupable).
-- Claves de pregunta (`Clave_Pregunta__c`, se repiten entre encuestas): Mes 3 = `objetivos`, `sesion`, `ejecutivo`, `nps`; Mes 6 = `sesion`, `ejecutivo`, `necesidades`, `nps`; Mes 9 = `objetivos`, `siguiente`, `ejecutivo`, `nps`; express = `especialista` (1-10), `detalles` (aspectos, comentario), `detalles_aspecto` y `detalles_tema` (una fila por elección).
+- Claves de pregunta (`Clave_Pregunta__c`, se repiten entre encuestas): Mes 3 = `objetivos`, `sesion`, `ejecutivo`, `nps`; Mes 6 = `sesion`, `ejecutivo`, `necesidades`, `nps`; Mes 9 = `objetivos`, `siguiente`, `ejecutivo`, `nps`; express = `especialista` (1-10), `detalles` (aspectos, comentario), `detalles_aspecto` y `detalles_tema` (una fila por elección). Las MULTIPLE de Mes 6/9 agregan `<clave>_opcion` (p. ej. `necesidades_opcion`).
 - **Escala única 1 a 10** en todas las encuestas (no existe el 0). **Qué mide `Puntaje__c`:** en Mes 3/6/9 es solo el NPS (1-10); en las express es la calificación del especialista (1-10). No hay NPS (`Categoria__c`) en las express. NPS: 9-10 Promotor, 7-8 Pasivo, 1-6 Detractor. Las express se mandan a **varios asistentes del mismo registro**: cada uno es su propia `Encuesta__c`, y el promedio por capacitación/proyecto sale de agrupar por `Capacitacion__c`/`Implementacion__c`.
-- Los textos largos (`Valor_Texto__c`, `Frases__c`, `Comentario__c`) **no se pueden agrupar ni contar en reportes**; por eso existen `Grupo__c` y `Opcion__c`. Hoy en las preguntas OPCIONES (Sí/Parcialmente/No de Mes 3 y 9) la opción está solo en `Valor_Texto__c`: si el dashboard debe contarlas hay que copiarla también a `Opcion__c` (una línea en `EncuestaService.validar`).
+- Los textos largos (`Valor_Texto__c`, `Frases__c`, `Comentario__c`) **no se pueden agrupar ni contar en reportes**; por eso toda opción elegida va también en `Opcion__c` (texto corto): en las preguntas OPCIONES (Sí/Parcialmente/No de `objetivos`) en la misma fila; en las MULTIPLE (`necesidades`, `siguiente`) una fila `<clave>_opcion` por opción; en `TEMAS`, `detalles_aspecto`/`detalles_tema` con el aspecto en `Grupo__c`.
 
 ## Lo que NO existe todavía (afecta a los dashboards)
 
@@ -63,10 +63,9 @@ Hay además reportes viejos (2016-2025) y dashboards de 2023 sobre las encuestas
 
 ## Decisiones mías pendientes (pregúntame antes de decidir por mí)
 
-1. ¿Copiar la opción elegida a `Opcion__c` en las preguntas OPCIONES (para contarlas en reportes)?
-2. Estatus por tiempo: ¿job (como en bi-tests: "Sin respuesta" a los 3 días hábiles, caducar a los 15 días) o fórmula?
+1. Estatus por tiempo: ¿job (como en bi-tests: "Sin respuesta" a los 3 días hábiles, caducar a los 15 días) o fórmula?
 
-Ya resueltas: la satisfacción en el negocio se implementó (trigger) y **no se migran los históricos de bi-tests** (son de prueba y se borran).
+Ya resueltas: las opciones elegidas se pueden contar (`Opcion__c`), la satisfacción en el negocio se implementó (trigger) y **no se migran los históricos de bi-tests** (son de prueba y se borran).
 
 ## Fase 3: qué quiero y cómo empezar
 

@@ -97,6 +97,7 @@ private class EncuestaServiceTest {
         }
         Assert.areEqual(4, filas.size());
         Assert.areEqual('Sí', filas.get('objetivos').Valor_Texto__c);
+        Assert.areEqual('Sí', [SELECT Opcion__c FROM Respuesta_Encuesta__c WHERE Encuesta__c = :e.Id AND Clave_Pregunta__c = 'objetivos'].Opcion__c, 'La opción elegida también va en un texto corto agrupable');
         Assert.areEqual('Adopción del equipo', filas.get('objetivos').Frases__c);
         Assert.areEqual('Todo bien', filas.get('objetivos').Comentario__c);
         Assert.areEqual(7, filas.get('sesion').Valor_Numerico__c);
@@ -401,6 +402,10 @@ private class EncuestaServiceTest {
         base.put('necesidades', new Map<String, Object>{ 'valores' => new List<Object>{ 'Clima', 'NOM-035' } });
         Assert.isTrue(enviar(e.Token__c, base, null).exito);
         Assert.areEqual('Clima;NOM-035', [SELECT Valor_Texto__c FROM Respuesta_Encuesta__c WHERE Encuesta__c = :e.Id AND Clave_Pregunta__c = 'necesidades'].Valor_Texto__c);
+        List<Respuesta_Encuesta__c> opciones = [SELECT Opcion__c FROM Respuesta_Encuesta__c WHERE Encuesta__c = :e.Id AND Clave_Pregunta__c = 'necesidades_opcion' ORDER BY Opcion__c];
+        Assert.areEqual(2, opciones.size(), 'Una fila por opción elegida, para contarlas en reportes');
+        Assert.areEqual('Clima', opciones[0].Opcion__c);
+        Assert.areEqual('NOM-035', opciones[1].Opcion__c);
 
         Encuesta__c reemplazada = crearEncuesta('Mes 3');
         update new Encuesta__c(Id = reemplazada.Id, Estatus__c = 'Reemplazada');

@@ -96,7 +96,8 @@ sandbox-only/                         SOLO sandbox: pestaña "Enviar encuesta de
 
 - **Promedio de la calificación del especialista:** `Respuesta_Encuesta__c` con `Clave_Pregunta__c = especialista`, agrupado por `Encuesta__r.Definicion__c` o `Encuesta__r.Especialista__c`; promedio de `Valor_Numerico__c` (o `Encuesta__c.Puntaje__c`). Las express se mandan a varios asistentes: cada uno es su propia `Encuesta__c`, así que el promedio por capacitación o proyecto sale de agrupar por `Capacitacion__c` / `Implementacion__c`.
 - **Cuántas veces eligieron un aspecto o un tema:** `Clave_Pregunta__c = detalles_aspecto` o `detalles_tema`; contar filas agrupando por `Grupo__c` y `Opcion__c`.
-- Los campos de texto largo (`Valor_Texto__c`, `Frases__c`, `Comentario__c`) **no se pueden agrupar** en reportes; por eso las elecciones de aspectos y temas van también en `Grupo__c` y `Opcion__c` (texto corto).
+- **Contar opciones** (Sí/Parcialmente/No de `objetivos`, o cada necesidad de `necesidades`/`siguiente`): en las preguntas OPCIONES la opción va en `Opcion__c` de la misma fila; en las MULTIPLE hay una fila `<clave>_opcion` por cada opción elegida (agrupar por `Opcion__c`).
+- Los campos de texto largo (`Valor_Texto__c`, `Frases__c`, `Comentario__c`) **no se pueden agrupar** en reportes; por eso toda elección va también en `Opcion__c` (texto corto) y, en los temas, el aspecto en `Grupo__c`.
 
 ## Comandos
 

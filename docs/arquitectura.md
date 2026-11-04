@@ -93,7 +93,7 @@ erDiagram
 | Pieza | Qué guarda |
 |---|---|
 | `Encuesta__c` | Una encuesta enviada **a una persona**: `Token__c`, `Definicion__c` (nombre de la encuesta: "Mes 3", "Express Proyecto"), `Estatus__c`, fechas, lookups a Cuenta, Contacto y al registro de origen (`Programa__c`, `Capacitacion__c` o `Implementacion__c`), instantáneas al crearla (`Especialista__c`, `Solucion__c`, `Referencia__c`, `Tipo_Servicio__c`, `Objetivos_Compra__c`), `Puntaje__c`, `Categoria__c` (NPS), `Nombre_Respondiente__c`. `Es_Adicional__c` y `Numero_Toque__c` existen pero **aún no se usan** (ver "Lo que quedó fuera"). |
-| `Respuesta_Encuesta__c` | Una fila por pregunta **contestada**: `Clave_Pregunta__c`, `Pregunta__c` (texto vigente al contestar), `Valor_Numerico__c` (estrellas 1-10), `Valor_Texto__c` (opción / opciones con `;`), `Frases__c`, `Comentario__c`. En la pantalla `TEMAS` además una fila por aspecto y por tema elegido (`Grupo__c`, `Opcion__c`). Master-detail de `Encuesta__c`. |
+| `Respuesta_Encuesta__c` | Una fila por pregunta **contestada**: `Clave_Pregunta__c`, `Pregunta__c` (texto vigente al contestar), `Valor_Numerico__c` (estrellas 1-10), `Valor_Texto__c` (opción / opciones con `;`), `Frases__c`, `Comentario__c`. Toda opción elegida se copia a `Opcion__c` (texto corto, agrupable): en OPCIONES en la misma fila; en MULTIPLE una fila `<clave>_opcion` por opción; en `TEMAS` una fila por aspecto y por tema (`Grupo__c`, `Opcion__c`). Master-detail de `Encuesta__c`. |
 | `Encuesta_Definicion__mdt` | Una encuesta del catálogo: título, bienvenida, panel lateral, área, **origen** (`Programa`, `Capacitacion`, `Implementacion`), etiqueta del servicio, días de vigencia, `Activa__c`. |
 | `Encuesta_Pregunta__mdt` | Una pantalla: `Definicion__c` (DeveloperName), `Clave__c`, `Tipo__c` (OPCIONES / ESTRELLAS / MULTIPLE / TEMAS), `Orden__c`, `Obligatoria__c`, `Entra_En_Puntaje__c`, `Es_Nps__c`, `Config__c` (JSON). |
 
@@ -265,7 +265,7 @@ Antes de migrar se analizó el código express de bi-tests (`EncuestaCE*`: ~5,00
 |---|---|
 | Preguntas de Mes 3 / 6 / 9 | En validación (vienen del artifact de diseño) |
 | Preguntas y temas de las express | Migrados tal cual de bi-tests (`Aspecto_Encuesta_CE__mdt`, `Tema_Encuesta_CE__mdt`); revisar con el Centro de Especialidad |
-| Reportes por opción en Mes 3/6/9: `Valor_Texto__c` es texto largo y no se puede agrupar | Copiar la opción elegida a `Opcion__c` también en las preguntas OPCIONES (una línea en `EncuestaService.validar`) |
+| Reportes por opción en Mes 3/6/9 | **Resuelto**: `Opcion__c` en OPCIONES y una fila `<clave>_opcion` por opción en MULTIPLE |
 | Datos históricos de bi-tests | **No se migran**: son datos de prueba y se borran junto con `Encuesta_Calidad__c`, `Encuesta_CE__c` y `EncuestaCentralSync` |
 | Prototipo local (`preview/`): no incluye aún la pantalla `TEMAS` | Pendiente |
 | Tarjeta plegable de comentario (artifact) | Ya portada en `encuestaPasos` |
