@@ -132,8 +132,11 @@
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
+        <comment>Página con formularios dinámicos: muestra solo los campos que la respuesta tiene llenos.</comment>
+        <content>Respuesta_Encuesta_Pagina_de_registro</content>
         <formFactor>Large</formFactor>
-        <type>Default</type>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>

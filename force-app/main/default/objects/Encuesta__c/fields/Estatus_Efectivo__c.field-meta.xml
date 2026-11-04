@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Estatus_Efectivo__c</fullName>
+    <description>Estatus para reportes: igual a Estatus__c, pero "Vencida" cuando una Enviada ya pasó su fecha de expiración.</description>
+    <externalId>false</externalId>
+    <formula>IF(Vencida__c, &quot;Vencida&quot;, Estatus__c)</formula>
+    <label>Estatus efectivo</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
