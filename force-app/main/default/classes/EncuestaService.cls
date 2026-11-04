@@ -1,191 +1,207 @@
 /**
- * @description Lógica de negocio de las encuestas de calidad (Mes 3, Mes 6...).
+ * @description Lógica de todas las encuestas (Mes 3, Mes 6, Mes 9...). Un solo servicio para todas.
  *
- * Responsabilidades:
- *  1. Crear la encuesta de un cliente con su token y los datos precargados.
- *  2. Resolver un token a la vista que pinta el formulario (preguntas + valores precargados).
- *  3. Validar y guardar las respuestas del cliente.
+ * Modelo:
+ *  - `Encuesta__c`: una encuesta enviada a un cliente (token, datos precargados, estatus, puntaje).
+ *  - `Respuesta_Encuesta__c`: una fila por pregunta contestada. No hay campos vacíos por encuestas que no aplican.
+ *  - `Encuesta_Definicion__mdt` / `Encuesta_Pregunta__mdt`: el catálogo. Agregar o cambiar una encuesta es metadata, no código.
  *
- * Diseño:
- *  - Las preguntas NO están escritas aquí: viven en el custom metadata `Pregunta_Encuesta__mdt`.
- *    Cada pregunta apunta a un campo de `Encuesta_Calidad__c` (Campo_Destino__c), así los dashboards
- *    pueden usar campos reales. Para agregar una pregunta basta un registro de metadata y un campo.
- *  - La clase es `inherited sharing`: hereda el modo de quien la llama. `EncuestaController`
- *    (sin sharing, porque lo invoca el guest user) la usa con token; los procesos internos la usan con sharing.
- *  - Toda validación se repite aquí aunque el LWC ya valide: el navegador nunca es de fiar.
- *
- * NPS (referencia para dashboards): la pregunta de recomendación usa la escala 1 a 10 del formulario original.
- *  - Promotor: 9 o 10 · Pasivo: 7 u 8 · Detractor: 1 a 6.
- *  - % NPS = % promotores - % detractores. Los cortes viven en la fórmula `Encuesta_Calidad__c.Categoria_NPS__c`;
- *    si Power BI usaba otros, cambiarlos ahí y no en los dashboards.
- *
- * @see EncuestaController punto de entrada público (LWC)
- * @see EncuestaDto contrato con el front-end
+ * Escala: 5 estrellas con medias = 1 a 10. NPS: 9-10 Promotor, 7-8 Pasivo, 1-6 Detractor.
+ * Todo el acceso va en SYSTEM_MODE: el cliente es un guest user y el único control de acceso es el token.
  */
 public inherited sharing class EncuestaService {
     public static final String ESTATUS_PENDIENTE = 'Pendiente';
     public static final String ESTATUS_ENVIADA = 'Enviada';
     public static final String ESTATUS_CONTESTADA = 'Contestada';
     public static final String ESTATUS_EXPIRADA = 'Expirada';
-    /** Había un enlace sin contestar y se mandó uno más nuevo: el viejo deja de servir. */
     public static final String ESTATUS_REEMPLAZADA = 'Reemplazada';
-
-    /** Días que un enlace acepta respuestas si no se indica otra cosa. */
     public static final Integer DIAS_VIGENCIA_DEFAULT = 30;
-
-    private static final Pattern CORREO_VALIDO = Pattern.compile('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
-    private static final String SEPARADOR_MULTI = ';';
+    /** Tipo de pantalla: aspectos y, de cada uno elegido, sus temas (hasta `maxTemas`). Ver `validarTemas`. */
+    public static final String TIPO_TEMAS = 'TEMAS';
+    private static final Integer MAX_TEMAS_DEFAULT = 2;
+    public static final String RUTA_SITIO = '/encuestas';
+    /** Desde este puntaje (4 estrellas) se ofrecen frases positivas; por debajo, de mejora. */
+    @TestVisible private static final Integer CORTE_POSITIVO = 8;
+    private static final Integer MAX_COMENTARIO = 3000;
+    private static final Integer MAX_NOMBRE = 120;
+    private static final String SEPARADOR = ';';
+    private static final List<String> MESES = new List<String>{
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+    };
 
     public class EncuestaException extends Exception {}
 
     // ------------------------------------------------------------------ Creación
 
-    /**
-     * @description Genera un token aleatorio de 64 caracteres hexadecimales (256 bits).
-     * Es el único secreto del enlace, por eso sale de `Crypto` y no de `Math.random()`.
-     * @return Token listo para guardar en `Token__c`.
-     */
     public static String generarToken() {
         return EncodingUtil.convertToHex(Crypto.generateAesKey(256));
     }
 
-    /** Ruta del sitio de Experience Cloud donde vive el formulario (ver docs/arquitectura.md). */
-    public static final String RUTA_SITIO = '/encuestas';
-
-    /**
-     * @description Arma el enlace público de una encuesta.
-     * El dominio se deriva del propio org (`mi-dominio.my.salesforce.com` -> `mi-dominio.my.site.com`), así el
-     * mismo código sirve en sandbox y en producción. Si algún día el sitio usa un dominio propio, cambiar aquí.
-     * @param token Valor de `Encuesta_Calidad__c.Token__c`.
-     * @return URL completa, p. ej. https://brive.my.site.com/encuestas/?t=...
-     */
     public static String urlEncuesta(String token) {
         String host = URL.getOrgDomainUrl().getHost().replace('.my.salesforce.com', '.my.site.com');
         return 'https://' + host + RUTA_SITIO + '/?t=' + token;
     }
 
-    /** Resultado de crear encuestas en bloque: las que salieron bien y el motivo de las que no. */
     public class ResultadoCreacion {
-        /** Id del programa -> encuesta vigente (nueva o reutilizada). */
-        public Map<Id, Encuesta_Calidad__c> encuestas = new Map<Id, Encuesta_Calidad__c>();
-        /** Id del programa -> motivo por el que no se pudo crear. */
+        /** Id del registro de origen (programa, capacitación o implementación) -> encuesta vigente (nueva o reutilizada). */
+        public Map<Id, Encuesta__c> encuestas = new Map<Id, Encuesta__c>();
         public Map<Id, String> errores = new Map<Id, String>();
     }
 
+    /** De dónde sale la encuesta (`Encuesta_Definicion__mdt.Origen__c`). */
+    public static final String ORIGEN_PROGRAMA = 'Programa';
+    public static final String ORIGEN_CAPACITACION = 'Capacitacion';
+    public static final String ORIGEN_IMPLEMENTACION = 'Implementacion';
+
+    /** Origen -> campo de `Encuesta__c` que guarda el Id del registro de origen. */
+    private static final Map<String, String> CAMPO_ORIGEN = new Map<String, String>{
+        ORIGEN_PROGRAMA => 'Programa__c', ORIGEN_CAPACITACION => 'Capacitacion__c', ORIGEN_IMPLEMENTACION => 'Implementacion__c'
+    };
+    /** Origen -> objeto del que se leen los datos. */
+    private static final Map<String, String> OBJETO_ORIGEN = new Map<String, String>{
+        ORIGEN_PROGRAMA => 'Programa_de_Acompa_amiento__c', ORIGEN_CAPACITACION => 'Capacitaci_n__c', ORIGEN_IMPLEMENTACION => 'Delivery_y_Desarrollo__c'
+    };
+    /** Origen -> campos que se leen del registro (SOQL dinámico: el objeto y sus campos no se validan al compilar). */
+    private static final Map<String, String> CAMPOS_ORIGEN = new Map<String, String>{
+        ORIGEN_PROGRAMA => 'Id, CuentaAsociada__c, Contacto__c, Contacto__r.Email, Propietario__r.Name, SolucionAdquirida__c, ObjetivosCompra__c',
+        ORIGEN_CAPACITACION => 'Id, Name, Cuenta_Comercial__c, Contacto__c, Contacto__r.Email, Responsable_de_la_Capacitaci_n__c, Soluci_n_Adquirida__c, Tipo_de_sesion__c',
+        ORIGEN_IMPLEMENTACION => 'Id, Name, Cuenta_Comercial__c, Contacto__c, Contacto__r.Email, Responsable_de_la_Implementaci_n__c, Soluci_n_adquirida__c'
+    };
+    private static final Map<String, String> NOMBRE_ORIGEN = new Map<String, String>{
+        ORIGEN_PROGRAMA => 'El programa', ORIGEN_CAPACITACION => 'La capacitación', ORIGEN_IMPLEMENTACION => 'La implementación'
+    };
+
     /**
-     * @description Crea (sin enviar) la encuesta de un programa de acompañamiento, precargando
-     * empresa, contacto, correo y consultor desde el programa.
-     * @param programaId Id de `Programa_de_Acompa_amiento__c`.
-     * @param tipo Valor de `Encuesta_Calidad__c.Tipo__c` (p. ej. "Mes 3").
-     * @param diasVigencia Días de vida del enlace; null usa `DIAS_VIGENCIA_DEFAULT`.
-     * @return La encuesta insertada, con Token__c y Estatus__c = Pendiente.
-     * @throws EncuestaException si el programa no existe o no tiene contacto con correo.
+     * @description Devuelve la encuesta vigente de cada programa para la definición dada (por su nombre, p. ej. "Mes 3"),
+     * reutilizando una Pendiente/Enviada sin vencer, salvo `forzarNueva`. Un programa con problemas no detiene a los demás.
      */
-    public static Encuesta_Calidad__c crearParaPrograma(Id programaId, String tipo, Integer diasVigencia) {
-        List<Programa_de_Acompa_amiento__c> programas = consultarProgramas(new Set<Id>{ programaId });
-        if (programas.isEmpty()) {
-            throw new EncuestaException('No se encontró el programa de acompañamiento ' + programaId);
-        }
-        Encuesta_Calidad__c encuesta = construir(programas[0], tipo, diasVigencia);
-        Database.insert(encuesta, AccessLevel.SYSTEM_MODE);
-        return encuesta;
+    public static ResultadoCreacion obtenerOCrearParaProgramas(Set<Id> programaIds, String definicion, Integer diasVigencia, Boolean forzarNueva) {
+        return obtenerOCrear(programaIds, definicion, new Set<String>{ ORIGEN_PROGRAMA }, diasVigencia, forzarNueva);
     }
 
     /**
-     * @description Versión en bloque y tolerante para el flow del correo: devuelve la encuesta vigente de cada
-     * programa, reutilizando una existente (Pendiente o Enviada y sin vencer) para que, si el flow corre dos veces
-     * el mismo día, no se duplique ni cambie el enlace. Un programa con problemas (sin contacto, sin correo) NO
-     * detiene a los demás: queda en `errores`.
-     *
-     * Las consultas y el DML van en SYSTEM_MODE: este código lo invoca un flow programado, sin un usuario con
-     * permisos sobre `Encuesta_Calidad__c`.
-     *
-     * @param programaIds Programas a los que enviar la encuesta.
-     * @param tipo "Mes 3" o "Mes 6".
-     * @param diasVigencia Días de vida del enlace nuevo; null usa `DIAS_VIGENCIA_DEFAULT`.
-     * @return Encuestas por programa y errores por programa.
+     * @description Igual que `obtenerOCrearParaProgramas` pero para las encuestas express: parte de capacitaciones o
+     * implementaciones/proyectos (la definición dice cuál: `Origen__c`). Contacto, cuenta, especialista (responsable), solución
+     * y nombre del registro salen del propio registro. Un Id que no es del tipo de la definición queda en `errores`.
      */
-    public static ResultadoCreacion obtenerOCrearParaProgramas(Set<Id> programaIds, String tipo, Integer diasVigencia) {
-        return obtenerOCrearParaProgramas(programaIds, tipo, diasVigencia, false);
+    public static ResultadoCreacion obtenerOCrearParaRegistros(Set<Id> registroIds, String definicion, Integer diasVigencia, Boolean forzarNueva) {
+        return obtenerOCrear(registroIds, definicion, new Set<String>{ ORIGEN_CAPACITACION, ORIGEN_IMPLEMENTACION }, diasVigencia, forzarNueva);
     }
 
-    /**
-     * @description Igual que la anterior, pero con `forzarNueva = true` NO reutiliza nada: cada programa recibe
-     * una encuesta nueva (con su propio enlace y su propio registro). Lo usa la herramienta de pruebas, donde cada
-     * envío debe ser independiente. El flow real usa `false` para que una corrida repetida no duplique encuestas.
-     * Las encuestas anteriores no se tocan: siguen existiendo y sus enlaces siguen vigentes.
-     */
-    public static ResultadoCreacion obtenerOCrearParaProgramas(Set<Id> programaIds, String tipo, Integer diasVigencia, Boolean forzarNueva) {
+    private static ResultadoCreacion obtenerOCrear(Set<Id> ids, String definicion, Set<String> origenesPermitidos, Integer diasVigencia, Boolean forzarNueva) {
         ResultadoCreacion resultado = new ResultadoCreacion();
-
-        // 1) Reutilizar lo vigente (salvo que se pida una nueva)
-        if (forzarNueva != true) {
-            List<Encuesta_Calidad__c> vigentes = (List<Encuesta_Calidad__c>) Database.queryWithBinds(
-                'SELECT Id, Token__c, Programa__c, Estatus__c FROM Encuesta_Calidad__c ' +
-                'WHERE Programa__c IN :ids AND Tipo__c = :tipo AND Estatus__c IN (:pendiente, :enviada) ' +
-                'AND (Fecha_Expiracion__c = NULL OR Fecha_Expiracion__c > :ahora) ORDER BY CreatedDate DESC',
+        Encuesta_Definicion__mdt def = definicionPorNombre(definicion);
+        if (def == null || def.Activa__c != true || !origenesPermitidos.contains(def.Origen__c)) {
+            for (Id id : ids) {
+                resultado.errores.put(id, 'La encuesta "' + definicion + '" no existe o no está activa.');
+            }
+            return resultado;
+        }
+        String origen = def.Origen__c;
+        String campoOrigen = CAMPO_ORIGEN.get(origen);
+        String objeto = OBJETO_ORIGEN.get(origen);
+        Set<Id> deOtroTipo = new Set<Id>();
+        Set<Id> propios = new Set<Id>();
+        for (Id id : ids) {
+            if (id.getSObjectType().getDescribe().getName() == objeto) {
+                propios.add(id);
+            } else {
+                deOtroTipo.add(id);
+            }
+        }
+        for (Id id : deOtroTipo) {
+            resultado.errores.put(id, 'La encuesta "' + definicion + '" no corresponde a este tipo de registro.');
+        }
+        if (forzarNueva != true && !propios.isEmpty()) {
+            for (Encuesta__c e : (List<Encuesta__c>) Database.queryWithBinds(
+                'SELECT Id, Token__c, Estatus__c, ' + campoOrigen + ' FROM Encuesta__c WHERE ' + campoOrigen + ' IN :ids AND Definicion__c = :def ' +
+                'AND Estatus__c IN (:pendiente, :enviada) AND (Fecha_Expiracion__c = NULL OR Fecha_Expiracion__c > :ahora) ORDER BY CreatedDate DESC',
                 new Map<String, Object>{
-                    'ids' => programaIds, 'tipo' => tipo, 'pendiente' => ESTATUS_PENDIENTE,
+                    'ids' => propios, 'def' => def.MasterLabel, 'pendiente' => ESTATUS_PENDIENTE,
                     'enviada' => ESTATUS_ENVIADA, 'ahora' => Datetime.now()
-                },
-                AccessLevel.SYSTEM_MODE
-            );
-            for (Encuesta_Calidad__c e : vigentes) {
-                if (!resultado.encuestas.containsKey(e.Programa__c)) { // la más reciente gana
-                    resultado.encuestas.put(e.Programa__c, e);
+                }, AccessLevel.SYSTEM_MODE
+            )) {
+                Id registroId = (Id) e.get(campoOrigen);
+                if (!resultado.encuestas.containsKey(registroId)) {
+                    resultado.encuestas.put(registroId, e);
                 }
             }
         }
-
-        // 2) Crear las que faltan
-        Set<Id> faltantes = new Set<Id>(programaIds);
+        Set<Id> faltantes = new Set<Id>(propios);
         faltantes.removeAll(resultado.encuestas.keySet());
-        List<Encuesta_Calidad__c> nuevas = new List<Encuesta_Calidad__c>();
-        Map<Id, Programa_de_Acompa_amiento__c> porId = new Map<Id, Programa_de_Acompa_amiento__c>(consultarProgramas(faltantes));
-        for (Id programaId : faltantes) {
-            if (!porId.containsKey(programaId)) {
-                resultado.errores.put(programaId, 'No se encontró el programa de acompañamiento.');
-                continue;
-            }
-            try {
-                nuevas.add(construir(porId.get(programaId), tipo, diasVigencia));
-            } catch (EncuestaException e) {
-                resultado.errores.put(programaId, e.getMessage());
+        if (faltantes.isEmpty()) {
+            return resultado;
+        }
+        Map<Id, SObject> registros = new Map<Id, SObject>(Database.queryWithBinds(
+            'SELECT ' + CAMPOS_ORIGEN.get(origen) + ' FROM ' + objeto + ' WHERE Id IN :ids',
+            new Map<String, Object>{ 'ids' => faltantes }, AccessLevel.SYSTEM_MODE
+        ));
+        Integer dias = diasVigencia != null ? diasVigencia : (def.Dias_Vigencia__c != null ? def.Dias_Vigencia__c.intValue() : DIAS_VIGENCIA_DEFAULT);
+        List<Encuesta__c> nuevas = new List<Encuesta__c>();
+        for (Id registroId : faltantes) {
+            SObject r = registros.get(registroId);
+            SObject contacto = r?.getSObject('Contacto__r');
+            if (r == null) {
+                resultado.errores.put(registroId, 'No se encontró el registro.');
+            } else if (r.get('Contacto__c') == null || String.isBlank((String) contacto?.get('Email'))) {
+                resultado.errores.put(registroId, NOMBRE_ORIGEN.get(origen) + ' no tiene un contacto con correo electrónico.');
+            } else {
+                nuevas.add(armarEncuesta(origen, r, def, dias));
             }
         }
         if (!nuevas.isEmpty()) {
             Database.insert(nuevas, AccessLevel.SYSTEM_MODE);
-            for (Encuesta_Calidad__c e : nuevas) {
-                resultado.encuestas.put(e.Programa__c, e);
+            for (Encuesta__c e : nuevas) {
+                resultado.encuestas.put((Id) e.get(campoOrigen), e);
             }
-            reemplazarAnteriores(nuevas, tipo);
+            reemplazarAnteriores(nuevas, def.MasterLabel, campoOrigen);
         }
         return resultado;
     }
 
-    /**
-     * Cuando se manda un enlace nuevo, el anterior del mismo cliente y del mismo mes (tipo) y sin contestar deja de
-     * servir: pasa a "Reemplazada". Así nadie puede contestar dos veces ni dejar un enlace viejo abierto que cuente
-     * doble en el NPS. Se usa un estatus propio (y no "Expirada") para que, al medir la tasa de respuesta, una
-     * encuesta reemplazada no cuente como un cliente que no contestó. Las ya contestadas no se tocan.
-     */
-    private static void reemplazarAnteriores(List<Encuesta_Calidad__c> nuevas, String tipo) {
-        Set<Id> programas = new Set<Id>();
+    /** Arma (sin insertar) la encuesta de un registro de origen con los datos que se precargan. */
+    private static Encuesta__c armarEncuesta(String origen, SObject r, Encuesta_Definicion__mdt def, Integer dias) {
+        Encuesta__c e = new Encuesta__c(
+            Token__c = generarToken(), Definicion__c = def.MasterLabel, Area_Proceso__c = def.Area__c, Estatus__c = ESTATUS_PENDIENTE,
+            Origen_Objeto__c = OBJETO_ORIGEN.get(origen), Contacto__c = (Id) r.get('Contacto__c'),
+            Fecha_Expiracion__c = Datetime.now().addDays(dias)
+        );
+        e.put(CAMPO_ORIGEN.get(origen), r.Id);
+        if (origen == ORIGEN_PROGRAMA) {
+            e.Cuenta__c = (Id) r.get('CuentaAsociada__c');
+            e.Especialista__c = (String) r.getSObject('Propietario__r')?.get('Name');
+            e.Solucion__c = (String) r.get('SolucionAdquirida__c');
+            e.Objetivos_Compra__c = (String) r.get('ObjetivosCompra__c');
+        } else if (origen == ORIGEN_CAPACITACION) {
+            e.Cuenta__c = (Id) r.get('Cuenta_Comercial__c');
+            e.Especialista__c = (String) r.get('Responsable_de_la_Capacitaci_n__c');
+            e.Solucion__c = (String) r.get('Soluci_n_Adquirida__c');
+            e.Referencia__c = abreviar((String) r.get('Name'), 255);
+            e.Tipo_Servicio__c = (String) r.get('Tipo_de_sesion__c');
+        } else {
+            e.Cuenta__c = (Id) r.get('Cuenta_Comercial__c');
+            e.Especialista__c = (String) r.get('Responsable_de_la_Implementaci_n__c');
+            e.Solucion__c = (String) r.get('Soluci_n_adquirida__c');
+            e.Referencia__c = abreviar((String) r.get('Name'), 255);
+        }
+        return e;
+    }
+
+    /** El enlace anterior del mismo registro y encuesta, sin contestar, deja de servir ("Reemplazada", no "Expirada"). */
+    private static void reemplazarAnteriores(List<Encuesta__c> nuevas, String definicion, String campoOrigen) {
+        Set<Id> origenes = new Set<Id>();
         Set<Id> idsNuevas = new Set<Id>();
-        for (Encuesta_Calidad__c e : nuevas) {
-            programas.add(e.Programa__c);
+        for (Encuesta__c e : nuevas) {
+            origenes.add((Id) e.get(campoOrigen));
             idsNuevas.add(e.Id);
         }
-        List<Encuesta_Calidad__c> anteriores = (List<Encuesta_Calidad__c>) Database.queryWithBinds(
-            'SELECT Id FROM Encuesta_Calidad__c WHERE Programa__c IN :programas AND Tipo__c = :tipo ' +
+        List<Encuesta__c> anteriores = (List<Encuesta__c>) Database.queryWithBinds(
+            'SELECT Id FROM Encuesta__c WHERE ' + campoOrigen + ' IN :origenes AND Definicion__c = :definicion ' +
             'AND Estatus__c IN (:pendiente, :enviada) AND Id NOT IN :idsNuevas',
-            new Map<String, Object>{
-                'programas' => programas, 'tipo' => tipo, 'pendiente' => ESTATUS_PENDIENTE,
-                'enviada' => ESTATUS_ENVIADA, 'idsNuevas' => idsNuevas
-            },
-            AccessLevel.SYSTEM_MODE
+            new Map<String, Object>{ 'origenes' => origenes, 'definicion' => definicion, 'pendiente' => ESTATUS_PENDIENTE,
+                'enviada' => ESTATUS_ENVIADA, 'idsNuevas' => idsNuevas }, AccessLevel.SYSTEM_MODE
         );
-        for (Encuesta_Calidad__c e : anteriores) {
+        for (Encuesta__c e : anteriores) {
             e.Estatus__c = ESTATUS_REEMPLAZADA;
         }
         if (!anteriores.isEmpty()) {
@@ -193,174 +209,348 @@ public inherited sharing class EncuestaService {
         }
     }
 
-    /** Programas con los datos que se precargan. SYSTEM_MODE por la misma razón que el resto del camino del flow. */
-    private static List<Programa_de_Acompa_amiento__c> consultarProgramas(Set<Id> ids) {
-        return (List<Programa_de_Acompa_amiento__c>) Database.queryWithBinds(
-            'SELECT Id, CuentaAsociada__c, CuentaAsociada__r.Name, Contacto__c, Contacto__r.Name, ' +
-            'Contacto__r.Email, Propietario__c, Propietario__r.Name FROM Programa_de_Acompa_amiento__c WHERE Id IN :ids',
-            new Map<String, Object>{ 'ids' => ids }, AccessLevel.SYSTEM_MODE
-        );
-    }
-
-    /** Arma (sin insertar) la encuesta de un programa; lanza EncuestaException si no hay a quién enviarla. */
-    private static Encuesta_Calidad__c construir(Programa_de_Acompa_amiento__c p, String tipo, Integer diasVigencia) {
-        if (p.Contacto__c == null || String.isBlank(p.Contacto__r.Email)) {
-            throw new EncuestaException('El programa no tiene un contacto con correo electrónico.');
-        }
-        Integer dias = diasVigencia == null ? DIAS_VIGENCIA_DEFAULT : diasVigencia;
-        return new Encuesta_Calidad__c(
-            Token__c = generarToken(),
-            Tipo__c = tipo,
-            Estatus__c = ESTATUS_PENDIENTE,
-            Programa__c = p.Id,
-            Cuenta__c = p.CuentaAsociada__c,
-            Contacto__c = p.Contacto__c,
-            Empresa__c = p.CuentaAsociada__r?.Name,
-            Nombre_Completo__c = p.Contacto__r.Name,
-            Correo__c = p.Contacto__r.Email,
-            Consultor_Nombre__c = p.Propietario__r?.Name,
-            Fecha_Expiracion__c = Datetime.now().addDays(dias)
-        );
-    }
-
     // ------------------------------------------------------------------ Lectura
 
-    /**
-     * @description Resuelve un token a lo que necesita el formulario.
-     * Nunca lanza excepción por un token malo: devuelve estado NO_ENCONTRADA para no revelar
-     * si un token "casi correcto" existe.
-     * @param token Valor del parámetro `t` del enlace.
-     * @return Vista con estado y, si el enlace está LISTA, tipo y preguntas con valores precargados.
-     */
     public static EncuestaDto.Vista obtenerVista(String token) {
         EncuestaDto.Vista vista = new EncuestaDto.Vista();
-        Encuesta_Calidad__c encuesta = buscarPorToken(token, false);
-        vista.estado = estadoDe(encuesta);
+        Encuesta__c e = buscarPorToken(token, false);
+        vista.estado = estadoDe(e);
         if (vista.estado != EncuestaDto.LISTA) {
             return vista;
         }
-        vista.tipo = encuesta.Tipo__c;
-        for (Pregunta_Encuesta__mdt p : preguntasActivas(encuesta.Tipo__c)) {
-            vista.preguntas.add(aDto(p, encuesta));
+        Encuesta_Definicion__mdt def = definicionPorNombre(e.Definicion__c);
+        if (def == null || def.Activa__c != true) {
+            vista.estado = EncuestaDto.NO_ENCONTRADA;
+            return vista;
         }
+        List<Object> pantallas = new List<Object>();
+        for (Encuesta_Pregunta__mdt p : preguntasActivas(def.DeveloperName)) {
+            Map<String, Object> pantalla = configDe(p);
+            pantalla.put('codigo', p.Clave__c);
+            pantalla.put('tipo', p.Tipo__c);
+            pantalla.put('obligatoria', p.Obligatoria__c == true);
+            if (p.Tipo__c == TIPO_TEMAS) {
+                pantalla.put('aspectos', aspectosDe(pantalla, e.Solucion__c)); // solo los temas que aplican a su solución
+            }
+            pantallas.add(pantalla);
+        }
+        Map<String, Object> lateral = new Map<String, Object>();
+        putSiHay(lateral, 'kicker', def.Lateral_Kicker__c);
+        putSiHay(lateral, 'titulo', def.Lateral_Titulo__c);
+        putSiHay(lateral, 'descripcion', def.Lateral_Descripcion__c);
+        putSiHay(lateral, 'pie', def.Lateral_Pie__c);
+        vista.definicion = new Map<String, Object>{
+            'titulo' => def.Titulo__c, 'bienvenida' => def.Bienvenida__c, 'lateral' => lateral, 'pantallas' => pantallas
+        };
+
+        EncuestaDto.Cliente c = new EncuestaDto.Cliente();
+        c.nombre = e.Contacto_Nombre__c;
+        c.empresa = e.Nombre_Comercial_de_la_Cuenta__c;
+        c.correo = e.Contacto_Correo__c;
+        c.consultor = e.Especialista__c;
+        c.solucion = e.Solucion__c;
+        c.rolConsultor = def.Origen__c == ORIGEN_PROGRAMA ? 'Ejecutivo de cuenta' : 'Especialista';
+        c.referencia = e.Referencia__c;
+        c.etiquetaReferencia = String.isBlank(def.Etiqueta_Servicio__c) ? 'Servicio' : def.Etiqueta_Servicio__c;
+        c.tipoServicio = e.Tipo_Servicio__c;
+        if (e.Fecha_Expiracion__c != null) {
+            Date d = e.Fecha_Expiracion__c.date();
+            c.vence = d.day() + ' de ' + MESES[d.month() - 1] + ' de ' + d.year();
+        }
+        if (String.isNotBlank(e.Objetivos_Compra__c)) {
+            for (String o : e.Objetivos_Compra__c.split(SEPARADOR)) {
+                c.objetivos.add(o.trim());
+            }
+        }
+        vista.cliente = c;
         return vista;
     }
 
     // ------------------------------------------------------------------ Escritura
 
     /**
-     * @description Valida y guarda las respuestas. Un enlace solo se puede contestar una vez.
-     *
-     * Reglas (todas del lado servidor):
-     *  - Preguntas no visibles (por su dependencia) se ignoran aunque vengan en el envío.
-     *  - Preguntas de solo lectura se ignoran: el valor precargado no se puede alterar.
-     *  - Las obligatorias visibles deben tener valor.
-     *  - Opciones y rangos se validan contra el picklist del campo y la escala configurada.
-     *  - Si hay cualquier error, no se guarda nada.
-     *
-     * @param token Token del enlace.
-     * @param respuestas Mapa código de pregunta -> valor (String, número o lista para opción múltiple).
-     * @return Resultado con éxito, o con mensaje general / errores por pregunta.
+     * @description Valida (todo del lado servidor) y guarda: una `Respuesta_Encuesta__c` por pregunta contestada, el puntaje
+     * y la categoría NPS. Un enlace se contesta una sola vez. Si hay cualquier error no se guarda nada.
      */
-    public static EncuestaDto.Resultado guardarRespuestas(String token, Map<String, Object> respuestas) {
+    public static EncuestaDto.Resultado guardarRespuestas(String token, Map<String, Object> respuestas, String nombre) {
         EncuestaDto.Resultado resultado = new EncuestaDto.Resultado();
-        // FOR UPDATE: dos envíos simultáneos del mismo enlace no pueden contestar ambos.
-        Encuesta_Calidad__c encuesta = buscarPorToken(token, true);
-        String estado = estadoDe(encuesta);
+        Encuesta__c e = buscarPorToken(token, true); // FOR UPDATE: dos envíos simultáneos no pueden contestar ambos
+        String estado = estadoDe(e);
         if (estado != EncuestaDto.LISTA) {
             resultado.mensaje = mensajePorEstado(estado);
             return resultado;
         }
-
+        Encuesta_Definicion__mdt def = definicionPorNombre(e.Definicion__c);
+        if (def == null || def.Activa__c != true) {
+            resultado.mensaje = mensajePorEstado(EncuestaDto.NO_ENCONTRADA);
+            return resultado;
+        }
         Map<String, Object> enviadas = respuestas == null ? new Map<String, Object>() : respuestas;
-        Map<String, String> valorEfectivo = new Map<String, String>(); // para evaluar dependencias
-        Map<String, Schema.SObjectField> camposObjeto = Schema.SObjectType.Encuesta_Calidad__c.fields.getMap();
+        List<Respuesta_Encuesta__c> filas = new List<Respuesta_Encuesta__c>();
+        List<Respuesta_Encuesta__c> detalle = new List<Respuesta_Encuesta__c>(); // una fila por aspecto y por tema elegido
+        Decimal suma = 0;
+        Integer n = 0;
+        Decimal nps;
 
-        for (Pregunta_Encuesta__mdt p : preguntasActivas(encuesta.Tipo__c)) {
-            if (!esVisible(p, valorEfectivo)) {
+        for (Encuesta_Pregunta__mdt p : preguntasActivas(def.DeveloperName)) {
+            Map<String, Object> cfg = configDe(p);
+            Map<String, Object> r = enviadas.get(p.Clave__c) instanceof Map<String, Object> ? (Map<String, Object>) enviadas.get(p.Clave__c) : new Map<String, Object>();
+            Respuesta_Encuesta__c fila = new Respuesta_Encuesta__c(
+                Clave_Pregunta__c = p.Clave__c, Pregunta__c = abreviar(String.valueOf(cfg.get('pregunta') ?? cfg.get('titulo') ?? p.Clave__c), 255)
+            );
+            String error = validar(p, cfg, r, fila, detalle, e.Solucion__c);
+            if (error != null) {
+                resultado.errores.put(p.Clave__c, error);
                 continue;
             }
-            Schema.SObjectField campo = camposObjeto.get(p.Campo_Destino__c);
-            if (campo == null) {
-                throw new EncuestaException('La pregunta ' + p.DeveloperName + ' apunta a un campo inexistente: ' + p.Campo_Destino__c);
-            }
-            if (p.Solo_Lectura__c == true) {
-                valorEfectivo.put(p.DeveloperName, textoDe(encuesta.get(p.Campo_Destino__c)));
-                continue;
-            }
-
-            String normalizado = normalizar(enviadas.get(p.DeveloperName));
-            valorEfectivo.put(p.DeveloperName, normalizado);
-
-            if (String.isBlank(normalizado)) {
+            if (fila.Valor_Numerico__c == null && fila.Valor_Texto__c == null && fila.Comentario__c == null) {
                 if (p.Obligatoria__c == true) {
-                    resultado.errores.put(p.DeveloperName, 'Esta pregunta es obligatoria.');
-                } else {
-                    encuesta.put(p.Campo_Destino__c, null);
+                    resultado.errores.put(p.Clave__c, 'Esta pregunta es obligatoria.');
                 }
                 continue;
             }
-            String error = validarYAsignar(p, campo.getDescribe(), normalizado, encuesta);
-            if (error != null) {
-                resultado.errores.put(p.DeveloperName, error);
+            if (fila.Valor_Numerico__c != null && p.Entra_En_Puntaje__c == true) {
+                suma += fila.Valor_Numerico__c;
+                n++;
             }
+            if (fila.Valor_Numerico__c != null && p.Es_Nps__c == true) {
+                nps = fila.Valor_Numerico__c;
+            }
+            filas.add(fila);
+            filas.addAll(detalle);
+            detalle.clear();
         }
-
         if (!resultado.errores.isEmpty()) {
             resultado.mensaje = 'Revisa las preguntas marcadas.';
             return resultado;
         }
 
-        encuesta.Estatus__c = ESTATUS_CONTESTADA;
-        encuesta.Fecha_Respuesta__c = Datetime.now();
-        Database.update(encuesta, AccessLevel.SYSTEM_MODE);
+        e.Estatus__c = ESTATUS_CONTESTADA;
+        e.Fecha_Respuesta__c = Datetime.now();
+        e.Puntaje__c = n == 0 ? null : (suma / n).setScale(1, RoundingMode.HALF_UP);
+        e.Categoria__c = nps == null ? null : (nps >= 9 ? 'Promotor' : (nps >= 7 ? 'Pasivo' : 'Detractor'));
+        if (String.isNotBlank(nombre) && nombre.trim() != e.Contacto_Nombre__c) {
+            e.Nombre_Respondiente__c = abreviar(nombre.trim(), MAX_NOMBRE);
+        }
+        Savepoint sp = Database.setSavepoint();
+        try {
+            Database.update(e, AccessLevel.SYSTEM_MODE);
+            for (Respuesta_Encuesta__c f : filas) {
+                f.Encuesta__c = e.Id;
+            }
+            Database.insert(filas, AccessLevel.SYSTEM_MODE);
+        } catch (Exception ex) {
+            Database.rollback(sp);
+            throw ex;
+        }
         resultado.exito = true;
         return resultado;
     }
 
-    // ------------------------------------------------------------------ Internos
-
-    /** Campos que se leen de la encuesta (los mismos que usan las preguntas y el estado). */
-    private static final String CAMPOS_ENCUESTA =
-        'Id, Tipo__c, Estatus__c, Fecha_Expiracion__c, Empresa__c, Nombre_Completo__c, Correo__c, ' +
-        'Consultor_Nombre__c, Cumple_Objetivos__c, Impacto__c, Ayuda_Requerida__c, Mejora__c, ' +
-        'Recomendacion__c, Temas_Prioritarios__c, Necesita_Apoyo__c, Detalle_Apoyo__c';
+    /** Valida la respuesta a una pantalla contra su configuración y llena la fila. @return mensaje de error o null. */
+    private static String validar(Encuesta_Pregunta__mdt p, Map<String, Object> cfg, Map<String, Object> r, Respuesta_Encuesta__c fila, List<Respuesta_Encuesta__c> detalle, String solucion) {
+        List<String> frasesElegidas = textos(r.get('frases'));
+        String frasesPermitidas;
+        if (p.Tipo__c == 'ESTRELLAS') {
+            Object bruto = r.get('puntaje');
+            if (bruto == null || String.valueOf(bruto) == '0') {
+                return null;
+            }
+            Integer puntaje;
+            try {
+                puntaje = Integer.valueOf(String.valueOf(bruto));
+            } catch (Exception ex) {
+                return 'Elige un puntaje de 1 a 10.';
+            }
+            if (puntaje < 1 || puntaje > 10) {
+                return 'Elige un puntaje de 1 a 10.';
+            }
+            fila.Valor_Numerico__c = puntaje;
+            frasesPermitidas = puntaje >= CORTE_POSITIVO ? 'POSITIVO' : 'MEJORA';
+        } else if (p.Tipo__c == 'OPCIONES') {
+            String valor = r.get('valor') == null ? '' : String.valueOf(r.get('valor')).trim();
+            if (valor == '') {
+                return null;
+            }
+            if (!textos(cfg.get('opciones')).contains(valor)) {
+                return 'Selecciona una opción de la lista.';
+            }
+            fila.Valor_Texto__c = valor;
+            frasesPermitidas = valor;
+        } else if (p.Tipo__c == 'MULTIPLE') {
+            List<String> valores = textos(r.get('valores'));
+            if (valores.isEmpty()) {
+                return null;
+            }
+            Set<String> permitidas = new Set<String>(textos(cfg.get('opciones')));
+            for (String v : valores) {
+                if (!permitidas.contains(v)) {
+                    return 'Selecciona una opción de la lista.';
+                }
+            }
+            String excluyente = (String) cfg.get('excluyente');
+            if (excluyente != null && valores.contains(excluyente) && valores.size() > 1) {
+                return '"' + excluyente + '" no se combina con otras opciones.';
+            }
+            fila.Valor_Texto__c = String.join(valores, SEPARADOR);
+        } else if (p.Tipo__c == TIPO_TEMAS) {
+            String errorTemas = validarTemas(p, cfg, r, fila, detalle, solucion);
+            if (errorTemas != null) {
+                return errorTemas;
+            }
+        } else {
+            return 'Tipo de pregunta desconocido: ' + p.Tipo__c;
+        }
+        if (!frasesElegidas.isEmpty()) {
+            Object grupos = cfg.get('frases');
+            Set<String> ok = new Set<String>();
+            if (frasesPermitidas != null && grupos instanceof Map<String, Object>) {
+                ok.addAll(textos(((Map<String, Object>) grupos).get(frasesPermitidas)));
+            }
+            for (String f : frasesElegidas) {
+                if (!ok.contains(f)) {
+                    return 'Elige frases de la lista.';
+                }
+            }
+            fila.Frases__c = String.join(frasesElegidas, SEPARADOR);
+        }
+        String comentario = r.get('comentario') == null ? '' : String.valueOf(r.get('comentario')).trim();
+        if (comentario.length() > MAX_COMENTARIO) {
+            return 'Máximo ' + MAX_COMENTARIO + ' caracteres.';
+        }
+        if (comentario != '') {
+            fila.Comentario__c = comentario;
+        }
+        return null;
+    }
 
     /**
-     * Busca por token. `bloquear` aplica FOR UPDATE (solo al guardar). Devuelve null si no existe.
-     *
-     * Se consulta en SYSTEM_MODE a propósito: el cliente entra como guest user y, en este org, ni
-     * `without sharing` ni los permisos del perfil bastan para que su SOQL normal vea el registro
-     * (devuelve 0 filas). SYSTEM_MODE ignora sharing, CRUD y FLS; el único control de acceso es el token.
+     * Aspectos de una pantalla TEMAS con los temas que le tocan al cliente. Un aspecto puede traer `porSolucion`
+     * ({ "Evaluatest": [...], "Evou": [...] }): si la solución del cliente contiene esa llave (sin importar mayúsculas) se usan
+     * esos temas; si no, los de `temas`. Así el cliente nunca ve temas de otra solución.
+     * @return Lista de { nombre, temas }, en el orden de la configuración.
      */
-    private static Encuesta_Calidad__c buscarPorToken(String token, Boolean bloquear) {
+    @TestVisible
+    private static List<Map<String, Object>> aspectosDe(Map<String, Object> cfg, String solucion) {
+        List<Map<String, Object>> salida = new List<Map<String, Object>>();
+        String sol = String.isBlank(solucion) ? '' : solucion.toLowerCase();
+        Object crudos = cfg.get('aspectos');
+        if (!(crudos instanceof List<Object>)) {
+            return salida;
+        }
+        for (Object o : (List<Object>) crudos) {
+            if (!(o instanceof Map<String, Object>)) {
+                continue;
+            }
+            Map<String, Object> a = (Map<String, Object>) o;
+            List<String> temas = textos(a.get('temas'));
+            Object porSolucion = a.get('porSolucion');
+            if (sol != '' && porSolucion instanceof Map<String, Object>) {
+                Map<String, Object> mapa = (Map<String, Object>) porSolucion;
+                for (String llave : mapa.keySet()) {
+                    if (sol.contains(llave.toLowerCase())) {
+                        temas = textos(mapa.get(llave));
+                        break;
+                    }
+                }
+            }
+            salida.add(new Map<String, Object>{ 'nombre' => String.valueOf(a.get('nombre')), 'temas' => temas });
+        }
+        return salida;
+    }
+
+    /**
+     * Pantalla TEMAS: `valores` = aspectos elegidos, `temas` = { aspecto: [temas] }. Todo debe existir en la configuración (para la
+     * solución del cliente), los temas solo cuelgan de aspectos elegidos y hay un tope por aspecto (`maxTemas`, 2 por omisión).
+     * Se guarda así, para poder contar en reportes estándar (los textos largos no se pueden agrupar):
+     *  - `fila` (la pregunta): aspectos en `Valor_Texto__c`, un resumen legible en `Frases__c` y el comentario.
+     *  - una fila `<clave>_aspecto` por aspecto elegido (`Grupo__c` y `Opcion__c` = el aspecto).
+     *  - una fila `<clave>_tema` por tema elegido (`Grupo__c` = el aspecto, `Opcion__c` = el tema).
+     * @return mensaje de error o null.
+     */
+    private static String validarTemas(Encuesta_Pregunta__mdt p, Map<String, Object> cfg, Map<String, Object> r, Respuesta_Encuesta__c fila,
+                                       List<Respuesta_Encuesta__c> detalle, String solucion) {
+        Map<String, Set<String>> permitidos = new Map<String, Set<String>>();
+        for (Map<String, Object> a : aspectosDe(cfg, solucion)) {
+            permitidos.put((String) a.get('nombre'), new Set<String>((List<String>) a.get('temas')));
+        }
+        List<String> aspectos = new List<String>();
+        for (String a : textos(r.get('valores'))) {
+            if (!permitidos.containsKey(a)) {
+                return 'Elige aspectos de la lista.';
+            }
+            if (!aspectos.contains(a)) {
+                aspectos.add(a);
+            }
+        }
+        Object brutos = r.get('temas');
+        Map<String, Object> porAspecto = brutos instanceof Map<String, Object> ? (Map<String, Object>) brutos : new Map<String, Object>();
+        Integer maximo = cfg.get('maxTemas') == null ? MAX_TEMAS_DEFAULT : Integer.valueOf(cfg.get('maxTemas'));
+        List<Respuesta_Encuesta__c> filas = new List<Respuesta_Encuesta__c>();
+        List<String> resumen = new List<String>();
+        for (String a : porAspecto.keySet()) {
+            if (!aspectos.contains(a)) {
+                return 'Hay temas de un aspecto que no elegiste.';
+            }
+        }
+        for (String a : aspectos) {
+            filas.add(new Respuesta_Encuesta__c(
+                Clave_Pregunta__c = p.Clave__c + '_aspecto', Pregunta__c = fila.Pregunta__c, Grupo__c = a, Opcion__c = a, Valor_Texto__c = a
+            ));
+            List<String> elegidos = new List<String>();
+            for (String t : textos(porAspecto.get(a))) {
+                if (!permitidos.get(a).contains(t)) {
+                    return 'Elige temas de la lista.';
+                }
+                if (!elegidos.contains(t)) {
+                    elegidos.add(t);
+                }
+            }
+            if (elegidos.size() > maximo) {
+                return 'Elige hasta ' + maximo + ' temas por aspecto.';
+            }
+            for (String t : elegidos) {
+                filas.add(new Respuesta_Encuesta__c(
+                    Clave_Pregunta__c = p.Clave__c + '_tema', Pregunta__c = fila.Pregunta__c, Grupo__c = a, Opcion__c = abreviar(t, 255), Valor_Texto__c = t
+                ));
+            }
+            resumen.add(elegidos.isEmpty() ? a : a + ': ' + String.join(elegidos, ', '));
+        }
+        if (!aspectos.isEmpty()) {
+            fila.Valor_Texto__c = String.join(aspectos, SEPARADOR);
+            fila.Frases__c = abreviar(String.join(resumen, ' · '), 3000);
+        }
+        detalle.addAll(filas);
+        return null;
+    }
+
+    // ------------------------------------------------------------------ Internos
+
+    private static Encuesta__c buscarPorToken(String token, Boolean bloquear) {
         if (String.isBlank(token) || token.length() != 64) {
             return null;
         }
-        String soql = 'SELECT ' + CAMPOS_ENCUESTA + ' FROM Encuesta_Calidad__c WHERE Token__c = :token LIMIT 1'
-            + (bloquear ? ' FOR UPDATE' : '');
-        List<Encuesta_Calidad__c> filas = (List<Encuesta_Calidad__c>) Database.queryWithBinds(
-            soql, new Map<String, Object>{ 'token' => token }, AccessLevel.SYSTEM_MODE
+        List<Encuesta__c> filas = (List<Encuesta__c>) Database.queryWithBinds(
+            'SELECT Id, Definicion__c, Estatus__c, Fecha_Expiracion__c, Contacto_Nombre__c, Contacto_Correo__c, ' +
+            'Nombre_Comercial_de_la_Cuenta__c, Especialista__c, Solucion__c, Objetivos_Compra__c, Referencia__c, Tipo_Servicio__c FROM Encuesta__c ' +
+            'WHERE Token__c = :token LIMIT 1' + (bloquear ? ' FOR UPDATE' : ''),
+            new Map<String, Object>{ 'token' => token }, AccessLevel.SYSTEM_MODE
         );
         return filas.isEmpty() ? null : filas[0];
     }
 
-    /** Traduce el registro a uno de los estados del contrato con el LWC. */
-    private static String estadoDe(Encuesta_Calidad__c encuesta) {
-        if (encuesta == null) {
+    private static String estadoDe(Encuesta__c e) {
+        if (e == null) {
             return EncuestaDto.NO_ENCONTRADA;
         }
-        if (encuesta.Estatus__c == ESTATUS_CONTESTADA) {
+        if (e.Estatus__c == ESTATUS_CONTESTADA) {
             return EncuestaDto.CONTESTADA;
         }
-        if (encuesta.Estatus__c == ESTATUS_REEMPLAZADA) {
+        if (e.Estatus__c == ESTATUS_REEMPLAZADA) {
             return EncuestaDto.REEMPLAZADA;
         }
-        Boolean vencida = encuesta.Fecha_Expiracion__c != null && encuesta.Fecha_Expiracion__c < Datetime.now();
-        if (encuesta.Estatus__c == ESTATUS_EXPIRADA || vencida) {
-            return EncuestaDto.EXPIRADA;
-        }
-        return EncuestaDto.LISTA;
+        Boolean vencida = e.Fecha_Expiracion__c != null && e.Fecha_Expiracion__c < Datetime.now();
+        return (e.Estatus__c == ESTATUS_EXPIRADA || vencida) ? EncuestaDto.EXPIRADA : EncuestaDto.LISTA;
     }
 
     private static String mensajePorEstado(String estado) {
@@ -376,120 +566,49 @@ public inherited sharing class EncuestaService {
         return 'No encontramos esta encuesta.';
     }
 
-    /**
-     * Preguntas activas del tipo, ordenadas (el orden se resuelve en SOQL, no en memoria).
-     * SYSTEM_MODE por la misma razón que `buscarPorToken`: el guest no tiene acceso directo al metadata.
-     */
-    private static List<Pregunta_Encuesta__mdt> preguntasActivas(String tipo) {
-        return (List<Pregunta_Encuesta__mdt>) Database.queryWithBinds(
-            'SELECT DeveloperName, Orden__c, Texto__c, Tipo_Respuesta__c, Campo_Destino__c, Obligatoria__c, ' +
-            'Solo_Lectura__c, Depende_De__c, Depende_Valor__c, Escala_Min__c, Escala_Max__c ' +
-            'FROM Pregunta_Encuesta__mdt WHERE Activa__c = true AND Tipo_Encuesta__c = :tipo ORDER BY Orden__c ASC',
-            new Map<String, Object>{ 'tipo' => tipo }, AccessLevel.SYSTEM_MODE
+    private static Encuesta_Definicion__mdt definicionPorNombre(String nombre) {
+        List<Encuesta_Definicion__mdt> r = (List<Encuesta_Definicion__mdt>) Database.queryWithBinds(
+            'SELECT DeveloperName, MasterLabel, Activa__c, Area__c, Origen__c, Etiqueta_Servicio__c, Titulo__c, Bienvenida__c, Dias_Vigencia__c, Lateral_Kicker__c, ' +
+            'Lateral_Titulo__c, Lateral_Descripcion__c, Lateral_Pie__c FROM Encuesta_Definicion__mdt WHERE MasterLabel = :nombre LIMIT 1',
+            new Map<String, Object>{ 'nombre' => nombre }, AccessLevel.SYSTEM_MODE
+        );
+        return r.isEmpty() ? null : r[0];
+    }
+
+    private static List<Encuesta_Pregunta__mdt> preguntasActivas(String definicion) {
+        return (List<Encuesta_Pregunta__mdt>) Database.queryWithBinds(
+            'SELECT DeveloperName, Clave__c, Tipo__c, Orden__c, Obligatoria__c, Entra_En_Puntaje__c, Es_Nps__c, Config__c ' +
+            'FROM Encuesta_Pregunta__mdt WHERE Activa__c = true AND Definicion__c = :definicion ORDER BY Orden__c ASC',
+            new Map<String, Object>{ 'definicion' => definicion }, AccessLevel.SYSTEM_MODE
         );
     }
 
-    private static EncuestaDto.Pregunta aDto(Pregunta_Encuesta__mdt p, Encuesta_Calidad__c encuesta) {
-        EncuestaDto.Pregunta dto = new EncuestaDto.Pregunta();
-        dto.codigo = p.DeveloperName;
-        dto.texto = p.Texto__c;
-        dto.tipoRespuesta = p.Tipo_Respuesta__c;
-        dto.obligatoria = p.Obligatoria__c == true;
-        dto.soloLectura = p.Solo_Lectura__c == true;
-        dto.dependeDe = p.Depende_De__c;
-        dto.dependeValor = p.Depende_Valor__c;
-        dto.escalaMin = p.Escala_Min__c?.intValue();
-        dto.escalaMax = p.Escala_Max__c?.intValue();
-        dto.valorInicial = textoDe(encuesta.get(p.Campo_Destino__c));
-        if (p.Tipo_Respuesta__c == 'Opcion unica' || p.Tipo_Respuesta__c == 'Opcion multiple') {
-            dto.opciones = opcionesDe(p.Campo_Destino__c);
+    private static Map<String, Object> configDe(Encuesta_Pregunta__mdt p) {
+        if (String.isBlank(p.Config__c)) {
+            throw new EncuestaException('La pregunta ' + p.DeveloperName + ' no tiene configuración.');
         }
-        return dto;
+        return (Map<String, Object>) JSON.deserializeUntyped(p.Config__c);
     }
 
-    /** Opciones activas del picklist del campo destino: una sola fuente de verdad. */
-    private static List<String> opcionesDe(String campoApi) {
-        List<String> opciones = new List<String>();
-        Schema.DescribeFieldResult d = Schema.SObjectType.Encuesta_Calidad__c.fields.getMap().get(campoApi).getDescribe();
-        for (Schema.PicklistEntry e : d.getPicklistValues()) {
-            if (e.isActive()) {
-                opciones.add(e.getValue());
-            }
-        }
-        return opciones;
-    }
-
-    /** Una pregunta es visible si no depende de otra, o si la otra es visible y tiene el valor esperado. */
-    private static Boolean esVisible(Pregunta_Encuesta__mdt p, Map<String, String> valorEfectivo) {
-        if (String.isBlank(p.Depende_De__c)) {
-            return true;
-        }
-        // Si la pregunta padre no se evaluó (oculta o inexistente), esta tampoco se muestra.
-        return valorEfectivo.containsKey(p.Depende_De__c) && valorEfectivo.get(p.Depende_De__c) == p.Depende_Valor__c;
-    }
-
-    /** Convierte cualquier valor recibido del navegador a texto comparable ("" si no hay). */
-    private static String normalizar(Object valor) {
-        if (valor == null) {
-            return '';
-        }
+    private static List<String> textos(Object valor) {
+        List<String> salida = new List<String>();
         if (valor instanceof List<Object>) {
-            List<String> partes = new List<String>();
             for (Object o : (List<Object>) valor) {
                 if (o != null && String.isNotBlank(String.valueOf(o))) {
-                    partes.add(String.valueOf(o).trim());
+                    salida.add(String.valueOf(o).trim());
                 }
             }
-            return String.join(partes, SEPARADOR_MULTI);
         }
-        return String.valueOf(valor).trim();
+        return salida;
     }
 
-    private static String textoDe(Object valor) {
-        return valor == null ? null : String.valueOf(valor);
+    private static void putSiHay(Map<String, Object> m, String clave, String valor) {
+        if (String.isNotBlank(valor)) {
+            m.put(clave, valor);
+        }
     }
 
-    /**
-     * Valida el valor según el tipo de pregunta y lo asigna al campo destino.
-     * @return mensaje de error, o null si todo bien.
-     */
-    private static String validarYAsignar(Pregunta_Encuesta__mdt p, Schema.DescribeFieldResult campo,
-                                          String valor, Encuesta_Calidad__c encuesta) {
-        String tipo = p.Tipo_Respuesta__c;
-        if (tipo == 'Correo') {
-            if (!CORREO_VALIDO.matcher(valor).matches()) {
-                return 'Escribe un correo electrónico válido.';
-            }
-        } else if (tipo == 'Escala') {
-            Integer n;
-            try {
-                n = Integer.valueOf(valor);
-            } catch (Exception e) {
-                return 'Elige un número de la escala.';
-            }
-            Integer min = p.Escala_Min__c?.intValue() ?? 1;
-            Integer max = p.Escala_Max__c?.intValue() ?? 10;
-            if (n < min || n > max) {
-                return 'Elige un valor entre ' + min + ' y ' + max + '.';
-            }
-            encuesta.put(p.Campo_Destino__c, n);
-            return null;
-        } else if (tipo == 'Opcion unica' || tipo == 'Opcion multiple') {
-            Set<String> permitidas = new Set<String>(opcionesDe(p.Campo_Destino__c));
-            for (String parte : valor.split(SEPARADOR_MULTI)) {
-                if (!permitidas.contains(parte)) {
-                    return 'Selecciona una opción de la lista.';
-                }
-            }
-            if (tipo == 'Opcion unica' && valor.contains(SEPARADOR_MULTI)) {
-                return 'Selecciona una sola opción.';
-            }
-        }
-        Integer maxLongitud = campo.getLength();
-        if (maxLongitud > 0 && valor.length() > maxLongitud) {
-            return 'Máximo ' + maxLongitud + ' caracteres.';
-        }
-        encuesta.put(p.Campo_Destino__c, valor);
-        return null;
+    private static String abreviar(String texto, Integer max) {
+        return texto.length() > max ? texto.substring(0, max) : texto;
     }
 }

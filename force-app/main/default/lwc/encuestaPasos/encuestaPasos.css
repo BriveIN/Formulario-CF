@@ -1,0 +1,871 @@
+/*
+ * Identidad visual de Brivé para la encuesta por pantallas.
+ * Mismos tokens que `encuestaFormulario.css`; cuando esta versión reemplace a la actual se unifican.
+ *
+ * Fuente de verdad de la marca: docs/Paleta/marca.py (sale de la guía de marca Pantone "One pager").
+ * Los componentes hijos heredan estos tokens (las custom properties atraviesan el shadow DOM).
+ * Para cambiar la apariencia se cambian solo estos valores.
+ *
+ * Reglas de la guía que se respetan aquí:
+ *  - Sobre lima va texto oscuro; sobre gris va blanco.
+ *  - Nada de mayúsculas sostenidas.
+ *  - Tipografía Circular Std; si no está disponible, Avenir Next (como en marca.py).
+ *
+ * Los tonos marcados "variación" NO son de la guía: son derivados para contraste y jerarquía.
+ */
+:host {
+    /* Colores oficiales */
+    --enc-gris: #5b6670; /* PANTONE 431 C: logo, títulos, texto secundario */
+    --enc-lima: #b2c433; /* PANTONE 2290 C: acento */
+    --enc-azul: #0033a1; /* PANTONE 286 C: se usa solo como anillo de foco */
+
+    /* Variaciones (contraste y jerarquía) */
+    --enc-lima-oscuro: #7e8c1f; /* lima visible como borde/ícono sobre blanco (3.7:1) */
+    --enc-lima-fondo: #f4f7e1; /* fondo suave para la opción elegida */
+    --enc-lima-hover: #a3b52b;
+    --enc-gris-fondo: #f7f7f7; /* banda del encabezado, medida en la guía */
+    --enc-texto: #2b2f33;
+    --enc-borde-control: #8a939b; /* 3.1:1 sobre blanco: el límite de un control debe verse */
+    --enc-borde-suave: #c3c8cd;
+    --enc-error: #b3332c;
+    --enc-error-fondo: #fbeceb;
+
+    --enc-gris-oscuro: #4b555e; /* variación: fin del degradado del panel lateral */
+    --enc-radio: 10px;
+    --enc-radio-tarjeta: 20px;
+    --enc-fuente: 'Circular Std', 'CircularStd', 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+
+    display: block;
+    font-family: var(--enc-fuente);
+    color: var(--enc-texto);
+    background: var(--enc-gris-fondo);
+}
+
+/* Superficies del navegador que también son parte del diseño */
+::selection {
+    color: var(--enc-texto);
+    background: var(--enc-lima);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box; /* min-height y padding no se suman: las medidas de toque (44 px) son las reales */
+}
+
+/* ---- Página ------------------------------------------------------------------------- */
+.pagina {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Altura fija = la de la pantalla: la tarjeta no crece; lo que no cabe se desplaza DENTRO del panel. */
+    height: 100dvh;
+    min-height: 30rem;
+    padding: 1rem 1rem 0.75rem;
+}
+.cabecera,
+.pie-pagina {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: min(100%, 71rem);
+}
+.cabecera {
+    margin-bottom: 0.75rem;
+}
+.logo {
+    display: block;
+    width: auto;
+    height: 2rem;
+}
+.contexto {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--enc-gris);
+}
+.punto {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--enc-lima);
+}
+.pie-pagina {
+    margin-top: 0.6rem;
+    font-size: 0.8125rem;
+    color: var(--enc-gris);
+}
+.pie-pagina span:last-child {
+    text-align: right;
+}
+
+/* ---- Tarjeta: panel lateral + panel de la pregunta --------------------------------- */
+.tarjeta {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(16rem, 0.77fr) minmax(0, 1.48fr);
+    width: min(100%, 71rem);
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid rgba(91, 102, 112, 0.14);
+    border-radius: var(--enc-radio-tarjeta);
+    box-shadow: 0 24px 70px rgba(43, 47, 51, 0.09);
+}
+
+/* Lateral: gris 431 de la marca, texto blanco (regla de la guía) y el lima como acento */
+.lateral {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2.125rem 2.25rem 1.875rem;
+    color: #fff;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(178, 196, 51, 0.22), transparent 38%),
+        linear-gradient(165deg, var(--enc-gris) 0%, var(--enc-gris-oscuro) 100%);
+}
+.lateral-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+.punto-lima {
+    box-shadow: 0 0 0 4px rgba(178, 196, 51, 0.2);
+}
+.lateral-mensaje {
+    max-width: 18rem;
+    margin: 3rem 0;
+}
+.lateral-marca {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-bottom: 2rem;
+    background: var(--enc-lima);
+    border-radius: 1rem 1rem 1rem 0.3rem;
+}
+.lateral-marca svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    fill: var(--enc-texto); /* oscuro sobre lima */
+}
+.lateral-titulo {
+    margin: 0;
+    font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+.lateral-texto {
+    margin: 1rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.9);
+}
+.lateral-pie {
+    margin: 0;
+    padding-top: 1rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.9);
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding: 1.5rem clamp(1.5rem, 4vw, 3.25rem) 0;
+    overflow: hidden;
+    scroll-margin-top: 0.75rem;
+}
+/* Lo que no cabe se desplaza aquí; los botones de navegación se quedan abajo, siempre visibles. */
+.panel-scroll {
+    flex: 1;
+    min-height: 0;
+    padding: 0 0.5rem 1rem 0;
+    margin-right: -0.5rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--enc-borde-suave) transparent;
+}
+
+/* ---- Bienvenida y gracias ------------------------------------------------------------ */
+.portada {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+}
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.6rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--enc-gris);
+}
+/* Barra lima antes del eyebrow, como el separador del encabezado de la encuesta actual */
+.eyebrow::before {
+    content: '';
+    flex: none;
+    width: 3px;
+    height: 1em;
+    background: var(--enc-lima);
+}
+.titulo-pantalla {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--enc-texto);
+    text-wrap: balance;
+}
+.titulo-pantalla:focus {
+    outline: none; /* el foco es programático (al cambiar de pantalla); no es un control */
+}
+.titulo-grande {
+    margin: 0.75rem 0 0.75rem;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+}
+.texto {
+    max-width: 36rem;
+    margin: 0;
+    line-height: 1.7;
+    color: var(--enc-gris);
+}
+.portada-icono {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 1.5rem;
+    color: var(--enc-texto);
+    background: var(--enc-lima);
+    border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
+}
+.portada-icono svg {
+    width: 1.6rem;
+    height: 1.6rem;
+}
+.datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    margin: 1.75rem 0 0;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--enc-borde-suave);
+    border-bottom: 1px solid var(--enc-borde-suave);
+}
+.datos dt {
+    margin-bottom: 0.2rem;
+    font-size: 0.8125rem;
+    color: var(--enc-gris);
+}
+.datos dd {
+    margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere; /* correos largos no desbordan en móvil */
+}
+.vence {
+    margin: 1rem 0 0;
+    font-size: 0.875rem;
+    color: var(--enc-gris);
+}
+.vence strong {
+    color: var(--enc-texto);
+}
+.nombre {
+    margin-top: 0.5rem;
+}
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    margin-top: 1.25rem;
+}
+.duracion {
+    font-size: 0.8125rem;
+    color: var(--enc-gris);
+}
+.nota {
+    max-width: 36rem;
+    margin: 1.5rem 0 0;
+    padding: 0.875rem 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--enc-texto);
+    background: var(--enc-lima-fondo);
+    border-left: 3px solid var(--enc-lima);
+    border-radius: 0 var(--enc-radio) var(--enc-radio) 0;
+}
+
+/* ---- Avance ---------------------------------------------------------------------------- */
+.progreso {
+    margin-bottom: 2rem;
+}
+.progreso-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--enc-gris);
+}
+.progreso-porcentaje {
+    color: var(--enc-texto);
+    font-variant-numeric: tabular-nums;
+}
+.progreso-pista {
+    position: relative;
+    height: 0.375rem;
+    overflow: hidden;
+    background: var(--enc-borde-suave);
+    border-radius: 999px;
+}
+.progreso-relleno {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--enc-lima);
+    border-radius: inherit;
+}
+.etapas {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+    font-size: 0.75rem;
+    color: var(--enc-gris);
+}
+.etapa {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.etapa:not(:first-child) {
+    text-align: center;
+}
+.etapa:last-child {
+    text-align: right;
+}
+.etapa-actual {
+    font-weight: 700;
+    color: var(--enc-texto);
+}
+
+/* ---- Pantalla -------------------------------------------------------------------------- */
+.pantalla {
+    flex: 1;
+}
+.encabezado-pregunta {
+    margin-bottom: 1.5rem;
+}
+.objetivo {
+    max-width: 36rem;
+    margin-top: 1rem;
+    padding: 0.875rem 1rem;
+    background: var(--enc-lima-fondo);
+    border-left: 3px solid var(--enc-lima);
+    border-radius: 0 var(--enc-radio) var(--enc-radio) 0;
+}
+.objetivo-titulo {
+    margin: 0 0 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--enc-gris);
+}
+.objetivo-lista {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+.descripcion {
+    max-width: 36rem;
+    margin: 0.6rem 0 0;
+    line-height: 1.6;
+    color: var(--enc-gris);
+}
+.control {
+    margin-top: 1.25rem;
+}
+/* Lo que aparece tras contestar entra suave, para que se note que es consecuencia de la respuesta */
+.seguimiento {
+    margin-top: 1.5rem;
+}
+
+.grupo {
+    min-width: 0;
+    padding: 0;
+    margin: 1.25rem 0 0;
+    border: 0;
+}
+.etiqueta-campo {
+    display: block;
+    padding: 0;
+    margin: 0 0 0.6rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--enc-texto);
+}
+
+/* Opción única: tarjetas con punto de radio y una línea de apoyo */
+.opciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.6rem;
+}
+.opcion {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 4.25rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    background: #fff;
+    border: 1px solid var(--enc-borde-control);
+    border-radius: var(--enc-radio);
+}
+.opcion:hover {
+    background: var(--enc-gris-fondo);
+}
+.opcion-marcada,
+.opcion-marcada:hover {
+    background: var(--enc-lima-fondo);
+    border-color: var(--enc-lima-oscuro);
+    box-shadow: inset 0 0 0 1px var(--enc-lima-oscuro);
+}
+.opcion:has(:focus-visible) {
+    outline: 3px solid var(--enc-azul);
+    outline-offset: 2px;
+}
+.opcion-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.opcion-punto {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    background: #fff;
+    border: 1px solid var(--enc-borde-control);
+    border-radius: 50%;
+}
+.opcion-marcada .opcion-punto {
+    border: 0.3rem solid var(--enc-lima-oscuro);
+}
+.opcion-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+.opcion-texto strong {
+    line-height: 1.2;
+    color: var(--enc-texto);
+}
+.opcion-texto span {
+    font-size: 0.8125rem;
+    color: var(--enc-gris);
+}
+
+/* Texto abierto */
+.etiqueta-comentario {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--enc-texto);
+}
+.opcional {
+    margin-left: 0.4rem;
+    font-weight: 400;
+    color: var(--enc-gris);
+}
+.entrada {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.7rem 0.85rem;
+    font: inherit;
+    font-weight: 400;
+    color: var(--enc-texto);
+    background: #fff;
+    border: 1px solid var(--enc-borde-control);
+    border-radius: var(--enc-radio);
+    caret-color: var(--enc-lima-oscuro);
+}
+.entrada::placeholder {
+    color: #6f7881;
+}
+.entrada-larga {
+    min-height: 5.5rem;
+    resize: vertical;
+}
+.entrada:focus-visible {
+    outline: 3px solid var(--enc-azul);
+    outline-offset: 2px;
+}
+/* Acción discreta ("Corregir mi nombre") */
+.enlace {
+    min-height: 2.75rem;
+    padding: 0;
+    font: inherit;
+    font-weight: 700;
+    color: var(--enc-gris);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+.enlace:hover {
+    color: var(--enc-texto);
+}
+.enlace:focus-visible {
+    outline: 3px solid var(--enc-azul);
+    outline-offset: 2px;
+}
+
+.mensaje-general {
+    margin: 1.25rem 0 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--enc-radio);
+    color: var(--enc-error);
+    background: var(--enc-error-fondo);
+}
+
+/* ---- Navegación ------------------------------------------------------------------------ */
+.navegacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.875rem 0 1.125rem;
+    background: #fff;
+    border-top: 1px solid var(--enc-borde-suave);
+}
+.volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    font: inherit;
+    font-weight: 700;
+    color: var(--enc-gris);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+}
+.volver:hover {
+    color: var(--enc-texto);
+}
+.volver:focus-visible,
+.boton:focus-visible {
+    outline: 3px solid var(--enc-azul);
+    outline-offset: 3px;
+}
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    font: inherit;
+    font-weight: 700;
+    color: var(--enc-texto); /* texto oscuro sobre lima (regla de la guía) */
+    cursor: pointer;
+    background: var(--enc-lima);
+    border: 0;
+    border-radius: var(--enc-radio);
+}
+.boton:hover:not(:disabled) {
+    background: var(--enc-lima-hover);
+}
+.boton:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+.flecha {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+}
+
+/* ---- Celular: el lateral se vuelve una franja y todo ocupa el ancho ------------------- */
+@media (max-width: 760px) {
+    .pagina {
+        height: auto;
+        min-height: 0;
+        padding-inline: 0.75rem;
+    }
+    .tarjeta {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        flex: none;
+    }
+    .panel {
+        overflow: visible;
+    }
+    .panel-scroll {
+        overflow: visible;
+        margin-right: 0;
+        padding-right: 0;
+    }
+    .navegacion {
+        position: sticky;
+        bottom: 0;
+        padding-bottom: max(1.125rem, env(safe-area-inset-bottom, 0px));
+    }
+    .lateral {
+        padding: 1.25rem 1.5rem 1.25rem;
+    }
+    .lateral-mensaje {
+        max-width: none;
+        margin: 0.9rem 0 0;
+    }
+    .lateral-marca,
+    .lateral-pie {
+        display: none;
+    }
+    .lateral-titulo {
+        font-size: 1.5rem;
+    }
+    .lateral-texto {
+        margin-top: 0.4rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+    .panel {
+        padding: 1.5rem 1.25rem 0;
+    }
+    .etapa:not(.etapa-actual) {
+        display: none; /* en ancho chico solo cabe el nombre del paso actual */
+    }
+    .etapas {
+        grid-auto-flow: row;
+    }
+    .etapa:not(:first-child),
+    .etapa:last-child {
+        text-align: left;
+    }
+    .datos {
+        grid-template-columns: minmax(0, 1fr); /* el correo no cabe en media columna sin partirse */
+        gap: 0.9rem;
+    }
+    .opciones {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .opcion {
+        min-height: 3.5rem;
+    }
+    .navegacion .boton {
+        padding-inline: 1.1rem;
+    }
+    .pie-pagina {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+        font-size: 0.75rem;
+    }
+    .pie-pagina span:last-child {
+        text-align: left;
+    }
+}
+
+/* Pantallas bajas (laptops): se compacta para que todo quepa sin desplazar */
+@media (min-width: 761px) and (max-height: 800px) {
+    .lateral-marca {
+        display: none;
+    }
+    .lateral-mensaje {
+        margin: 1rem 0;
+    }
+    .etapas {
+        display: none;
+    }
+    .progreso {
+        margin-bottom: 0.9rem;
+    }
+}
+
+/* ---- Comentario: tarjeta plegable ------------------------------------------------------ */
+.comentario {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--enc-borde-suave);
+    border-radius: 14px;
+}
+.comentario-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--enc-gris-fondo);
+}
+.comentario[data-abierto='true'] .comentario-cabecera {
+    border-bottom: 1px solid var(--enc-borde-suave);
+}
+.comentario-icono {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--enc-gris);
+    background: #eceff1;
+    border-radius: 10px;
+}
+.comentario-icono svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+.comentario-textos {
+    flex: 1;
+    min-width: 0;
+}
+.comentario-titulo {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.comentario-sub {
+    margin: 0.1rem 0 0;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--enc-gris);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.comentario-boton {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    font: inherit;
+    font-weight: 700;
+    color: var(--enc-texto);
+    cursor: pointer;
+    background: #eceff1;
+    border: 0;
+    border-radius: 10px;
+}
+.comentario-boton:hover {
+    background: #dfe4e7;
+}
+.comentario-boton:focus-visible {
+    outline: 3px solid var(--enc-azul);
+    outline-offset: 2px;
+}
+.comentario-boton svg {
+    width: 1rem;
+    height: 1rem;
+}
+.comentario-cuerpo {
+    padding: 0.75rem 1rem 1rem;
+}
+.comentario-pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.6rem;
+    font-size: 0.8125rem;
+    color: var(--enc-gris);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .progreso-relleno {
+        transition: width 240ms ease-out;
+    }
+    .boton,
+    .opcion,
+    .entrada {
+        transition: background-color 150ms ease-out, border-color 150ms ease-out;
+    }
+    .pantalla {
+        animation: entra 240ms ease-out;
+    }
+    .seguimiento {
+        animation: aparece 240ms ease-out;
+    }
+    @keyframes entra {
+        from {
+            opacity: 0;
+            transform: translateX(14px);
+        }
+    }
+    @keyframes aparece {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+    }
+}
+
+/* Esqueleto de carga (dentro de la tarjeta) */
+.esqueleto {
+    height: 1rem;
+    margin: 0.75rem 0;
+    background: #e8ebed;
+    border-radius: 6px;
+}
+.esqueleto-corta {
+    width: 55%;
+}
+
+/* ---- Obligatoria / opcional y error de la pantalla -------------------------------------- */
+.requisito {
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--enc-gris);
+    border: 1px solid var(--enc-borde-suave);
+    border-radius: 999px;
+}
+.requisito-obligatoria {
+    font-weight: 700;
+    color: var(--enc-texto);
+    background: var(--enc-lima-fondo);
+    border-color: var(--enc-lima-oscuro);
+}
+.error-pantalla {
+    margin: 1rem 0 0;
+    padding: 0.65rem 0.9rem;
+    font-weight: 700;
+    color: var(--enc-error);
+    background: var(--enc-error-fondo);
+    border-left: 3px solid var(--enc-error);
+    border-radius: 0 var(--enc-radio) var(--enc-radio) 0;
+}

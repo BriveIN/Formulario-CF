@@ -1,0 +1,83 @@
+erDiagram
+    Programa_de_Acompa_amiento__c ||--o{ Encuesta__c : "Programa__c (Mes 3, 6, 9)"
+    Capacitaci_n__c ||--o{ Encuesta__c : "Capacitacion__c (express)"
+    Delivery_y_Desarrollo__c ||--o{ Encuesta__c : "Implementacion__c (express)"
+    Account ||--o{ Encuesta__c : "Cuenta__c"
+    Contact ||--o{ Encuesta__c : "Contacto__c"
+    Encuesta__c ||--|{ Respuesta_Encuesta__c : "master-detail"
+    Encuesta_Definicion__mdt ||--|{ Encuesta_Pregunta__mdt : "Definicion__c = DeveloperName"
+    Encuesta_Definicion__mdt ||..o{ Encuesta__c : "Definicion__c = MasterLabel"
+    Encuesta_Pregunta__mdt ||..o{ Respuesta_Encuesta__c : "Clave__c = Clave_Pregunta__c"
+
+    Encuesta__c {
+        autonumber Name "Folio"
+        text Token__c "64 hex, unico, unico secreto del enlace"
+        text Definicion__c "nombre de la encuesta: Mes 3, Express Proyecto"
+        text Estatus__c "Pendiente, Enviada, Contestada, Expirada, Reemplazada"
+        datetime Fecha_Envio__c
+        datetime Fecha_Expiracion__c
+        datetime Fecha_Respuesta__c
+        text Area_Proceso__c "Clientes Felices, Centro de Especialidad"
+        text Origen_Objeto__c
+        text Origen_Id__c "unico, solo migracion legacy"
+        lookup Cuenta__c
+        lookup Contacto__c
+        lookup Programa__c
+        lookup Capacitacion__c
+        lookup Implementacion__c
+        text Especialista__c "instantanea al crear"
+        text Solucion__c "instantanea al crear"
+        text Referencia__c "nombre de la capacitacion o proyecto"
+        text Tipo_Servicio__c "tipo de sesion"
+        longtext Objetivos_Compra__c "solo programas"
+        number Puntaje__c "promedio de preguntas que puntuan"
+        text Categoria__c "NPS: Promotor, Pasivo, Detractor"
+        text Nombre_Respondiente__c "si corrigio su nombre"
+        checkbox Es_Adicional__c "reservado: asistente adicional"
+        number Numero_Toque__c "reservado: reenvios"
+        formula Contacto_Nombre__c
+        formula Contacto_Correo__c
+        formula Nombre_Comercial_de_la_Cuenta__c
+        formula Nivel_Satisfaccion__c
+        formula Mes_Envio__c
+        formula Dias_Desde_Envio__c
+        formula Dias_Para_Contestar__c
+    }
+    Respuesta_Encuesta__c {
+        autonumber Name "RESP-000000"
+        masterdetail Encuesta__c
+        text Clave_Pregunta__c "llave de reporte"
+        text Pregunta__c "texto vigente al contestar"
+        number Valor_Numerico__c "estrellas 1 a 10"
+        longtext Valor_Texto__c "opcion u opciones con punto y coma"
+        longtext Frases__c "frases elegidas o resumen"
+        longtext Comentario__c
+        text Grupo__c "TEMAS: el aspecto"
+        text Opcion__c "TEMAS: aspecto o tema elegido, agrupable"
+    }
+    Encuesta_Definicion__mdt {
+        text Label "nombre: Mes 3, Express Proyecto"
+        checkbox Activa__c
+        text Area__c
+        text Origen__c "Programa, Capacitacion, Implementacion"
+        text Etiqueta_Servicio__c "rotulo de la referencia"
+        text Titulo__c
+        longtext Bienvenida__c
+        number Dias_Vigencia__c
+        text Lateral_Kicker__c
+        text Lateral_Titulo__c
+        text Lateral_Descripcion__c
+        text Lateral_Pie__c
+    }
+    Encuesta_Pregunta__mdt {
+        text DeveloperName
+        text Definicion__c "DeveloperName de la definicion"
+        text Clave__c "llave de reporte, no se renombra"
+        text Tipo__c "OPCIONES, ESTRELLAS, MULTIPLE, TEMAS"
+        number Orden__c
+        checkbox Activa__c
+        checkbox Obligatoria__c
+        checkbox Entra_En_Puntaje__c
+        checkbox Es_Nps__c
+        longtext Config__c "JSON de la pantalla"
+    }

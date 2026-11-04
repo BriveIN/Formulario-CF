@@ -1,60 +1,14 @@
 <template>
-    <div class="pagina">
-        <header class="encabezado">
-            <div class="encabezado-interior">
-                <img class="logo" src={urlLogo} alt="Brivé" width="125" height="45" />
-                <h1 lwc:if={mostrarFormulario} class="titulo">
-                    <span class="titulo-mes">{titulo.mes}</span>
-                    <span class="titulo-separador" aria-hidden="true"></span>
-                    <span>{titulo.subtitulo}</span>
-                </h1>
-                <h1 lwc:else class="titulo">Encuesta de calidad</h1>
-            </div>
-        </header>
-
-        <main class="contenido">
-            <!-- Cargando: esqueleto con la forma del formulario -->
-            <div lwc:if={cargando} class="esqueleto" role="status" aria-label="Cargando tu encuesta">
-                <div class="esqueleto-linea esqueleto-linea-corta"></div>
-                <div class="esqueleto-linea"></div>
-                <div class="esqueleto-linea esqueleto-linea-corta"></div>
-                <div class="esqueleto-linea"></div>
-                <div class="esqueleto-linea"></div>
-            </div>
-
-            <!-- Formulario -->
-            <form lwc:elseif={mostrarFormulario} novalidate onsubmit={manejarEnvio}>
-                <template for:each={preguntasVisibles} for:item="item">
-                    <c-encuesta-pregunta
-                        key={item.codigo}
-                        pregunta={item.pregunta}
-                        valor={item.valor}
-                        error={item.error}
-                        data-con-error={item.marcaError}
-                        oncambio={manejarCambio}
-                    ></c-encuesta-pregunta>
-                </template>
-
-                <p lwc:if={tieneMensajeGeneral} class="mensaje-general" role="alert">{mensajeGeneral}</p>
-
-                <button class="boton" type="submit" disabled={enviando}>{textoBoton}</button>
-            </form>
-
-            <!-- Gracias -->
-            <div lwc:elseif={enviada} class="estado" role="status">
-                <svg class="estado-icono" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-                    <circle cx="24" cy="24" r="22" fill="#b2c433"></circle>
-                    <path d="M14 25l7 7 13-15" stroke="#2b2f33" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
-                <h2 class="estado-titulo">Gracias por tus respuestas</h2>
-                <p>Tu opinión nos ayuda a que tu experiencia sea extraordinaria.</p>
-            </div>
-
-            <!-- Contestada / vencida / no encontrada / error -->
-            <div lwc:elseif={mostrarAviso} class="estado" role="status">
-                <h2 class="estado-titulo">{aviso.titulo}</h2>
-                <p>{aviso.detalle}</p>
-            </div>
-        </main>
-    </div>
+    <!-- Todo (encuesta, cargando y avisos) vive en la misma tarjeta para que se vea igual. -->
+    <c-encuesta-pasos
+        definicion={definicion}
+        cliente={cliente}
+        cargando={cargando}
+        aviso={aviso}
+        enviando={enviando}
+        enviada={enviada}
+        error-envio={errorEnvio}
+        errores-servidor={erroresServidor}
+        onenviar={manejarEnvio}
+    ></c-encuesta-pasos>
 </template>

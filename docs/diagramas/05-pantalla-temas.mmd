@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph CFG["Encuesta_Pregunta__mdt (Tipo TEMAS) · Config__c"]
+        J["aspectos: Especialista, Contenido,<br/>Aprendizaje (porSolucion), Tiempos<br/>maxTemas: 2"]
+    end
+    J -->|"el servidor deja solo los temas<br/>de la solución del cliente"| V["Pantalla del cliente<br/>1) elige aspectos<br/>2) por cada aspecto, hasta 2 temas<br/>3) comentario opcional"]
+    V -->|"{ valores, temas, comentario }"| VAL["validarTemas (servidor)<br/>aspectos y temas existen · temas solo de aspectos elegidos · máximo por aspecto"]
+    VAL -->|error| ERR["no se guarda nada"]
+    VAL -->|ok| F1["1 fila · Clave = detalles<br/>Valor_Texto__c = aspectos<br/>Frases__c = resumen<br/>Comentario__c"]
+    VAL -->|ok| F2["n filas · Clave = detalles_aspecto<br/>Grupo__c = Opcion__c = aspecto"]
+    VAL -->|ok| F3["m filas · Clave = detalles_tema<br/>Grupo__c = aspecto<br/>Opcion__c = tema"]
+    F2 --> REP["Reportes estándar:<br/>contar Opcion__c, agrupar por Grupo__c<br/>filtrar por Clave_Pregunta__c y por<br/>Encuesta__r.Definicion__c"]
+    F3 --> REP

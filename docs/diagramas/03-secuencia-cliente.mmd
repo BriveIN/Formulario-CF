@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    actor Cliente
+    participant LWC as encuestaFormulario<br/>+ encuestaPasos
+    participant Ctl as EncuestaController
+    participant Svc as EncuestaService
+    participant DB as Encuesta__c<br/>Respuesta_Encuesta__c
+    participant Cat as Metadata<br/>(definición y preguntas)
+
+    Cliente->>LWC: abre .../encuestas/?t=TOKEN
+    LWC->>Ctl: obtenerEncuesta(token)
+    Ctl->>Svc: obtenerVista(token)
+    Svc->>DB: busca por token (SYSTEM_MODE)
+    Svc->>Cat: definición + preguntas activas
+    Note over Svc: En TEMAS resuelve los temas<br/>de la solución del cliente
+    Svc-->>LWC: estado + pantallas + datos del cliente
+    alt LISTA
+        LWC-->>Cliente: bienvenida y pantallas
+        Cliente->>LWC: contesta y envía
+        LWC->>Ctl: enviarRespuestas(token, JSON, nombre)
+        Ctl->>Svc: guardarRespuestas
+        Svc->>DB: busca por token FOR UPDATE
+        Svc->>Svc: valida todo en servidor
+        alt hay errores
+            Svc-->>LWC: errores por pregunta (no guarda nada)
+        else todo bien
+            Svc->>DB: Encuesta__c Contestada, puntaje, NPS
+            Svc->>DB: filas de Respuesta_Encuesta__c
+            Svc-->>LWC: éxito
+            LWC-->>Cliente: gracias
+        end
+    else CONTESTADA / EXPIRADA / REEMPLAZADA / NO_ENCONTRADA
+        LWC-->>Cliente: aviso del estado del enlace
+    end

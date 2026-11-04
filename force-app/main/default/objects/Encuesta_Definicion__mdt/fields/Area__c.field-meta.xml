@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Area__c</fullName>
+    <description>Área dueña de la encuesta (Clientes Felices, Centro de Especialidad...).</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Área</label>
+    <length>80</length>
+    <required>false</required>
+    <unique>false</unique>
+    <type>Text</type>
+</CustomField>

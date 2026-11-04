@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Mes 9</label>
+    <protected>false</protected>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Area__c</field>
+        <value xsi:type="xsd:string">Clientes Felices</value>
+    </values>
+    <values>
+        <field>Origen__c</field>
+        <value xsi:type="xsd:string">Programa</value>
+    </values>
+    <values>
+        <field>Titulo__c</field>
+        <value xsi:type="xsd:string">Cierre y renovación</value>
+    </values>
+    <values>
+        <field>Bienvenida__c</field>
+        <value xsi:type="xsd:string">Queremos conocer tu experiencia con Brivé y cómo fue el acompañamiento de tu ejecutivo. ¿Nos compartes tu opinión?</value>
+    </values>
+    <values>
+        <field>Dias_Vigencia__c</field>
+        <value xsi:type="xsd:double">30</value>
+    </values>
+</CustomMetadata>

@@ -32,7 +32,7 @@ private class EncuestaPruebaControllerTest {
     static void seNiegaAFuncionarEnProduccion() {
         EncuestaPruebaController.simularProduccion = true;
         Assert.isTrue(mensajeDe('ana.perez@brivesoluciones.com').contains('sandbox'));
-        Assert.areEqual(0, [SELECT COUNT() FROM Encuesta_Calidad__c], 'No debe crear nada');
+        Assert.areEqual(0, [SELECT COUNT() FROM Encuesta__c], 'No debe crear nada');
     }
 
     @IsTest
@@ -46,9 +46,9 @@ private class EncuestaPruebaControllerTest {
         Contact c = [SELECT FirstName, LastName, Email FROM Contact WHERE Email = 'ana.perez.lopez@brivesoluciones.com'];
         Assert.areEqual('Ana', c.FirstName);
         Assert.areEqual('Perez Lopez', c.LastName, 'El apellido se deduce del resto del correo');
-        Encuesta_Calidad__c e = [SELECT Estatus__c, Tipo__c FROM Encuesta_Calidad__c WHERE Contacto__c = :c.Id];
+        Encuesta__c e = [SELECT Estatus__c, Definicion__c FROM Encuesta__c WHERE Contacto__c = :c.Id];
         Assert.areEqual('Enviada', e.Estatus__c);
-        Assert.areEqual('Mes 3', e.Tipo__c);
+        Assert.areEqual('Mes 3', e.Definicion__c);
     }
 
     @IsTest
@@ -57,13 +57,13 @@ private class EncuestaPruebaControllerTest {
         String segundo = EncuestaPruebaController.enviarPrueba('ana.perez@brivesoluciones.com').enlace;
 
         Assert.areNotEqual(primero, segundo, 'Cada envío trae su propio enlace');
-        Assert.areEqual(2, [SELECT COUNT() FROM Encuesta_Calidad__c], 'Queda un registro por envío');
+        Assert.areEqual(2, [SELECT COUNT() FROM Encuesta__c], 'Queda un registro por envío');
         Assert.areEqual(1, [SELECT COUNT() FROM Contact WHERE Email = 'ana.perez@brivesoluciones.com'], 'El contacto se reutiliza');
         Assert.areEqual(1, [SELECT COUNT() FROM Programa_de_Acompa_amiento__c WHERE Name LIKE 'PRUEBA Encuestas%'], 'El programa se reutiliza');
         Assert.areEqual(2, Limits.getEmailInvocations(), 'Y sale un correo por envío');
-        Assert.areEqual('Reemplazada', [SELECT Estatus__c FROM Encuesta_Calidad__c WHERE Token__c = :primero.substringAfter('?t=')].Estatus__c,
+        Assert.areEqual('Reemplazada', [SELECT Estatus__c FROM Encuesta__c WHERE Token__c = :primero.substringAfter('?t=')].Estatus__c,
             'El enlace anterior deja de servir');
-        Assert.areEqual('Enviada', [SELECT Estatus__c FROM Encuesta_Calidad__c WHERE Token__c = :segundo.substringAfter('?t=')].Estatus__c);
+        Assert.areEqual('Enviada', [SELECT Estatus__c FROM Encuesta__c WHERE Token__c = :segundo.substringAfter('?t=')].Estatus__c);
     }
 
     @IsTest

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Objetivos_Compra__c</fullName>
+    <description>Instantánea de los objetivos del programa al crear la encuesta; se recuerdan en la pantalla de objetivos.</description>
+    <label>Objetivos de compra</label>
+    <length>1000</length>
+    <visibleLines>3</visibleLines>
+    <type>LongTextArea</type>
+</CustomField>

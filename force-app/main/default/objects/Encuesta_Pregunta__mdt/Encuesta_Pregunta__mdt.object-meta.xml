@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Una pantalla de una encuesta. La forma de la pantalla (opciones, frases, textos) va en Config__c como JSON.</description>
+    <label>Pregunta de encuesta</label>
+    <pluralLabel>Preguntas de encuesta</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

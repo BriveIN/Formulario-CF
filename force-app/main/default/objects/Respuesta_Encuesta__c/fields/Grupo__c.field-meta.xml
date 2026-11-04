@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Grupo__c</fullName>
+    <externalId>false</externalId>
+    <description>Para las preguntas de aspectos y temas: el aspecto al que pertenece el tema elegido. Texto corto para poder agrupar en reportes.</description>
+    <label>Grupo</label>
+    <length>80</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

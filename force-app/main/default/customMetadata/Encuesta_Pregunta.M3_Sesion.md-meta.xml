@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>M3 Sesion</label>
+    <protected>false</protected>
+    <values>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Mes_3</value>
+    </values>
+    <values>
+        <field>Clave__c</field>
+        <value xsi:type="xsd:string">sesion</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">ESTRELLAS</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">2</value>
+    </values>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Entra_En_Puntaje__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Es_Nps__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{"etiqueta":"Sesión","titulo":"Sesión del programa de acompañamiento","pregunta":"¿Cómo calificarías esta sesión?","extremos":["Necesita mejorar","Superó mis expectativas"],"inicial":3,"paso":2,"comentario":true,"tituloFrases":{"POSITIVO":"¿Qué hizo valiosa la sesión?","MEJORA":"¿Qué no funcionó?"},"frases":{"POSITIVO":["Contenido claro","Contenido práctico","Resolvió mis dudas","Tiempo adecuado","Dominio del tema","Acciones concretas"],"MEJORA":["Contenido muy general","Dudas sin resolver","Sesión muy corta","Sesión muy larga","Falta de profundidad","Pasos poco claros"]}}</value>
+    </values>
+</CustomMetadata>

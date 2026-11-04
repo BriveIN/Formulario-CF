@@ -1,26 +1,27 @@
 import { LightningElement, api, wire } from 'lwc';
 import { CurrentPageReference } from 'lightning/navigation';
-import LOGO_BRIVE from '@salesforce/resourceUrl/brive_logo';
 import obtenerEncuesta from '@salesforce/apex/EncuestaController.obtenerEncuesta';
 import enviarRespuestas from '@salesforce/apex/EncuestaController.enviarRespuestas';
-import {
-    ESTADO,
-    tituloDe,
-    respuestasIniciales,
-    codigosVisibles,
-    validar,
-    armarEnvio
-} from 'c/encuestaUtil';
 
-/** Mensajes de las pantallas que no son el formulario. */
+const ESTADO = {
+    CARGANDO: 'CARGANDO',
+    LISTA: 'LISTA',
+    CONTESTADA: 'CONTESTADA',
+    EXPIRADA: 'EXPIRADA',
+    REEMPLAZADA: 'REEMPLAZADA',
+    NO_ENCONTRADA: 'NO_ENCONTRADA',
+    ERROR: 'ERROR'
+};
+
 const MENSAJES = {
     [ESTADO.CONTESTADA]: {
+        ok: true,
         titulo: 'Esta encuesta ya fue contestada',
-        detalle: 'Gracias por tu tiempo. Si necesitas cambiar algo, escríbele a tu consultor.'
+        detalle: 'Gracias por tu tiempo. Si necesitas cambiar algo, escríbele a tu ejecutivo.'
     },
     [ESTADO.EXPIRADA]: {
         titulo: 'Este enlace ya no está vigente',
-        detalle: 'Pídele a tu consultor de clientes felices que te envíe uno nuevo.'
+        detalle: 'Pídele a tu ejecutivo que te envíe uno nuevo.'
     },
     [ESTADO.REEMPLAZADA]: {
         titulo: 'Este enlace fue reemplazado por uno más reciente',
@@ -37,42 +38,29 @@ const MENSAJES = {
 };
 
 /**
- * Contenedor de la encuesta de calidad. Flujo:
- *  1. Lee el token del parámetro `t` de la URL (o de la propiedad `token`, para pruebas).
- *  2. Pide la vista a Apex (`obtenerEncuesta`) y decide qué pantalla mostrar según el estado.
- *  3. Si el enlace está LISTA, dibuja las preguntas visibles con `c-encuesta-pregunta`.
- *  4. Al enviar valida (espejo de las reglas del servidor), manda a Apex y muestra el resultado.
- *
- * La lógica de visibilidad y validación vive en `c/encuestaUtil`; aquí solo se coordina estado y llamadas.
+ * Contenedor ÚNICO de todas las encuestas (Mes 3, 6, 9, Proyecto...). Lee el token de `?t=`, pide a Apex la definición
+ * (preguntas, textos y datos del cliente) y se la entrega a `c-encuesta-pasos`, que solo presenta y recoge respuestas.
+ * Qué encuesta es y qué preguntas tiene lo decide el servidor según el token; aquí no hay nada específico de una encuesta.
  */
 export default class EncuestaFormulario extends LightningElement {
     /** Token fijo para pruebas en páginas de aplicación; en el sitio llega por la URL. */
     @api token;
 
     estado = ESTADO.CARGANDO;
-    tipo;
-    preguntas = [];
-    respuestas = {};
-    errores = {};
-    mensajeGeneral = '';
+    definicion;
+    cliente;
     enviando = false;
-
+    enviada = false;
+    errorEnvio = '';
+    erroresServidor = {};
     tokenCargado;
-    /** Tras un envío con errores, en el próximo render se lleva la vista al primero. */
-    irAlPrimerError = false;
-
-    urlLogo = LOGO_BRIVE;
 
     @wire(CurrentPageReference)
     leerUrl(pageRef) {
-        const tokenUrl = pageRef?.state?.t;
-        this.cargar(this.token || tokenUrl);
+        this.cargar(this.token || pageRef?.state?.t);
     }
 
-    // ---- Carga -------------------------------------------------------------------
-
     async cargar(token) {
-        // El wire se re-ejecuta al navegar; no volver a pedir la misma encuesta.
         if (!token) {
             if (this.tokenCargado === undefined) {
                 this.estado = ESTADO.NO_ENCONTRADA;
@@ -88,112 +76,51 @@ export default class EncuestaFormulario extends LightningElement {
             const vista = await obtenerEncuesta({ token });
             this.estado = vista.estado;
             if (vista.estado === ESTADO.LISTA) {
-                this.tipo = vista.tipo;
-                this.preguntas = vista.preguntas;
-                this.respuestas = respuestasIniciales(vista.preguntas);
+                this.definicion = vista.definicion;
+                this.cliente = vista.cliente;
             }
         } catch (error) {
             this.estado = ESTADO.ERROR;
         }
     }
 
-    // ---- Datos para la plantilla -------------------------------------------------
-
     get cargando() {
         return this.estado === ESTADO.CARGANDO;
     }
-    get mostrarFormulario() {
-        return this.estado === ESTADO.LISTA;
-    }
-    get enviada() {
-        return this.estado === ESTADO.ENVIADA;
-    }
     /**
-     * Toda pantalla que no sea cargando, formulario o gracias es un aviso. Así, un estado que este componente no
-     * conozca (p. ej. si el servidor agrega uno nuevo y el sitio aún no se republica) muestra el aviso genérico en
-     * vez de una página en blanco: un cliente nunca debe ver la pantalla vacía.
+     * Aviso que se muestra en lugar de la encuesta. Cualquier estado desconocido cae en el aviso genérico:
+     * un cliente nunca ve la página en blanco. Es null mientras carga o cuando la encuesta está lista.
      */
-    get mostrarAviso() {
-        return !this.cargando && !this.mostrarFormulario && !this.enviada;
-    }
     get aviso() {
+        if (this.cargando || this.estado === ESTADO.LISTA) {
+            return null;
+        }
         return MENSAJES[this.estado] || MENSAJES[ESTADO.ERROR];
-    }
-    get titulo() {
-        return tituloDe(this.tipo);
-    }
-    /** Preguntas visibles con su valor y error ya resueltos (la plantilla no evalúa expresiones). */
-    get preguntasVisibles() {
-        const visibles = codigosVisibles(this.preguntas, this.respuestas);
-        return this.preguntas
-            .filter((p) => visibles.has(p.codigo))
-            .map((p) => ({
-                pregunta: p,
-                codigo: p.codigo,
-                valor: this.respuestas[p.codigo],
-                error: this.errores[p.codigo] || '',
-                // El atributo solo existe cuando hay error: sirve para localizar el primero.
-                marcaError: this.errores[p.codigo] ? 'true' : null
-            }));
-    }
-    get textoBoton() {
-        return this.enviando ? 'Enviando…' : 'Enviar respuestas';
-    }
-    get tieneMensajeGeneral() {
-        return Boolean(this.mensajeGeneral);
-    }
-
-    renderedCallback() {
-        if (!this.irAlPrimerError) {
-            return;
-        }
-        this.irAlPrimerError = false;
-        const primera = this.template.querySelector('c-encuesta-pregunta[data-con-error]');
-        if (primera) {
-            primera.scrollIntoView({ block: 'center' });
-            primera.enfocar();
-        }
-    }
-
-    // ---- Eventos -----------------------------------------------------------------
-
-    manejarCambio(event) {
-        const { codigo, valor } = event.detail;
-        this.respuestas = { ...this.respuestas, [codigo]: valor };
-        if (this.errores[codigo]) {
-            const { [codigo]: _quitado, ...restantes } = this.errores;
-            this.errores = restantes;
-        }
     }
 
     async manejarEnvio(event) {
-        event.preventDefault();
         if (this.enviando) {
             return;
         }
-        this.mensajeGeneral = '';
-        this.errores = validar(this.preguntas, this.respuestas);
-        if (Object.keys(this.errores).length) {
-            this.mensajeGeneral = 'Revisa las preguntas marcadas.';
-            this.irAlPrimerError = true;
-            return;
-        }
-
+        const { nombre, respuestas } = event.detail;
         this.enviando = true;
+        this.errorEnvio = '';
+        this.erroresServidor = {};
         try {
             const resultado = await enviarRespuestas({
                 token: this.tokenCargado,
-                respuestas: armarEnvio(this.preguntas, this.respuestas)
+                respuestasJson: JSON.stringify(respuestas),
+                nombre
             });
             if (resultado.exito) {
-                this.estado = ESTADO.ENVIADA;
+                this.enviada = true;
             } else {
-                this.errores = resultado.errores || {};
-                this.mensajeGeneral = resultado.mensaje || 'No pudimos guardar tus respuestas.';
-                this.irAlPrimerError = true;
+                // Con errores por pregunta, el formulario lleva al cliente a la pantalla afectada y lo explica ahí.
+                this.erroresServidor = resultado.errores || {};
+                this.errorEnvio = Object.keys(this.erroresServidor).length ? '' : resultado.mensaje || 'No pudimos guardar tus respuestas.';
             }
         } catch (error) {
-            this.mensajeGeneral = 'No pudimos guardar tus respuestas. Intenta de nuevo.';
+            this.errorEnvio = 'No pudimos guardar tus respuestas. Intenta de nuevo.';
         } finally {
             this.enviando = false;
         }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Nombre_Respondiente__c</fullName>
+    <description>Nombre corregido por el cliente en la bienvenida (si lo cambió).</description>
+    <label>Nombre de quien contestó</label>
+    <length>120</length>
+    <required>false</required>
+    <unique>false</unique>
+    <type>Text</type>
+</CustomField>

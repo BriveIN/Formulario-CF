@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Clave__c</fullName>
+    <description>Concepto que se repite entre encuestas (nps, ejecutivo, sesion...). Se guarda en Respuesta_Encuesta__c.Clave_Pregunta__c. No renombrar si ya hay respuestas.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Clave de reporte</label>
+    <length>60</length>
+    <required>false</required>
+    <unique>false</unique>
+    <type>Text</type>
+</CustomField>

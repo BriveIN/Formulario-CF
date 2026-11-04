@@ -30,6 +30,10 @@ export default {
                 { name: 'c/encuestaFormulario', path: ruta(`${lwcDir}/encuestaFormulario/encuestaFormulario.js`) },
                 { name: 'c/encuestaPregunta', path: ruta(`${lwcDir}/encuestaPregunta/encuestaPregunta.js`) },
                 { name: 'c/encuestaUtil', path: ruta(`${lwcDir}/encuestaUtil/encuestaUtil.js`) },
+                { name: 'c/encuestaPasos', path: ruta(`${lwcDir}/encuestaPasos/encuestaPasos.js`) },
+                { name: 'c/encuestaPasosUtil', path: ruta(`${lwcDir}/encuestaPasosUtil/encuestaPasosUtil.js`) },
+                { name: 'c/encuestaEstrellas', path: ruta(`${lwcDir}/encuestaEstrellas/encuestaEstrellas.js`) },
+                { name: 'c/encuestaFrases', path: ruta(`${lwcDir}/encuestaFrases/encuestaFrases.js`) },
                 { dir: ruta('preview/stubs') }
             ]
         }),

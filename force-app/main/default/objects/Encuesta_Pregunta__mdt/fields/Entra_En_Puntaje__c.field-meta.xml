@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Entra_En_Puntaje__c</fullName>
+    <description>Si es una escala, se promedia en Encuesta__c.Puntaje__c.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Entra en el puntaje</label>
+    <defaultValue>false</defaultValue>
+    <type>Checkbox</type>
+</CustomField>

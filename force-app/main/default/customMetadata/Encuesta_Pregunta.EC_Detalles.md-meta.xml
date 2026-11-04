@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>EC Detalles</label>
+    <protected>false</protected>
+    <values>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Express_Capacitacion</value>
+    </values>
+    <values>
+        <field>Clave__c</field>
+        <value xsi:type="xsd:string">detalles</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">TEMAS</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">2</value>
+    </values>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Entra_En_Puntaje__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Es_Nps__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{"etiqueta":"Detalles","titulo":"Cuéntanos más","pregunta":"¿Sobre qué aspectos quieres opinar?","ayudaAspectos":"Elige los aspectos que quieras destacar. Es opcional.","maxTemas":2,"aspectos":[{"nombre":"Especialista","temas":["Dominio del tema","Amabilidad","Resolver dudas","Claridad","Tono de voz"]},{"nombre":"Contenido","temas":["Temario","Estructura","Ejemplos prácticos","Material visual","Información suficiente","Lenguaje claro"]},{"nombre":"Aprendizaje","temas":["Comprender el tema","Aplicarlo"],"porSolucion":{"Evaluatest":["Cargar perfiles","Catálogo de perfiles","Metodología ESIC","Técnica STAR","Afinidad y psicometría","Data explorer","Usar Etegrity","Resolver dudas","Aplicarlo"],"Evou":["Diseñar perfiles","Cargar biblioteca","Relaciones de evaluación","Cargar colaboradores","Campaña de comunicación","Agendar comunicados","Retroalimentación","Analizar resultados"]}},{"nombre":"Tiempos","temas":["Duración","Puntualidad"]}],"comentario":true,"comentarioEtiqueta":"¿Algo más que quieras contarnos?"}</value>
+    </values>
+</CustomMetadata>

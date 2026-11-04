@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>M9 Siguiente</label>
+    <protected>false</protected>
+    <values>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Mes_9</value>
+    </values>
+    <values>
+        <field>Clave__c</field>
+        <value xsi:type="xsd:string">siguiente</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">MULTIPLE</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">3</value>
+    </values>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Entra_En_Puntaje__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Es_Nps__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{"etiqueta":"Lo que sigue","titulo":"¿Qué te gustaría lograr con Brivé el próximo año?","pregunta":"¿Qué te gustaría lograr con Brivé el próximo año?","descripcion":"Selecciona las opciones que mejor describan tus prioridades.","tituloFrasesFijo":"¿Qué tienes en mente?","ayudaFrases":"Selecciona todos los que apliquen.","columnas":2,"excluyente":"Aún no lo definimos","comentario":true,"opciones":["Profundizar en lo que ya tenemos","Llevar Brivé a más áreas","Explorar soluciones nuevas","Capacitar a más personas","Recibir una propuesta","Aún no lo definimos"]}</value>
+    </values>
+</CustomMetadata>

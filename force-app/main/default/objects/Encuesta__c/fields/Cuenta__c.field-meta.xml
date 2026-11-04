@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cuenta__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Cuenta</label>
+    <referenceTo>Account</referenceTo>
+    <relationshipLabel>Encuestas centrales</relationshipLabel>
+    <relationshipName>Encuestas_Centrales</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

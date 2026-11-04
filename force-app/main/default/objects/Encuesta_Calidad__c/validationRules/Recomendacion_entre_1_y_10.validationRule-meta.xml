@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Recomendacion_entre_1_y_10</fullName>
-    <active>true</active>
-    <description>La probabilidad de recomendación es un entero del 1 al 10.</description>
-    <errorConditionFormula>AND(NOT(ISBLANK(Recomendacion__c)), OR(Recomendacion__c &lt; 1, Recomendacion__c &gt; 10))</errorConditionFormula>
-    <errorDisplayField>Recomendacion__c</errorDisplayField>
-    <errorMessage>La probabilidad de recomendación debe estar entre 1 y 10.</errorMessage>
-</ValidationRule>

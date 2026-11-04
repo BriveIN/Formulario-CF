@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Config__c</fullName>
+    <description>Etiqueta, título, pregunta, opciones, frases, extremos, comentario... Ver docs/arquitectura.md.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Configuración (JSON)</label>
+    <length>32768</length>
+    <visibleLines>10</visibleLines>
+    <type>LongTextArea</type>
+</CustomField>

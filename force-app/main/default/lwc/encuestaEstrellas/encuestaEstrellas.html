@@ -1,0 +1,45 @@
+<template>
+    <div class={claseCampo}>
+        <div
+            class="fila"
+            role="slider"
+            tabindex="0"
+            aria-label={etiqueta}
+            aria-valuemin="1"
+            aria-valuemax="10"
+            aria-valuenow={valorAria}
+            aria-valuetext={textoAria}
+            aria-invalid={tieneError}
+            onkeydown={manejarTecla}
+            onpointerdown={manejarPuntero}
+            onpointermove={manejarPuntero}
+            onpointerup={manejarPuntero}
+            onpointercancel={manejarPuntero}
+            onpointerleave={manejarPuntero}
+        >
+            <template for:each={estrellas} for:item="estrella">
+                <span key={estrella.posicion} class="estrella">
+                    <svg class="forma forma-vacia" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d={forma}></path>
+                    </svg>
+                    <span class="relleno" style={estrella.estilo}>
+                        <svg class="forma forma-llena" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d={forma}></path>
+                        </svg>
+                    </span>
+                </span>
+            </template>
+        </div>
+
+        <div class="pie" aria-hidden="true">
+            <span lwc:if={hayExtremos} class="extremo">{extremoMin}</span>
+            <span class="lectura">
+                <template lwc:if={hayLectura}>{lectura}</template>
+                <template lwc:else><span class="pista">Toca o desliza para calificar</span></template>
+            </span>
+            <span lwc:if={hayExtremos} class="extremo extremo-derecho">{extremoMax}</span>
+        </div>
+
+        <p lwc:if={tieneError} class="mensaje-error" role="alert">{error}</p>
+    </div>
+</template>

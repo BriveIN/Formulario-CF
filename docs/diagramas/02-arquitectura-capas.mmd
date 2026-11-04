@@ -1,0 +1,37 @@
+flowchart LR
+    subgraph ORIGEN["Registros de origen (Salesforce)"]
+        P["Programa de<br/>acompañamiento"]
+        C["Capacitación"]
+        I["Implementación /<br/>Proyecto"]
+    end
+    subgraph ENVIO["Creación del enlace (hoy por Apex; los flows se conectan después)"]
+        FA["EncuestaFlowAction<br/>(Mes 3, 6, 9)"]
+        SVC["EncuestaService<br/>obtenerOCrearParaProgramas<br/>obtenerOCrearParaRegistros"]
+    end
+    subgraph CAT["Catálogo (metadata)"]
+        D["Encuesta_Definicion__mdt"]
+        Q["Encuesta_Pregunta__mdt<br/>Config__c = JSON"]
+    end
+    subgraph DATOS["Datos"]
+        E["Encuesta__c"]
+        R["Respuesta_Encuesta__c"]
+    end
+    subgraph SITIO["Sitio público (Experience Cloud, guest)"]
+        F["encuestaFormulario<br/>token en ?t="]
+        PA["encuestaPasos<br/>+ Estrellas, Frases, PasosUtil"]
+        CT["EncuestaController<br/>without sharing, única puerta"]
+    end
+    P --> FA
+    C --> SVC
+    I --> SVC
+    FA --> SVC
+    SVC -->|lee| D
+    SVC -->|crea con token| E
+    F --> CT
+    PA --> F
+    CT --> SVC
+    SVC -->|lee preguntas| Q
+    SVC -->|valida y guarda| R
+    SVC -->|puntaje, NPS, estatus| E
+    E --- R
+    CLI(["Cliente<br/>correo con enlace"]) --> F

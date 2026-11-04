@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Opcion__c</fullName>
+    <externalId>false</externalId>
+    <description>El aspecto o tema elegido, una fila por elección. Texto corto (los textos largos no se pueden agrupar ni contar en reportes).</description>
+    <label>Opción elegida</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,15 @@
+stateDiagram-v2
+    [*] --> Pendiente: se crea la encuesta<br/>(token + datos precargados)
+    Pendiente --> Enviada: el flow manda el correo<br/>(Fecha_Envio__c)
+    Pendiente --> Reemplazada: se crea un enlace nuevo<br/>para el mismo registro y encuesta
+    Enviada --> Reemplazada: se crea un enlace nuevo<br/>sin haber contestado
+    Pendiente --> Contestada: el cliente contesta
+    Enviada --> Contestada: el cliente contesta
+    Enviada --> Expirada: pasa Fecha_Expiracion__c
+    Contestada --> [*]
+    Expirada --> [*]
+    Reemplazada --> [*]
+    note right of Expirada
+        Hoy se detecta al abrir el enlace (vencida = no sirve).
+        Aún no hay proceso que cambie el estatus guardado.
+    end note

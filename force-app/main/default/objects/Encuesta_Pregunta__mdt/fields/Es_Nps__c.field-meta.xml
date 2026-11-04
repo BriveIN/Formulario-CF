@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Es_Nps__c</fullName>
+    <description>Define Encuesta__c.Categoria__c: 9-10 Promotor, 7-8 Pasivo, 1-6 Detractor.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Es la pregunta de recomendación (NPS)</label>
+    <defaultValue>false</defaultValue>
+    <type>Checkbox</type>
+</CustomField>

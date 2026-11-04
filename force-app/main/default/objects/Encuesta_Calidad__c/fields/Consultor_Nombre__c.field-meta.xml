@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Consultor_Nombre__c</fullName>
-    <label>Consultor de clientes felices</label>
-    <description>Nombre del propietario del programa de acompañamiento al momento del envío.</description>
-    <type>Text</type>
-    <length>255</length>
-    <required>false</required>
-</CustomField>

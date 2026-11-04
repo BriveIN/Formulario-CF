@@ -95,7 +95,7 @@ public with sharing class EncuestaPruebaController {
     /** Tope global por hora: evita que un uso desmedido mande decenas de correos con el remitente de clientes. */
     private static void validarTopeDeEnvios() {
         List<AggregateResult> r = (List<AggregateResult>) Database.queryWithBinds(
-            'SELECT COUNT(Id) total FROM Encuesta_Calidad__c WHERE Programa__r.Name LIKE :prefijo AND Fecha_Envio__c > :desde',
+            'SELECT COUNT(Id) total FROM Encuesta__c WHERE Programa__r.Name LIKE :prefijo AND Fecha_Envio__c > :desde',
             new Map<String, Object>{ 'prefijo' => 'PRUEBA Encuestas%', 'desde' => Datetime.now().addHours(-1) },
             AccessLevel.SYSTEM_MODE
         );

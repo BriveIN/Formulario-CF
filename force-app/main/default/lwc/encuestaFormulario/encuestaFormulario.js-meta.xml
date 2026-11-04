@@ -3,7 +3,7 @@
     <apiVersion>68.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Encuesta de calidad</masterLabel>
-    <description>Formulario público de encuesta de calidad (Mes 3 / Mes 6). Lee el token del parámetro "t" de la URL.</description>
+    <description>Formulario público único de las encuestas de calidad (Mes 3, 6, 9...). Lee el token del parámetro "t" de la URL.</description>
     <targets>
         <target>lightningCommunity__Page</target>
         <target>lightningCommunity__Default</target>
