@@ -227,7 +227,7 @@ flowchart LR
 
 ## Reglas de negocio
 
-- **Escala:** 5 estrellas con medias = 1 a 10. NPS: 9-10 Promotor, 7-8 Pasivo, 1-6 Detractor (`Categoria__c`). Frases positivas desde 8, de mejora por debajo.
+- **Escala única, de 1 a 10, en TODAS las encuestas** (Mes 3/6/9 y express): 5 estrellas con medias, cada media estrella vale 1 punto. No existe el 0 (sin calificar = sin contestar) ni otras escalas. El rango vive en `EncuestaService.PUNTAJE_MIN/PUNTAJE_MAX` y en `encuestaPasosUtil.js` (`PUNTAJE_MIN/MAX`); un puntaje fuera de rango o decimal se rechaza en el servidor. La satisfacción en el negocio es esa misma escala ×10 (9.0 = 90 %). NPS: 9-10 Promotor, 7-8 Pasivo, 1-6 Detractor (`Categoria__c`). Frases positivas desde 8, de mejora por debajo.
 - **Puntaje:** promedio de las preguntas marcadas `Entra_En_Puntaje__c` (en Mes 3/6/9 solo el NPS; en las express, la calificación del especialista). Las calificaciones de sesión y ejecutivo se guardan como respuestas pero no entran al NPS.
 - **Un enlace se contesta una sola vez** (`FOR UPDATE`). Si se crea otro para el mismo programa y encuesta, el anterior sin contestar pasa a `Reemplazada` (no `Expirada`, para no contar como cliente que no contestó). El flow reutiliza el vigente si corre dos veces.
 - **Todo se valida en el servidor:** opciones contra el JSON, frases según la respuesta, rango 1-10, obligatorias. Si algo falla no se guarda nada.

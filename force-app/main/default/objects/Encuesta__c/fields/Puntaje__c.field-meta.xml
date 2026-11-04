@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Puntaje__c</fullName>
     <externalId>false</externalId>
-    <label>Puntaje (0-10)</label>
+    <label>Puntaje (1-10)</label>
     <precision>4</precision>
     <required>false</required>
     <scale>1</scale>

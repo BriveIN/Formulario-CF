@@ -55,7 +55,7 @@ Lo único que cambia entre encuestas son sus preguntas, y eso es **metadata**: a
 | Encuestas del programa de acompañamiento: Mes 3, Mes 6, Mes 9 | Desplegadas; **preguntas en validación** |
 | Encuestas express (Centro de Especialidad): Capacitación, Implementación, Proyecto (Fase 2) | Desplegadas y contestadas de punta a punta como anónimo en EvaTest |
 | Pantalla `TEMAS` (aspectos y, de cada uno, sus temas; una fila por elección para poder contar en reportes) | Desplegada |
-| Apex (`EncuestaService`, `EncuestaController`, `EncuestaDto`, `EncuestaFlowAction`) y `EncuestaSatisfaccion` + `EncuestaTrigger` | 35 pruebas, 35/35 en EvaTest (`EncuestaService` 96 %, `EncuestaSatisfaccion` 100 %) |
+| Apex (`EncuestaService`, `EncuestaController`, `EncuestaDto`, `EncuestaFlowAction`) y `EncuestaSatisfaccion` + `EncuestaTrigger` | 36 pruebas, 36/36 en EvaTest (`EncuestaService` 96 %, `EncuestaSatisfaccion` 100 %) |
 | Satisfacción de la capacitación/implementación (porcentaje que leen los reportes del negocio) | Se llena sola al contestar una express (trigger sobre `Encuesta__c`) |
 | Formulario único (`encuestaFormulario` → `encuestaPasos`) y sitio | Desplegado en EvaTest |
 | Flows de envío y plantillas de correo (Mes 3/6/9 y express) | **No se han tocado** (decisión: primero modelo y funcionalidad) |

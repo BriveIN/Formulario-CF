@@ -20,6 +20,9 @@ public inherited sharing class EncuestaService {
     public static final String TIPO_TEMAS = 'TEMAS';
     private static final Integer MAX_TEMAS_DEFAULT = 2;
     public static final String RUTA_SITIO = '/encuestas';
+    /** Todas las calificaciones son de 1 a 10 (5 estrellas con medias). No existe el 0: sin calificar es "sin contestar". */
+    public static final Integer PUNTAJE_MIN = 1;
+    public static final Integer PUNTAJE_MAX = 10;
     /** Desde este puntaje (4 estrellas) se ofrecen frases positivas; por debajo, de mejora. */
     @TestVisible private static final Integer CORTE_POSITIVO = 8;
     private static final Integer MAX_COMENTARIO = 3000;
@@ -356,14 +359,15 @@ public inherited sharing class EncuestaService {
             if (bruto == null || String.valueOf(bruto) == '0') {
                 return null;
             }
+            String rango = 'Elige un puntaje de ' + PUNTAJE_MIN + ' a ' + PUNTAJE_MAX + '.';
             Integer puntaje;
             try {
                 puntaje = Integer.valueOf(String.valueOf(bruto));
             } catch (Exception ex) {
-                return 'Elige un puntaje de 1 a 10.';
+                return rango;
             }
-            if (puntaje < 1 || puntaje > 10) {
-                return 'Elige un puntaje de 1 a 10.';
+            if (puntaje < PUNTAJE_MIN || puntaje > PUNTAJE_MAX) {
+                return rango;
             }
             fila.Valor_Numerico__c = puntaje;
             frasesPermitidas = puntaje >= CORTE_POSITIVO ? 'POSITIVO' : 'MEJORA';

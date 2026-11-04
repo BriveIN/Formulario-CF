@@ -417,4 +417,27 @@ private class EncuestaServiceTest {
         Assert.isTrue(EncuestaService.aspectosDe(new Map<String, Object>{ 'aspectos' => new List<Object>{ 'texto suelto' } }, null).isEmpty());
         Assert.isTrue(EncuestaService.aspectosDe(new Map<String, Object>(), null).isEmpty());
     }
+
+    @IsTest
+    static void laEscalaEsDe1a10EnTodasLasEncuestas() {
+        Assert.areEqual(1, EncuestaService.PUNTAJE_MIN);
+        Assert.areEqual(10, EncuestaService.PUNTAJE_MAX);
+        // Mes 3 (NPS): el 10 vale.
+        Encuesta__c mes3 = crearEncuesta('Mes 3');
+        Map<String, Object> r = mes3Completo();
+        r.put('nps', new Map<String, Object>{ 'puntaje' => 10 });
+        Assert.isTrue(enviar(mes3.Token__c, r, null).exito);
+        Assert.areEqual(10, [SELECT Puntaje__c FROM Encuesta__c WHERE Id = :mes3.Id].Puntaje__c);
+
+        // Express (especialista): 0, 11, negativos, decimales y texto no valen y no guardan nada; el 1 sí vale.
+        Encuesta__c ex = crearExpress(crearCapacitacion('Entorno+ Clima', 'luis@acme.test').Id, 'Express Capacitación');
+        for (Object invalido : new List<Object>{ 0, 11, -1, 4.5, 'abc' }) {
+            EncuestaDto.Resultado res = enviar(ex.Token__c, new Map<String, Object>{ 'especialista' => new Map<String, Object>{ 'puntaje' => invalido } }, null);
+            Assert.isFalse(res.exito, 'No debe aceptar ' + invalido);
+            Assert.isTrue(res.errores.containsKey('especialista'));
+        }
+        Assert.areEqual('Pendiente', [SELECT Estatus__c FROM Encuesta__c WHERE Id = :ex.Id].Estatus__c, 'Con un puntaje inválido no se guarda nada');
+        Assert.isTrue(enviar(ex.Token__c, new Map<String, Object>{ 'especialista' => new Map<String, Object>{ 'puntaje' => 1 } }, null).exito);
+        Assert.areEqual(1, [SELECT Puntaje__c FROM Encuesta__c WHERE Id = :ex.Id].Puntaje__c);
+    }
 }
