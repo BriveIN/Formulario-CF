@@ -44,13 +44,6 @@
 .res.ok { background: #f2f9f4; } .res.falla { background: #fff7f5; }
 .res.ok .est { color: #2f8f4e; font-weight: 600; } .res.falla .est { color: #b4532a; font-weight: 600; }
 .msj { color: #5b6670; overflow-wrap: anywhere; }
-.historial { overflow: auto; max-height: 340px; border: 1px solid #eceff1; border-radius: 10px; }
-.tabla { width: 100%; border-collapse: collapse; font-size: 12px; }
-.tabla th, .tabla td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #eceff1; vertical-align: top; }
-.tabla thead th { position: sticky; top: 0; z-index: 1; background: #fff; box-shadow: 0 1px 0 #eceff1; font-weight: 600; color: #6b7680; white-space: nowrap; }
-.meta { display: block; font-size: 11px; color: #6b7680; overflow-wrap: anywhere; }
-.etiqueta { margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: #eceff1; color: #3f4850; }
-.est-fila { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .punto { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
 a { color: #3f4850; }
 
@@ -58,3 +51,21 @@ a { color: #3f4850; }
 .casilla input { width: 16px; height: 16px; accent-color: #5b6670; }
 .casilla input:disabled { cursor: not-allowed; }
 .casilla input:focus-visible { outline: 2px solid #5b6670; outline-offset: 2px; }
+
+/* Historial: grupos por estado, contraídos; una tarjeta por persona. */
+.historial { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
+.grupo-cab { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 4px 2px; cursor: pointer; font: inherit; }
+.grupo-cab:focus-visible { outline: 2px solid #5b6670; outline-offset: 2px; border-radius: 8px; }
+.flecha { width: 14px; color: #5b6670; font-size: 14px; }
+.pildora { color: #fff; font-size: 13px; font-weight: 700; padding: 4px 14px; border-radius: 999px; }
+.personas { list-style: none; margin: 4px 0 8px; padding: 0 0 0 22px; display: flex; flex-direction: column; }
+.persona { padding: 10px 0; border-bottom: 1px solid #eceff1; display: flex; flex-direction: column; gap: 3px; }
+.persona:last-child { border-bottom: 0; }
+.persona-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #eceff1; color: #3f4850; }
+.contexto, .fechas, .siguiente { margin: 0; font-size: 12px; color: #6b7680; overflow-wrap: anywhere; }
+.siguiente { color: #8a5a1c; }
+.acciones-fila { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.enlace { border: 0; background: transparent; padding: 0; font: inherit; font-size: 13px; font-weight: 600; color: #2563a8; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.enlace:focus-visible { outline: 2px solid #5b6670; outline-offset: 2px; border-radius: 4px; }
+.nota-cal { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #3f4850; }

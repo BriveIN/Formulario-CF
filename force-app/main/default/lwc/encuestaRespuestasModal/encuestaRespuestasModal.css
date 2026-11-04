@@ -1,0 +1,23 @@
+:host { font-family: 'Circular Std', 'Helvetica Neue', Arial, sans-serif; color: #1d2227; }
+.cuerpo { display: flex; flex-direction: column; gap: 14px; }
+.resumen { display: flex; flex-direction: column; gap: 6px; }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #eceff1; color: #3f4850; }
+.contexto { margin: 0; font-size: 13px; color: #5b6670; overflow-wrap: anywhere; }
+.calificacion { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 10px 12px; background: #f3f5f6; border-radius: 10px; }
+.calificacion strong { margin-left: auto; font-size: 20px; letter-spacing: -0.03em; }
+.punto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.apagado { margin: 0; font-size: 13px; color: #6b7680; }
+.error { margin: 0 0 8px; font-size: 13px; color: #b4532a; }
+.respuestas { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.respuesta dt { font-size: 12px; color: #6b7680; }
+.respuesta dd { margin: 3px 0 0; font-size: 14px; }
+.secundario { color: #5b6670; }
+blockquote { margin: 4px 0 0; padding: 8px 12px; border-left: 3px solid #B2C433; background: #f8f9fa; border-radius: 0 8px 8px 0; font-size: 13px; }
+.temas-bloque h3 { margin: 0 0 8px; font-size: 13px; font-weight: 650; color: #3f4850; }
+.temas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.temas li { display: flex; flex-direction: column; gap: 2px; }
+.temas span { color: #5b6670; }
+.boton { border: 1px solid #dde1e4; background: #fff; color: #3f4850; border-radius: 8px; padding: 8px 18px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.boton:hover { background: #f3f5f6; }
+.boton:focus-visible { outline: 2px solid #5b6670; outline-offset: 2px; }

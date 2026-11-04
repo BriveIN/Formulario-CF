@@ -104,44 +104,33 @@
                 <section class="bloque">
                     <h3>Enviadas de este registro</h3>
                     <template lwc:if={hayHistorial}>
-                        <div class="historial" tabindex="0" role="region" aria-label="Encuestas enviadas, desplazable">
-                            <table class="tabla">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Persona</th>
-                                        <th scope="col">Toque</th>
-                                        <th scope="col">Estatus</th>
-                                        <th scope="col">Enviada</th>
-                                        <th scope="col">Vence</th>
-                                        <th scope="col">Siguiente</th>
-                                        <th scope="col">Respuesta</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template for:each={historial} for:item="h">
-                                        <tr key={h.id}>
-                                            <td>
-                                                <strong>{h.nombre}</strong>
-                                                <span if:true={h.adicional} class="etiqueta">Adicional</span>
-                                                <span class="meta">{h.correo}</span>
-                                            </td>
-                                            <td>{h.toque}</td>
-                                            <td><span class="est-fila"><span class="punto" style={h.estiloEstatus}></span>{h.estatus}</span></td>
-                                            <td>{h.enviada}</td>
-                                            <td>{h.vence}</td>
-                                            <td>{h.siguiente}</td>
-                                            <td>
-                                                <template lwc:if={h.contestada}>
-                                                    <span class="est-fila"><span class="punto" style={h.estiloCalificacion}></span><strong>{h.calificacion}</strong></span>
-                                                    <span if:true={h.aspectos} class="meta">Aspectos: {h.aspectos}</span>
-                                                    <span if:true={h.temas} class="meta">Temas: {h.temas}</span>
-                                                    <span if:true={h.comentario} class="meta">“{h.comentario}”</span>
-                                                </template>
-                                            </td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
+                        <div class="historial">
+                            <template for:each={gruposHistorial} for:item="g">
+                                <div key={g.clave} class="grupo">
+                                    <button type="button" class="grupo-cab" data-clave={g.clave} aria-expanded={g.expandido} aria-label={g.etiquetaAlternar} onclick={manejarAlternarGrupo}>
+                                        <span class="flecha" aria-hidden="true">{g.simbolo}</span>
+                                        <span class="pildora" style={g.estiloPildora}>{g.etiqueta}</span>
+                                    </button>
+                                    <ul if:true={g.abierto} class="personas">
+                                        <template for:each={g.personas} for:item="p">
+                                            <li key={p.id} class="persona">
+                                                <div class="persona-cab">
+                                                    <strong>{p.nombre}</strong>
+                                                    <span if:true={p.adicional} class="chip">Asistente adicional</span>
+                                                    <span if:true={p.chipToque} class="chip">{p.chipToque}</span>
+                                                </div>
+                                                <p class="contexto">{p.contexto}</p>
+                                                <p class="fechas">{p.fechas}</p>
+                                                <p if:true={p.siguiente} class="siguiente">{p.siguiente}</p>
+                                                <div if:true={p.contestada} class="acciones-fila">
+                                                    <button type="button" class="enlace" data-id={p.id} aria-label={p.etiquetaVer} onclick={manejarVerRespuestas}>Ver respuestas</button>
+                                                    <span if:true={p.calificacion} class="nota-cal"><span class="punto" style={p.estiloCalificacion}></span>{p.calificacion}</span>
+                                                </div>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                            </template>
                         </div>
                     </template>
                     <template lwc:else>

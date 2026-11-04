@@ -353,4 +353,51 @@ private class EncuestaRegistroControllerTest {
         Assert.isTrue(recordatorio.getPlainTextBody().contains('https://x/encuestas/?t=abc'));
         Assert.areEqual('Luis', EncuestaCorreo.nombreDeCorreo('luis.gomez@x.com').capitalize());
     }
+
+    @IsTest
+    static void verRespuestasTraeLasDeLaEncuestaDeEsteRegistro() {
+        permitir();
+        EncuestaRegistroController.enviarEncuestas(cap(), null, null, true);
+        Encuesta__c e = [SELECT Id FROM Encuesta__c];
+        insert new List<Respuesta_Encuesta__c>{
+            new Respuesta_Encuesta__c(Encuesta__c = e.Id, Clave_Pregunta__c = 'especialista', Pregunta__c = 'Calificación', Valor_Numerico__c = 9),
+            new Respuesta_Encuesta__c(Encuesta__c = e.Id, Clave_Pregunta__c = 'detalles_aspecto', Pregunta__c = 'Detalles', Opcion__c = 'Contenido', Grupo__c = 'Contenido'),
+            new Respuesta_Encuesta__c(Encuesta__c = e.Id, Clave_Pregunta__c = 'detalles', Pregunta__c = 'Detalles', Comentario__c = 'Muy bien')
+        };
+        List<EncuestaRegistroController.RespuestaDetalle> r = EncuestaRegistroController.obtenerRespuestas(cap(), e.Id);
+        Assert.areEqual(3, r.size());
+        Assert.areEqual('especialista', r[0].clave);
+        Assert.areEqual(9, r[0].valorNumerico);
+        Assert.areEqual('Contenido', r[1].grupo);
+        Assert.areEqual('Muy bien', r[2].comentario);
+    }
+
+    @IsTest
+    static void verRespuestasNoMuestraEncuestasDeOtroRegistroNiSinPermiso() {
+        permitir();
+        EncuestaRegistroController.enviarEncuestas(entrega('Proyecto'), null, null, true);
+        Id deOtroRegistro = [SELECT Id FROM Encuesta__c].Id;
+        try {
+            EncuestaRegistroController.obtenerRespuestas(cap(), deOtroRegistro);
+            Assert.fail('Debía fallar');
+        } catch (AuraHandledException ex) {
+            Assert.isTrue(ex.getMessage().contains('No se encontró esa encuesta'), ex.getMessage());
+        }
+        EncuestaRegistroController.permisoForzado = false;
+        try {
+            EncuestaRegistroController.obtenerRespuestas(entrega('Proyecto'), deOtroRegistro);
+            Assert.fail('Debía fallar');
+        } catch (AuraHandledException ex) {
+            Assert.isTrue(ex.getMessage().contains('No tienes permiso'), ex.getMessage());
+        }
+    }
+
+    @IsTest
+    static void elHistorialTraeLaCuentaYElNombreDelRegistro() {
+        permitir();
+        EncuestaRegistroController.enviarEncuestas(cap(), null, null, true);
+        EncuestaRegistroController.Enviada v = EncuestaRegistroController.obtenerContexto(cap()).enviadas[0];
+        Assert.areEqual('Cuenta toques', v.cuenta);
+        Assert.isNotNull(v.referencia);
+    }
 }

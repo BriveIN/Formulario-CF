@@ -3,30 +3,13 @@ import PUEDE_ENVIAR from '@salesforce/customPermission/Enviar_Encuestas_Registro
 import obtenerContexto from '@salesforce/apex/EncuestaRegistroController.obtenerContexto';
 import estadoDeEnvio from '@salesforce/apex/EncuestaRegistroController.estadoDeEnvio';
 import enviarEncuestas from '@salesforce/apex/EncuestaRegistroController.enviarEncuestas';
+import EncuestaRespuestasModal from 'c/encuestaRespuestasModal';
+import { agruparHistorial, colorCalificacion, lineaContexto, lineaFechas, textoSiguiente, textoToque } from 'c/encuestaRespuestasUtil';
 
 const FORMATO_CORREO = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const ESPERA_MS = 350;
-const COLOR_ALTO = '#2f8f4e';
-const COLOR_MEDIO = '#d9902b';
-const COLOR_BAJO = '#c8452f';
-const COLOR_NEUTRO = '#8a939b';
-const COLOR_ESTATUS = { Contestada: COLOR_ALTO, Vencida: COLOR_MEDIO, Enviada: COLOR_NEUTRO, Pendiente: COLOR_NEUTRO };
-
 function mensajeDeError(error) {
     return error?.body?.message || error?.message || 'Error desconocido';
-}
-
-function fecha(valor) {
-    if (!valor) return '';
-    const d = new Date(valor);
-    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-}
-
-/** Misma escala y colores que el dashboard: menos de 6 baja, 6 a 7.9 media, 8 o más alta. */
-function colorDeCalificacion(valor) {
-    if (valor === null || valor === undefined) return COLOR_NEUTRO;
-    if (valor < 6) return COLOR_BAJO;
-    return valor < 8 ? COLOR_MEDIO : COLOR_ALTO;
 }
 
 /**
@@ -42,6 +25,7 @@ export default class EncuestaEnviarRegistro extends LightningElement {
     incluirPrincipal = true; // casilla "enviar también al contacto del registro"
     textoAdicional = '';
     adicionales = [];
+    gruposAbiertos = new Set(); // grupos del historial desplegados (por defecto, todos contraídos)
     estados = []; // [{ correo, principal, puede, toque, desde, termino, motivo }]
     avisoCorreos = '';
     confirmando = false;
@@ -200,36 +184,47 @@ export default class EncuestaEnviarRegistro extends LightningElement {
         return this.puedenEnviar.map((e) => ({ correo: e.correo, texto: `Toque ${e.toque}${e.principal ? ' · contacto del registro' : ' · asistente adicional'}` }));
     }
 
-    get historial() {
-        return (this.contexto?.enviadas || []).map((v) => {
-            const cal = v.calificacion;
-            let siguiente = '';
-            if (v.sinMasToques) siguiente = 'Sin más toques';
-            else if (v.proximoToque) siguiente = v.proximoToqueListo ? `Toque ${v.proximoToque}: ya se puede` : `Toque ${v.proximoToque}: desde ${fecha(v.proximoToqueDesde)}`;
+    /** Historial repartido por estado (Completada, Enviada, Vencida), contraído por defecto; cada persona es una tarjeta. */
+    get gruposHistorial() {
+        const items = (this.contexto?.enviadas || []).map((v) => ({
+            ...v,
+            nombre: v.nombre || v.correo || 'Sin nombre'
+        }));
+        return agruparHistorial(items).map((g) => {
+            const abierto = this.gruposAbiertos.has(g.clave);
             return {
-                id: v.id,
-                folio: v.folio,
-                nombre: v.nombre || v.correo || 'Sin nombre',
-                correo: v.correo || '',
-                adicional: v.adicional,
-                toque: v.toque ? `Toque ${v.toque}` : '—',
-                estatus: v.estatus,
-                estiloEstatus: `background:${COLOR_ESTATUS[v.estatus] || COLOR_NEUTRO}`,
-                enviada: fecha(v.fechaEnvio) || '—',
-                vence: fecha(v.fechaExpiracion) || '—',
-                siguiente,
-                contestada: v.estatus === 'Contestada',
-                calificacion: cal === null || cal === undefined ? '' : `${cal}/10`,
-                estiloCalificacion: `background:${colorDeCalificacion(cal)}`,
-                aspectos: v.aspectos || '',
-                temas: v.temas || '',
-                comentario: v.comentario || ''
+                clave: g.clave,
+                etiqueta: `${g.etiqueta} (${g.total})`,
+                estiloPildora: `background:${g.color}`,
+                abierto,
+                expandido: abierto ? 'true' : 'false',
+                simbolo: abierto ? '▾' : '▸',
+                etiquetaAlternar: `${abierto ? 'Ocultar' : 'Mostrar'} las encuestas ${g.etiqueta.toLowerCase()}s`,
+                personas: g.items.map((v) => this.tarjeta(v))
             };
         });
     }
 
+    tarjeta(v) {
+        const contestada = v.estatus === 'Contestada';
+        const calificacion = v.calificacion === null || v.calificacion === undefined ? null : v.calificacion;
+        return {
+            id: v.id,
+            nombre: v.nombre,
+            adicional: v.adicional,
+            chipToque: textoToque(v),
+            contexto: lineaContexto(v),
+            fechas: lineaFechas(v),
+            siguiente: textoSiguiente(v),
+            contestada,
+            calificacion: calificacion === null ? '' : `${calificacion}/10`,
+            estiloCalificacion: `background:${colorCalificacion(calificacion)}`,
+            etiquetaVer: `Ver respuestas de ${v.nombre}`
+        };
+    }
+
     get hayHistorial() {
-        return this.historial.length > 0;
+        return this.gruposHistorial.length > 0;
     }
 
     get hayResultados() {
@@ -249,6 +244,32 @@ export default class EncuestaEnviarRegistro extends LightningElement {
     }
 
     /* ---------- eventos ---------- */
+
+    manejarAlternarGrupo(evento) {
+        const clave = evento.currentTarget.dataset.clave;
+        const siguiente = new Set(this.gruposAbiertos);
+        if (siguiente.has(clave)) siguiente.delete(clave);
+        else siguiente.add(clave);
+        this.gruposAbiertos = siguiente;
+    }
+
+    /** Abre la ventana emergente con las respuestas de esa persona. */
+    async manejarVerRespuestas(evento) {
+        const id = evento.currentTarget.dataset.id;
+        const v = (this.contexto?.enviadas || []).find((x) => x.id === id);
+        if (!v) return;
+        const chips = [v.adicional ? 'Asistente adicional' : 'Contacto del registro', textoToque(v)].filter(Boolean);
+        await EncuestaRespuestasModal.open({
+            size: 'medium',
+            description: `Respuestas de ${v.nombre || v.correo}`,
+            registroId: this.recordId,
+            encuestaId: v.id,
+            persona: v.nombre || v.correo,
+            lineaContexto: [lineaContexto(v), lineaFechas(v)].filter(Boolean).join(' · '),
+            chips,
+            calificacion: v.calificacion === undefined ? null : v.calificacion
+        });
+    }
 
     manejarPrincipal(evento) {
         this.correoPrincipal = evento.target.value.trim().toLowerCase();

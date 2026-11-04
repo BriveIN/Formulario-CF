@@ -34,6 +34,8 @@ public with sharing class EncuestaRegistroController {
         @AuraEnabled public String folio;
         @AuraEnabled public String nombre;
         @AuraEnabled public String correo;
+        @AuraEnabled public String cuenta;
+        @AuraEnabled public String referencia;
         @AuraEnabled public Boolean adicional;
         @AuraEnabled public Integer toque;
         @AuraEnabled public String estatus;
@@ -50,6 +52,18 @@ public with sharing class EncuestaRegistroController {
         @AuraEnabled public String aspectos;
         @AuraEnabled public String temas;
         @AuraEnabled public String comentario;
+    }
+
+    /** Una respuesta de la encuesta contestada por una persona (para la ventana "Ver respuestas"). */
+    public class RespuestaDetalle {
+        @AuraEnabled public String clave;
+        @AuraEnabled public String pregunta;
+        @AuraEnabled public Decimal valorNumerico;
+        @AuraEnabled public String valorTexto;
+        @AuraEnabled public String frases;
+        @AuraEnabled public String comentario;
+        @AuraEnabled public String grupo;
+        @AuraEnabled public String opcion;
     }
 
     public class Contexto {
@@ -121,6 +135,35 @@ public with sharing class EncuestaRegistroController {
             c.enviadas = enviadas(r);
         }
         return c;
+    }
+
+    /** Todas las respuestas de una encuesta contestada de este registro, para la ventana "Ver respuestas". */
+    @AuraEnabled
+    public static List<RespuestaDetalle> obtenerRespuestas(Id registroId, Id encuestaId) {
+        validarPermiso();
+        Registro r = registro(registroId);
+        List<Encuesta__c> encuestas = (List<Encuesta__c>) Database.queryWithBinds(
+            'SELECT Id, (SELECT Clave_Pregunta__c, Pregunta__c, Valor_Numerico__c, Valor_Texto__c, Frases__c, Comentario__c, Grupo__c, Opcion__c ' +
+            'FROM Respuestas__r ORDER BY CreatedDate, Id) FROM Encuesta__c WHERE Id = :encuesta AND ' + r.campoOrigen + ' = :registro',
+            new Map<String, Object>{ 'encuesta' => encuestaId, 'registro' => registroId }, AccessLevel.SYSTEM_MODE
+        );
+        if (encuestas.isEmpty()) {
+            throw error('No se encontró esa encuesta en este registro.');
+        }
+        List<RespuestaDetalle> salida = new List<RespuestaDetalle>();
+        for (Respuesta_Encuesta__c x : encuestas[0].Respuestas__r) {
+            RespuestaDetalle d = new RespuestaDetalle();
+            d.clave = x.Clave_Pregunta__c;
+            d.pregunta = x.Pregunta__c;
+            d.valorNumerico = x.Valor_Numerico__c;
+            d.valorTexto = x.Valor_Texto__c;
+            d.frases = x.Frases__c;
+            d.comentario = x.Comentario__c;
+            d.grupo = x.Grupo__c;
+            d.opcion = x.Opcion__c;
+            salida.add(d);
+        }
+        return salida;
     }
 
     /** Vista previa del candado: para el contacto y cada adicional escrito, si se le puede mandar ahora y qué toque sería. No crea nada. */
@@ -317,7 +360,7 @@ public with sharing class EncuestaRegistroController {
     private static List<Encuesta__c> historial(Registro r) {
         return (List<Encuesta__c>) Database.queryWithBinds(
             'SELECT Id, Name, Token__c, Estatus__c, Estatus_Efectivo__c, Es_Adicional__c, Correo_Destinatario__c, Contacto__c, Contacto_Nombre__c, Contacto_Correo__c, ' +
-            'Nombre_Respondiente__c, Numero_Toque__c, Fecha_Envio__c, Fecha_Respuesta__c, Fecha_Expiracion__c, Puntaje__c, CreatedDate, ' +
+            'Nombre_Respondiente__c, Cuenta__r.Name, Referencia__c, Numero_Toque__c, Fecha_Envio__c, Fecha_Respuesta__c, Fecha_Expiracion__c, Puntaje__c, CreatedDate, ' +
             '(SELECT Clave_Pregunta__c, Opcion__c, Grupo__c, Comentario__c FROM Respuestas__r) ' +
             'FROM Encuesta__c WHERE ' + r.campoOrigen + ' = :id AND Definicion__c = :definicion ORDER BY CreatedDate DESC LIMIT 200',
             new Map<String, Object>{ 'id' => r.id, 'definicion' => r.definicion }, AccessLevel.SYSTEM_MODE
@@ -374,6 +417,8 @@ public with sharing class EncuestaRegistroController {
             v.id = e.Id;
             v.folio = e.Name;
             v.adicional = e.Es_Adicional__c == true;
+            v.cuenta = e.Cuenta__r?.Name;
+            v.referencia = e.Referencia__c;
             v.nombre = String.isNotBlank(e.Contacto_Nombre__c) ? e.Contacto_Nombre__c : e.Nombre_Respondiente__c;
             v.correo = String.isNotBlank(e.Correo_Destinatario__c) ? e.Correo_Destinatario__c : e.Contacto_Correo__c;
             v.toque = e.Numero_Toque__c == null ? null : e.Numero_Toque__c.intValue();
