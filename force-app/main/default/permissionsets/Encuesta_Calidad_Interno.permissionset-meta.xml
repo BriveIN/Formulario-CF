@@ -13,7 +13,7 @@
     </classAccesses>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Encuesta__c.NPS_Valor__c</field>
+        <field>Encuesta__c.Correo_Destinatario__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

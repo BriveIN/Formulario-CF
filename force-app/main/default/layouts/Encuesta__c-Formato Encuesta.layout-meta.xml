@@ -47,14 +47,6 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
-                <field>Categoria__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Readonly</behavior>
-                <field>NPS_Valor__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Readonly</behavior>
                 <field>Nivel_Satisfaccion__c</field>
             </layoutItems>
             <layoutItems>
@@ -95,6 +87,10 @@
             <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>Nombre_Respondiente__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Correo_Destinatario__c</field>
             </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>

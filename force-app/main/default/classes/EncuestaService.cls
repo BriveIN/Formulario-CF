@@ -162,6 +162,62 @@ public inherited sharing class EncuestaService {
         return resultado;
     }
 
+    /**
+     * @description Crea una encuesta NUEVA de una capacitación o implementación para una persona concreta: el contacto del
+     * registro o un asistente adicional (que se identifica por su correo, sin contacto). Es la pieza de los "toques": cada
+     * envío es una encuesta nueva con su propio plazo, y solo deja "Reemplazada" a la anterior sin contestar DE LA MISMA
+     * PERSONA (no toca a los demás asistentes del mismo registro).
+     * @param registroId Capacitación o implementación (la definición dice cuál).
+     * @param definicion Nombre de la encuesta: "Express Capacitación", "Express Implementación" o "Express Proyecto".
+     * @param correo Correo al que se manda el enlace.
+     * @param adicional true = asistente adicional (sin contacto); false = contacto del registro.
+     * @param toque Número de toque (1 a 3).
+     * @throws IllegalArgumentException si la definición no aplica al registro o el registro no se encuentra.
+     */
+    public static Encuesta__c crearParaPersona(Id registroId, String definicion, String correo, Boolean adicional, Integer toque) {
+        Encuesta_Definicion__mdt def = definicionPorNombre(definicion);
+        if (def == null || def.Activa__c != true || (def.Origen__c != ORIGEN_CAPACITACION && def.Origen__c != ORIGEN_IMPLEMENTACION)) {
+            throw new IllegalArgumentException('La encuesta "' + definicion + '" no existe o no está activa.');
+        }
+        String origen = def.Origen__c;
+        String objeto = OBJETO_ORIGEN.get(origen);
+        if (registroId == null || registroId.getSObjectType().getDescribe().getName() != objeto) {
+            throw new IllegalArgumentException('La encuesta "' + definicion + '" no corresponde a este tipo de registro.');
+        }
+        List<SObject> registros = Database.queryWithBinds(
+            'SELECT ' + CAMPOS_ORIGEN.get(origen) + ' FROM ' + objeto + ' WHERE Id = :id',
+            new Map<String, Object>{ 'id' => registroId }, AccessLevel.SYSTEM_MODE
+        );
+        if (registros.isEmpty()) {
+            throw new IllegalArgumentException('No se encontró el registro.');
+        }
+        Integer dias = def.Dias_Vigencia__c != null ? def.Dias_Vigencia__c.intValue() : DIAS_VIGENCIA_DEFAULT;
+        Encuesta__c e = armarEncuesta(origen, registros[0], def, dias);
+        e.Correo_Destinatario__c = correo;
+        e.Numero_Toque__c = toque;
+        if (adicional == true) {
+            e.Es_Adicional__c = true;
+            e.Contacto__c = null; // se identifica por su correo
+        }
+        Database.insert(e, AccessLevel.SYSTEM_MODE);
+
+        String campoOrigen = CAMPO_ORIGEN.get(origen);
+        String filtroPersona = adicional == true ? 'Es_Adicional__c = true AND Correo_Destinatario__c = :correo' : 'Es_Adicional__c = false';
+        List<Encuesta__c> anteriores = (List<Encuesta__c>) Database.queryWithBinds(
+            'SELECT Id FROM Encuesta__c WHERE ' + campoOrigen + ' = :origenId AND Definicion__c = :definicion AND ' + filtroPersona +
+            ' AND Estatus__c IN (:pendiente, :enviada) AND Id != :nueva',
+            new Map<String, Object>{ 'origenId' => registroId, 'definicion' => def.MasterLabel, 'correo' => correo,
+                'pendiente' => ESTATUS_PENDIENTE, 'enviada' => ESTATUS_ENVIADA, 'nueva' => e.Id }, AccessLevel.SYSTEM_MODE
+        );
+        for (Encuesta__c a : anteriores) {
+            a.Estatus__c = ESTATUS_REEMPLAZADA;
+        }
+        if (!anteriores.isEmpty()) {
+            Database.update(anteriores, AccessLevel.SYSTEM_MODE);
+        }
+        return e;
+    }
+
     /** Arma (sin insertar) la encuesta de un registro de origen con los datos que se precargan. */
     private static Encuesta__c armarEncuesta(String origen, SObject r, Encuesta_Definicion__mdt def, Integer dias) {
         Encuesta__c e = new Encuesta__c(

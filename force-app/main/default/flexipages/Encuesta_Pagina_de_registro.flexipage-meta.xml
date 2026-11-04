@@ -137,58 +137,6 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Categoria__c</fieldItem>
-                <identifier>RecordCategoria_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-2cd00609-aeaf-4814-85fe-f957d938c974</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.NPS_Valor__c</fieldItem>
-                <identifier>RecordNPS_Valor_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-ab4e59d0-8e31-47f9-9a41-207d7a980abc</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-2cd00609-aeaf-4814-85fe-f957d938c974</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column_2_1</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-ab4e59d0-8e31-47f9-9a41-207d7a980abc</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column_2_2</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-62036f22-81c1-4b95-bb3d-f48b0f42bb5d</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Cuenta__c</fieldItem>
                 <identifier>RecordCuenta_cField</identifier>
             </fieldInstance>
@@ -225,6 +173,57 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Nombre_Respondiente__c</fieldItem>
                 <identifier>RecordNombre_Respondiente_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Numero_Toque__c</fieldItem>
+                <identifier>RecordNumero_Toque_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Numero_Toque__c}</leftValue>
+                        <operator>GT</operator>
+                        <rightValue>0</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Correo_Destinatario__c</fieldItem>
+                <identifier>RecordCorreo_Destinatario_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Numero_Toque__c}</leftValue>
+                        <operator>GT</operator>
+                        <rightValue>0</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Es_Adicional__c</fieldItem>
+                <identifier>RecordEs_Adicional_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Es_Adicional__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-8918c5bf-5006-40a5-bcc0-4ba45b7c8151</name>
@@ -596,31 +595,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection_1</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-62036f22-81c1-4b95-bb3d-f48b0f42bb5d</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>NPS</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection_2</identifier>
-                <visibilityRule>
-                <criteria>
-                    <leftValue>{!Record.Area_Proceso__c}</leftValue>
-                    <operator>EQUAL</operator>
-                    <rightValue>Clientes Felices</rightValue>
-                </criteria>
-                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>

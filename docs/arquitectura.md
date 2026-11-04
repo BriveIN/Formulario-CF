@@ -252,12 +252,28 @@ Antes de migrar se analizó el código express de bi-tests (`EncuestaCE*`: ~5,00
 | Bloque en bi-tests | Qué hace | Decisión / destino |
 |---|---|---|
 | Captura al cliente (`EncuestaCEController`, formulario, aspectos y temas) | Responder la encuesta | **Migrado** a este modelo (Fase 2) |
-| Toques y candado de reenvío (hasta 3 envíos: días 0, 5 y 10, mínimo 5 días entre uno y otro) | Reenviar a quien no contesta | **No implementado por ahora.** Los campos `Numero_Toque__c` y el estatus `Reemplazada` ya existen en el modelo |
+| Toques y candado de reenvío (hasta 3 envíos: días 0, 5 y 10, mínimo 5 días entre uno y otro) | Reenviar a quien no contesta | **Implementado, manual** (`EncuestaToques`, ver "Envío desde Capacitación e Implementación"). Cada toque es una encuesta nueva; la anterior sin contestar queda `Reemplazada` |
 | Job de estatus (`EncuestaCEEstatusJob`: "Sin respuesta" a los 3 días hábiles, caducar a los 15 días) | Mover el estatus por tiempo | **No implementado por ahora.** Hoy una encuesta vencida deja de servir al abrir el enlace, pero su estatus guardado no cambia |
-| Recuadro "Enviar encuesta" en Capacitación/Implementación, con asistentes adicionales (cada uno su enlace; nombre y cargo en el formulario) | Ruta de envío manual | **No implementado por ahora.** `Es_Adicional__c` existe; falta el campo para identificar al adicional sin contacto (su correo) y capturar nombre y cargo |
+| Recuadro "Enviar encuesta" en Capacitación/Implementación, con asistentes adicionales (cada uno su enlace) | Ruta de envío manual | **Implementado** como `encuestaEnviarRegistro` + `EncuestaRegistroController` (ver "Envío desde Capacitación e Implementación"). El adicional se identifica por `Encuesta__c.Correo_Destinatario__c` (campo nuevo) y `Es_Adicional__c`; nombre y cargo los captura el formulario al contestar. `Ultima_Encuesta__c` y `Estatus_Encuesta` no se migran |
 | Satisfacción en el negocio (`EncuestaCETrigger` + `EncuestaCESatisfaccion` → `Capacitaci_n__c.Satisfaccion_capacitacion__c`, `Delivery_y_Desarrollo__c.Satisfacion_del_Cliente__c`) | Alimentar campos que leen los reportes del negocio | **Migrado** como `EncuestaTrigger` + `EncuestaSatisfaccion` (ver "Satisfacción en el negocio"). `Ultima_Encuesta__c` y `Estatus_Encuesta` no se migran: eran del recuadro de envío |
 | Panel interno y vista de la cuenta (`EncuestaCEPanelController`, `encuestaCePanel`, `encuestaCeExpressAnalisis`, `encuestaCeCuenta`: ~3,150 líneas) | Analítica | **No se migra.** Primero registros y reportes estándar; luego panel y dashboards nuevos sobre `Encuesta__c`/`Respuesta_Encuesta__c` (Fase 3) |
 | Herramienta de envío de prueba (`EncuestaCEEnviarController`, solo sandbox) | Mandar correo de prueba | Sigue en `sandbox-only/`, no desplegada en EvaTest |
+
+## Envío desde Capacitación e Implementación (toques)
+
+Recuadro **"Enviar encuesta de satisfacción"** en las páginas de registro de Capacitación e Implementación, arriba de la **columna derecha** (junto a "Publicar" y los demás componentes). Solo lo ve quien tiene el permission set `Encuesta_Calidad_Envio_Registro` (permiso personalizado `Enviar_Encuestas_Registro`); hoy, solo el usuario de Isaac. El servidor exige el permiso, no solo se oculta.
+
+- **Qué encuesta:** Capacitación → *Express Capacitación*; Implementación (`Delivery_y_Desarrollo__c`) → *Express Implementación* o *Express Proyecto* según `Tipo_de_Ejecucion__c`.
+- **A quién:** el contacto del registro (su correo se puede cambiar; una casilla permite **no** mandarle, y se desmarca sola cuando ya no se le puede enviar) y hasta 10 asistentes adicionales, cada uno con su propia `Encuesta__c` (`Es_Adicional__c`, sin contacto, identificado por `Correo_Destinatario__c`).
+- **Toques** (`EncuestaToques`, funciones puras con 100 % de cobertura): por persona y registro, hasta 3 envíos mientras no conteste. Toque 2 desde el día 5 del primer envío y toque 3 desde el día 10, con 5 días mínimo entre uno y otro. Si ya contestó o ya van 3, no se manda. Es **manual**: el recuadro avisa cuándo toca (no hay tarea programada).
+- **Cada toque es una encuesta nueva** con su plazo (`EncuestaService.crearParaPersona`); la anterior sin contestar de **esa misma persona** queda `Reemplazada` (no se tocan las de los demás asistentes). Una encuesta creada y nunca enviada no cuenta como toque y se reutiliza.
+- **Historial** en el recuadro: persona, toque, estatus, fechas, siguiente toque y, si contestó, calificación, aspectos, temas y comentario.
+- **Protecciones:** solo sandbox; solo a `@brivesoluciones.com` (`DOMINIOS_PERMITIDOS`), por lo que **el correo real de un contacto de cliente no se puede usar** (hay que escribir uno permitido); remitente `clientesfelices@brivesoluciones.com`; confirmación antes de enviar.
+- **Correo** (`EncuestaCorreo`): texto sencillo, el mismo formato para las 3 express; el toque 2 y 3 llevan "Recordatorio". **El texto es provisional**: falta aprobarlo.
+- **Requisito en la org:** que el sandbox permita correo (Configuración → Disponibilidad de correo → "Todo el correo electrónico"). Si no, cada envío falla con un aviso claro y la encuesta queda Pendiente.
+- **Páginas modificadas en EvaTest:** `Capacitaci_n_P_gina_de_registro8` (valor por defecto de la org), `…registro9` (tipo de registro *Pagada*) y `…registro10` (tipo *Continua*) —en la app Ventas Brivé la página de Capacitación depende del tipo de registro y del perfil, por eso son tres— e `Implementaci_n_P_gina_de_registro` (única) (se agregó el recuadro a la columna derecha, con regla de visibilidad por permiso). Son páginas del negocio: antes de llevar esto a producción hay que decidir cómo se publican.
+
+Pendientes: toques automáticos (tarea programada), job de estatus por tiempo, definir el texto final del correo y a qué buzón corresponde cada área, y permitir clientes reales cuando se decida (hoy está bloqueado a propósito).
 
 ## Pendientes
 

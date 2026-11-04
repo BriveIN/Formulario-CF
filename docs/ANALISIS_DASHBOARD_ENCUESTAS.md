@@ -18,7 +18,7 @@ Además, una vista para **leer encuestas y respuestas** una por una: comentarios
 
 ## 2. Recomendación: LWC en Salesforce + campos fórmula
 
-- **Datos y cálculo:** dos campos fórmula en `Encuesta__c` (`NPS_Valor__c` y `Contestada__c`), más uno opcional de "vencida". Así cualquier reporte estándar también puede calcular NPS y tasa de respuesta.
+- **Datos y cálculo:** campos fórmula en `Encuesta__c` (`Contestada__c`, `Vencida__c`, `Estatus_Efectivo__c`), más uno opcional de "vencida". Así cualquier reporte estándar también puede calcular NPS y tasa de respuesta.
 - **Dashboard de análisis (proyecto nuevo):** LWC + Apex con consultas agregadas (`GROUP BY`) sobre `Encuesta__c` y `Respuesta_Encuesta__c`.
 - **Reportes estándar:** quedan como respaldo y para exportar a Excel.
 - **Por qué no solo reportes y dashboards estándar:** no dan filtros combinados fluidos, navegación de lo general al detalle ni lectura cómoda de comentarios.
@@ -27,7 +27,7 @@ Además, una vista para **leer encuestas y respuestas** una por una: comentarios
 
 | Métrica | Cálculo | Campo |
 |---|---|---|
-| **NPS** | % Promotores (9-10) − % Detractores (1-6) | promedio de `NPS_Valor__c` (+100 Promotor, 0 Pasivo, −100 Detractor; solo Mes 3/6/9) |
+| **Recomendación** (acompañamiento) | Promedio del puntaje (1 a 10) de Mes 3, 6 y 9 | `Puntaje__c` |
 | **Calificación del especialista** | promedio de `Puntaje__c` (1-10) | solo express |
 | **Tasa de respuesta** | contestadas / enviadas, sin contar `Reemplazada` | promedio de `Contestada__c` (1/0) |
 | **Tiempo de respuesta** | promedio de días | `Dias_Para_Contestar__c` |

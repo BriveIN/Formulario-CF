@@ -1,0 +1,154 @@
+<template>
+    <template lwc:if={visible}>
+        <article class="caja">
+            <header class="cab">
+                <div>
+                    <h2 class="titulo">Enviar encuesta de satisfacción</h2>
+                    <p class="sub">Solo para pruebas en sandbox</p>
+                </div>
+                <span if:true={aplica} class="tipo">{contexto.tipoEncuesta}</span>
+            </header>
+
+            <template lwc:if={cargandoContexto}>
+                <p class="apagado" role="status">Cargando…</p>
+            </template>
+            <template lwc:if={hayErrorContexto}>
+                <p class="error" role="alert">{errorContexto}</p>
+            </template>
+
+            <template lwc:if={noAplica}>
+                <p class="aviso">{contexto.mensaje}</p>
+            </template>
+
+            <template lwc:if={aplica}>
+                <p class="aviso">
+                    Solo se envía a correos {dominiosTexto}, desde {remitenteTexto}. El correo de un cliente real no se puede usar: escribe uno permitido.
+                </p>
+
+                <dl class="datos">
+                    <template for:each={datosRegistro} for:item="d">
+                        <div key={d.clave}><dt>{d.clave}</dt><dd>{d.valor}</dd></div>
+                    </template>
+                </dl>
+
+                <section class="bloque">
+                    <h3>Contacto del registro</h3>
+                    <label class="oculto" for="principal">Correo del contacto</label>
+                    <input id="principal" class="campo" type="email" value={correoPrincipal} placeholder="correo@brivesoluciones.com" onchange={manejarPrincipal} />
+                    <p if:true={estadoPrincipal} class={estadoPrincipal.clase}>{estadoPrincipal.texto}</p>
+                    <label class="casilla">
+                        <input type="checkbox" checked={principalIncluido} disabled={casillaDeshabilitada} onchange={manejarIncluirPrincipal} />
+                        <span>Enviar también al contacto del registro</span>
+                    </label>
+                </section>
+
+                <section class="bloque">
+                    <h3>Asistentes adicionales</h3>
+                    <p class="ayuda">Cada uno recibe su propio enlace. Uno o varios correos, separados por coma o espacio.</p>
+                    <div class="captura">
+                        <label class="oculto" for="adicional">Correos de asistentes adicionales</label>
+                        <input id="adicional" class="campo" type="text" value={textoAdicional} placeholder="otra.persona@brivesoluciones.com" oninput={manejarTextoAdicional} onkeydown={manejarTecla} />
+                        <button type="button" class="boton" onclick={manejarAgregar}>Agregar</button>
+                    </div>
+                    <p if:true={avisoCorreos} class="error" role="alert">{avisoCorreos}</p>
+                    <ul if:true={hayAdicionales} class="adicionales">
+                        <template for:each={filasAdicionales} for:item="a">
+                            <li key={a.correo}>
+                                <div class="linea">
+                                    <strong>{a.correo}</strong>
+                                    <button type="button" class="quitar" data-correo={a.correo} aria-label={a.etiquetaQuitar} onclick={manejarQuitar}>×</button>
+                                </div>
+                                <p class={a.clase}>{a.texto}</p>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+
+                <section class="bloque">
+                    <template lwc:if={confirmando}>
+                        <div class="confirmacion" role="alertdialog" aria-label="Confirmar envío">
+                            <strong>¿Enviar la encuesta a {cantidadPuede} persona(s)?</strong>
+                            <ul class="lista-confirmacion">
+                                <template for:each={listaConfirmacion} for:item="c">
+                                    <li key={c.correo}><span>{c.correo}</span> <em>{c.texto}</em></li>
+                                </template>
+                            </ul>
+                            <p class="ayuda">Se mandarán correos de prueba reales. No se puede deshacer.</p>
+                            <div class="acciones">
+                                <button type="button" class="boton principal" onclick={manejarConfirmar}>Sí, enviar</button>
+                                <button type="button" class="boton" onclick={manejarCancelar}>Cancelar</button>
+                            </div>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <button type="button" class="boton principal" disabled={botonRevisarDeshabilitado} onclick={manejarRevisar}>{textoBotonRevisar}</button>
+                    </template>
+                    <p if:true={enviando} class="apagado" role="status" aria-live="polite">Enviando…</p>
+                    <p if:true={hayErrorEnvio} class="error" role="alert">{errorEnvio}</p>
+                </section>
+
+                <section if:true={hayResultados} class="bloque" aria-live="polite">
+                    <h3>Resultado</h3>
+                    <ul class="resultados">
+                        <template for:each={filasResultado} for:item="r">
+                            <li key={r.key} class={r.clase}>
+                                <strong>{r.correo}</strong>
+                                <span class="est">{r.estado}</span>
+                                <span class="msj">{r.mensaje}</span>
+                                <a if:true={r.mostrarEnlace} href={r.enlace} target="_blank" rel="noopener noreferrer">Abrir enlace</a>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+
+                <section class="bloque">
+                    <h3>Enviadas de este registro</h3>
+                    <template lwc:if={hayHistorial}>
+                        <div class="historial" tabindex="0" role="region" aria-label="Encuestas enviadas, desplazable">
+                            <table class="tabla">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Persona</th>
+                                        <th scope="col">Toque</th>
+                                        <th scope="col">Estatus</th>
+                                        <th scope="col">Enviada</th>
+                                        <th scope="col">Vence</th>
+                                        <th scope="col">Siguiente</th>
+                                        <th scope="col">Respuesta</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={historial} for:item="h">
+                                        <tr key={h.id}>
+                                            <td>
+                                                <strong>{h.nombre}</strong>
+                                                <span if:true={h.adicional} class="etiqueta">Adicional</span>
+                                                <span class="meta">{h.correo}</span>
+                                            </td>
+                                            <td>{h.toque}</td>
+                                            <td><span class="est-fila"><span class="punto" style={h.estiloEstatus}></span>{h.estatus}</span></td>
+                                            <td>{h.enviada}</td>
+                                            <td>{h.vence}</td>
+                                            <td>{h.siguiente}</td>
+                                            <td>
+                                                <template lwc:if={h.contestada}>
+                                                    <span class="est-fila"><span class="punto" style={h.estiloCalificacion}></span><strong>{h.calificacion}</strong></span>
+                                                    <span if:true={h.aspectos} class="meta">Aspectos: {h.aspectos}</span>
+                                                    <span if:true={h.temas} class="meta">Temas: {h.temas}</span>
+                                                    <span if:true={h.comentario} class="meta">“{h.comentario}”</span>
+                                                </template>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <p class="apagado">Todavía no se ha enviado la encuesta de este registro.</p>
+                    </template>
+                </section>
+            </template>
+        </article>
+    </template>
+</template>

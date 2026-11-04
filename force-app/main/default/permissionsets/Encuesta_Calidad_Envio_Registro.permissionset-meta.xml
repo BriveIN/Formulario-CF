@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>EncuestaRegistroController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Enviar_Encuestas_Registro</name>
+    </customPermissions>
+    <description>Solo sandbox. Muestra el recuadro Enviar encuesta en Capacitación e Implementación (pruebas a correos de brivesoluciones.com). Se asigna persona por persona. Va junto con Encuesta_Calidad_Interno.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Encuesta de calidad - Enviar desde registros</label>
+</PermissionSet>
