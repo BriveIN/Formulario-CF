@@ -204,6 +204,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Lista_de_Asistentes__c</fieldItem>
+                <identifier>RecordLista_de_Asistentes_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Capacitaci_n_Relacionada__c</fieldItem>
                 <identifier>RecordCapacitaci_n_Relacionada__cField</identifier>
             </fieldInstance>
@@ -732,49 +742,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Capacitacion_Cumplimiento_NOM_035__c</fieldItem>
                 <identifier>RecordCapacitacion_Cumplimiento_NOM_035_cField2</identifier>
-                <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5 OR 6) and (7 OR 8)</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.Soluci_n_adquirida__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Entorno+</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Soluci_n_adquirida__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Entorno+ Clima</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Soluci_n_adquirida__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Entorno+ NOM035</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Soluci_n_adquirida__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Entorno+ Clima y NOM035</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Soluci_n_adquirida__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Exprésate24h</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Soluci_n_adquirida__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Evou</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Tipo_de_Ejecucion__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Implementación</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Tipo_de_Ejecucion__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Proyecto</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-fn8bjwh2nqt</name>
@@ -3109,10 +3076,6 @@
                 <identifier>RecordSe_complet_Resultados_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-5ci29ilkdfk</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -3131,6 +3094,50 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Comentarios_Resultados_Entorno__c</fieldItem>
                 <identifier>RecordComentarios_Resultados_Entorno_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-5ci29ilkdfk</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Fecha_Recomendaciones__c</fieldItem>
+                <identifier>RecordFecha_Recomendaciones_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Se_complet_Recomendaciones__c</fieldItem>
+                <identifier>RecordSe_complet_Recomendaciones_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Duracion_Recomendaciones__c</fieldItem>
+                <identifier>RecordDuracion_Recomendaciones_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Comentarios_Recomendaciones__c</fieldItem>
+                <identifier>RecordComentarios_Recomendaciones_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-ehuncqu176</name>
@@ -3229,17 +3236,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Satisfacion_del_Cliente__c</fieldItem>
                 <identifier>RecordSatisfacion_del_Cliente_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Encuesta_de_Satisfaccion__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -4454,7 +4454,7 @@
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection11</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND (2 or 3 or 4 or 5 or 6 or 7) and (8 or 9)</booleanFilter>
+                    <booleanFilter>1 AND (2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 10) AND (8 OR 9)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Capacitacion_Cumplimiento_NOM_035__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4499,6 +4499,11 @@
                         <leftValue>{!Record.Tipo_de_Ejecucion__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Proyecto</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Soluci_n_adquirida__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Nuevo Evaluatest</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -5079,19 +5084,6 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>c:encuestaEnviarRegistro</componentName>
-                <identifier>c_encuestaEnviarRegistro</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!$Permission.CustomPermission.Enviar_Encuestas_Registro}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>Delivery_y_Desarrollo__c.Oportunidad__c</value>
@@ -5114,6 +5106,19 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer4</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>encuestaEnviarRegistro</componentName>
+                <identifier>c_encuestaEnviarRegistro</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.Enviar_Encuestas_Registro}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>

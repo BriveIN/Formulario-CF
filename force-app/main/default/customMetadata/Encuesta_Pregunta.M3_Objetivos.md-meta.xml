@@ -3,28 +3,20 @@
     <label>M3 Objetivos</label>
     <protected>false</protected>
     <values>
-        <field>Definicion__c</field>
-        <value xsi:type="xsd:string">Mes_3</value>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
         <field>Clave__c</field>
         <value xsi:type="xsd:string">objetivos</value>
     </values>
     <values>
-        <field>Tipo__c</field>
-        <value xsi:type="xsd:string">OPCIONES</value>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Objetivos&quot;,&quot;mostrarObjetivos&quot;:true,&quot;titulo&quot;:&quot;Objetivos de compra&quot;,&quot;pregunta&quot;:&quot;¿Brivé está cumpliendo tus objetivos de compra?&quot;,&quot;comentario&quot;:true,&quot;opciones&quot;:[&quot;Sí&quot;,&quot;Parcialmente&quot;,&quot;No&quot;],&quot;detalles&quot;:{&quot;Sí&quot;:&quot;Se está cumpliendo&quot;,&quot;Parcialmente&quot;:&quot;En parte&quot;,&quot;No&quot;:&quot;Aún no&quot;},&quot;ayudaFrases&quot;:&quot;Puedes elegir más de una opción.&quot;,&quot;tituloFrases&quot;:{&quot;Sí&quot;:&quot;¿Qué está funcionando?&quot;,&quot;Parcialmente&quot;:&quot;¿Qué lo está dificultando?&quot;,&quot;No&quot;:&quot;¿Qué lo está dificultando?&quot;},&quot;frases&quot;:{&quot;Sí&quot;:[&quot;Resuelve lo que compramos&quot;,&quot;Adopción del equipo&quot;,&quot;Resultados medibles&quot;,&quot;Proceso mejorado&quot;,&quot;En el tiempo esperado&quot;],&quot;Parcialmente&quot;:[&quot;Sin implementar&quot;,&quot;Alcance distinto al esperado&quot;,&quot;Cambios internos&quot;,&quot;No se adaptó a nuestro proceso&quot;,&quot;Faltó acompañamiento&quot;],&quot;No&quot;:[&quot;Sin implementar&quot;,&quot;Alcance distinto al esperado&quot;,&quot;Cambios internos&quot;,&quot;No se adaptó a nuestro proceso&quot;,&quot;Faltó acompañamiento&quot;]}}</value>
     </values>
     <values>
-        <field>Orden__c</field>
-        <value xsi:type="xsd:double">1</value>
-    </values>
-    <values>
-        <field>Activa__c</field>
-        <value xsi:type="xsd:boolean">true</value>
-    </values>
-    <values>
-        <field>Obligatoria__c</field>
-        <value xsi:type="xsd:boolean">true</value>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Mes_3</value>
     </values>
     <values>
         <field>Entra_En_Puntaje__c</field>
@@ -35,7 +27,15 @@
         <value xsi:type="xsd:boolean">false</value>
     </values>
     <values>
-        <field>Config__c</field>
-        <value xsi:type="xsd:string">{"etiqueta":"Objetivos","mostrarObjetivos":true,"titulo":"Objetivos de compra","pregunta":"¿Brivé está cumpliendo tus objetivos de compra?","comentario":true,"opciones":["Sí","Parcialmente","No"],"detalles":{"Sí":"Se está cumpliendo","Parcialmente":"En parte","No":"Aún no"},"ayudaFrases":"Puedes elegir más de una opción.","tituloFrases":{"Sí":"¿Qué está funcionando?","Parcialmente":"¿Qué lo está dificultando?","No":"¿Qué lo está dificultando?"},"frases":{"Sí":["Resuelve lo que compramos","Adopción del equipo","Resultados medibles","Proceso mejorado","En el tiempo esperado"],"Parcialmente":["Sin implementar","Alcance distinto al esperado","Cambios internos","No se adaptó a nuestro proceso","Faltó acompañamiento"],"No":["Sin implementar","Alcance distinto al esperado","Cambios internos","No se adaptó a nuestro proceso","Faltó acompañamiento"]}}</value>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">OPCIONES</value>
     </values>
 </CustomMetadata>

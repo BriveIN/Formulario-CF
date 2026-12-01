@@ -3,28 +3,20 @@
     <label>M6 Sesion</label>
     <protected>false</protected>
     <values>
-        <field>Definicion__c</field>
-        <value xsi:type="xsd:string">Mes_6</value>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
         <field>Clave__c</field>
         <value xsi:type="xsd:string">sesion</value>
     </values>
     <values>
-        <field>Tipo__c</field>
-        <value xsi:type="xsd:string">ESTRELLAS</value>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Sesión&quot;,&quot;titulo&quot;:&quot;Sesión del programa de acompañamiento&quot;,&quot;pregunta&quot;:&quot;¿Cómo calificarías esta sesión?&quot;,&quot;extremos&quot;:[&quot;Necesita mejorar&quot;,&quot;Superó mis expectativas&quot;],&quot;inicial&quot;:3,&quot;paso&quot;:2,&quot;comentario&quot;:true,&quot;tituloFrases&quot;:{&quot;POSITIVO&quot;:&quot;¿Qué hizo valiosa la sesión?&quot;,&quot;MEJORA&quot;:&quot;¿Qué no funcionó?&quot;},&quot;frases&quot;:{&quot;POSITIVO&quot;:[&quot;Contenido claro&quot;,&quot;Contenido práctico&quot;,&quot;Resolvió mis dudas&quot;,&quot;Tiempo adecuado&quot;,&quot;Dominio del tema&quot;,&quot;Acciones concretas&quot;],&quot;MEJORA&quot;:[&quot;Contenido muy general&quot;,&quot;Dudas sin resolver&quot;,&quot;Sesión muy corta&quot;,&quot;Sesión muy larga&quot;,&quot;Falta de profundidad&quot;,&quot;Pasos poco claros&quot;]}}</value>
     </values>
     <values>
-        <field>Orden__c</field>
-        <value xsi:type="xsd:double">2</value>
-    </values>
-    <values>
-        <field>Activa__c</field>
-        <value xsi:type="xsd:boolean">true</value>
-    </values>
-    <values>
-        <field>Obligatoria__c</field>
-        <value xsi:type="xsd:boolean">true</value>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Mes_6</value>
     </values>
     <values>
         <field>Entra_En_Puntaje__c</field>
@@ -35,7 +27,15 @@
         <value xsi:type="xsd:boolean">false</value>
     </values>
     <values>
-        <field>Config__c</field>
-        <value xsi:type="xsd:string">{"etiqueta":"Sesión","titulo":"Sesión del programa de acompañamiento","pregunta":"¿Cómo calificarías esta sesión?","extremos":["Necesita mejorar","Superó mis expectativas"],"inicial":3,"paso":2,"comentario":true,"tituloFrases":{"POSITIVO":"¿Qué hizo valiosa la sesión?","MEJORA":"¿Qué no funcionó?"},"frases":{"POSITIVO":["Contenido claro","Contenido práctico","Resolvió mis dudas","Tiempo adecuado","Dominio del tema","Acciones concretas"],"MEJORA":["Contenido muy general","Dudas sin resolver","Sesión muy corta","Sesión muy larga","Falta de profundidad","Pasos poco claros"]}}</value>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">ESTRELLAS</value>
     </values>
 </CustomMetadata>

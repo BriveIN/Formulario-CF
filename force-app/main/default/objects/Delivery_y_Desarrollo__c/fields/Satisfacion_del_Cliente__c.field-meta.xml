@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Satisfacion_del_Cliente__c</fullName>
+    <description>Promedio de 0 a 10 de las encuestas de satisfacción contestadas de esta implementación o proyecto (cada persona pesa igual). Lo calcula el sistema; no se edita a mano.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Promedio de 0 a 10 de las encuestas de satisfacción contestadas. Se actualiza solo cada vez que alguien contesta.</inlineHelpText>
+    <label>Satisfacción del Cliente (0 a 10)</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>1</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

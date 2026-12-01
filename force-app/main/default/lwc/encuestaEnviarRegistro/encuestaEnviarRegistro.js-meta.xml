@@ -3,7 +3,7 @@
     <apiVersion>68.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Enviar encuesta (Capacitación e Implementación)</masterLabel>
-    <description>Manda la encuesta express al contacto del registro y a otros asistentes, con toques y candado. Solo sandbox y con el permiso Enviar_Encuestas_Registro.</description>
+    <description>Manda la encuesta de satisfacción al contacto del registro y a otros asistentes, con toques y candado. Con el permiso Enviar_Encuestas_Registro.</description>
     <targets>
         <target>lightning__RecordPage</target>
     </targets>

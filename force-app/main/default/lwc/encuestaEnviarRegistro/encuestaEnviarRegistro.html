@@ -4,7 +4,7 @@
             <header class="cab">
                 <div>
                     <h2 class="titulo">Enviar encuesta de satisfacción</h2>
-                    <p class="sub">Solo para pruebas en sandbox</p>
+                    <p if:true={esSandbox} class="sub">Solo para pruebas en sandbox</p>
                 </div>
                 <span if:true={aplica} class="tipo">{contexto.tipoEncuesta}</span>
             </header>
@@ -21,9 +21,14 @@
             </template>
 
             <template lwc:if={aplica}>
-                <p class="aviso">
+                <template lwc:if={envioAutomatico}>
+                    <p class="aviso">Esta solución envía la encuesta sola cuando el registro se completa (toque 1), y los toques 2 y 3 salen solos a las 9:00. Aquí abajo verás lo enviado.</p>
+                </template>
+                <template lwc:else>
+                <p if:true={esSandbox} class="aviso">
                     Solo se envía a correos {dominiosTexto}, desde {remitenteTexto}. El correo de un cliente real no se puede usar: escribe uno permitido.
                 </p>
+                <p if:false={esSandbox} class="aviso">Se envía desde {remitenteTexto}.</p>
 
                 <dl class="datos">
                     <template for:each={datosRegistro} for:item="d">
@@ -32,13 +37,13 @@
                 </dl>
 
                 <section class="bloque">
-                    <h3>Contacto del registro</h3>
+                    <h3>Contacto responsable</h3>
                     <label class="oculto" for="principal">Correo del contacto</label>
                     <input id="principal" class="campo" type="email" value={correoPrincipal} placeholder="correo@brivesoluciones.com" onchange={manejarPrincipal} />
                     <p if:true={estadoPrincipal} class={estadoPrincipal.clase}>{estadoPrincipal.texto}</p>
                     <label class="casilla">
                         <input type="checkbox" checked={principalIncluido} disabled={casillaDeshabilitada} onchange={manejarIncluirPrincipal} />
-                        <span>Enviar también al contacto del registro</span>
+                        <span>Enviar también al contacto responsable</span>
                     </label>
                 </section>
 
@@ -50,6 +55,8 @@
                         <input id="adicional" class="campo" type="text" value={textoAdicional} placeholder="otra.persona@brivesoluciones.com" oninput={manejarTextoAdicional} onkeydown={manejarTecla} />
                         <button type="button" class="boton" onclick={manejarAgregar}>Agregar</button>
                     </div>
+                    <p if:true={hayDescartados} class="aviso" role="status">{textoDescartados}</p>
+                    <p if:true={haySugeridos} class="ayuda">Se agregaron los correos de la lista de asistentes del registro. Quita los que no deban recibirla y dale enviar.</p>
                     <p if:true={avisoCorreos} class="error" role="alert">{avisoCorreos}</p>
                     <ul if:true={hayAdicionales} class="adicionales">
                         <template for:each={filasAdicionales} for:item="a">
@@ -101,8 +108,13 @@
                     </ul>
                 </section>
 
+                </template>
+
                 <section class="bloque">
                     <h3>Enviadas de este registro</h3>
+                    <div if:true={puedeVerEnDashboard} class="ver-dashboard">
+                        <button type="button" class="boton" onclick={manejarVerEnDashboard}>Ver en el dashboard</button>
+                    </div>
                     <template lwc:if={hayHistorial}>
                         <div class="historial">
                             <template for:each={gruposHistorial} for:item="g">
@@ -122,6 +134,16 @@
                                                 <p class="contexto">{p.contexto}</p>
                                                 <p class="fechas">{p.fechas}</p>
                                                 <p if:true={p.siguiente} class="siguiente">{p.siguiente}</p>
+                                                <div if:true={p.puedeToque} class="acciones-fila">
+                                                    <template lwc:if={p.confirmandoToque}>
+                                                        <span class="confirma-toque">{p.textoConfirmaToque}</span>
+                                                        <button type="button" class="boton principal" data-id={p.id} onclick={manejarEnviarToque}>Sí, enviar</button>
+                                                        <button type="button" class="boton" onclick={manejarCancelarToque}>Cancelar</button>
+                                                    </template>
+                                                    <template lwc:else>
+                                                        <button type="button" class="boton" data-id={p.id} onclick={manejarPedirToque}>{p.textoBotonToque}</button>
+                                                    </template>
+                                                </div>
                                                 <div if:true={p.contestada} class="acciones-fila">
                                                     <button type="button" class="enlace" data-id={p.id} aria-label={p.etiquetaVer} onclick={manejarVerRespuestas}>Ver respuestas</button>
                                                     <span if:true={p.calificacion} class="nota-cal"><span class="punto" style={p.estiloCalificacion}></span>{p.calificacion}</span>

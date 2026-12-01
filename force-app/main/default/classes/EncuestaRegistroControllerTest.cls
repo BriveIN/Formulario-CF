@@ -4,6 +4,9 @@ private class EncuestaRegistroControllerTest {
 
     @TestSetup
     static void datos() {
+        EncuestaTestAcceso.asignar();
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         Account cuenta = new Account(Name = 'Cuenta toques');
         insert cuenta;
         Contact contacto = new Contact(FirstName = 'Luis', LastName = 'Gómez', Email = CORREO_CONTACTO, AccountId = cuenta.Id);
@@ -16,6 +19,7 @@ private class EncuestaRegistroControllerTest {
         insert new Capacitaci_n__c(Name = 'Cap sin correo', Oportunidad__c = op.Id, Cuenta_Comercial__c = cuenta.Id, Contacto__c = sinCorreo.Id);
         insert new Delivery_y_Desarrollo__c(Name = 'Proy A', Oportunidad__c = op.Id, Cuenta_Comercial__c = cuenta.Id, Contacto__c = contacto.Id, Tipo_de_Ejecucion__c = 'Proyecto');
         insert new Delivery_y_Desarrollo__c(Name = 'Impl A', Oportunidad__c = op.Id, Cuenta_Comercial__c = cuenta.Id, Contacto__c = contacto.Id, Tipo_de_Ejecucion__c = 'Implementación');
+    }
     }
 
     // El nombre de estos registros lo reescribe la org: se buscan por campos que no cambian.
@@ -52,13 +56,22 @@ private class EncuestaRegistroControllerTest {
 
     /** Hace como si el primer envío fuera de hace N días (para probar los toques sin esperar). */
     private static void retrasar(Id encuestaId, Integer dias) {
-        update new Encuesta__c(Id = encuestaId, Fecha_Envio__c = Datetime.now().addDays(-dias));
+        EncuestaToques.inicioDiasHabiles = Datetime.newInstance(2000, 1, 1); // las pruebas usan siempre la regla de días hábiles
+        update new Encuesta__c(Id = encuestaId, Fecha_Envio__c = Datetime.now().addDays(-diasNaturales(dias)));
     }
+
+    /** Días naturales que garantizan N días HÁBILES transcurridos, caiga el día que caiga la prueba (fin de semana incluido). */
+    private static Integer diasNaturales(Integer habiles) {
+        return habiles == 3 ? 5 : (habiles == 6 ? 9 : habiles);
+    }
+
 
     // ---- permisos y entorno
 
     @IsTest
     static void sinPermisoNoSePuedeVerNiEnviar() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         EncuestaRegistroController.permisoForzado = false;
         try {
             EncuestaRegistroController.obtenerContexto(cap());
@@ -68,32 +81,45 @@ private class EncuestaRegistroControllerTest {
         }
         esperarError('No tienes permiso', cap(), CORREO_CONTACTO, null);
     }
+    }
 
     @IsTest
-    static void enProduccionNoFunciona() {
+    static void enProduccionNoHayCandadoDeDominios() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         EncuestaRegistroController.simularProduccion = true;
-        esperarError('solo funciona en un sandbox', cap(), CORREO_CONTACTO, null);
+        EncuestaRegistroController.Contexto c = EncuestaRegistroController.obtenerContexto(cap());
+        Assert.isFalse(c.esSandbox);
+        Assert.isTrue(c.dominios.isEmpty(), 'en producción no hay lista de dominios de prueba');
+        List<EncuestaRegistroController.EstadoEnvio> estados = EncuestaRegistroController.estadoDeEnvio(cap(), null, new List<String>{ 'cliente@empresa.com' });
+        Assert.isTrue(estados[estados.size() - 1].puede, 'un correo de cliente sí se puede en producción: ' + estados[estados.size() - 1].motivo);
+    }
     }
 
     // ---- qué encuesta corresponde
 
     @IsTest
     static void elRegistroDecideLaEncuesta() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         EncuestaRegistroController.Contexto c = EncuestaRegistroController.obtenerContexto(cap());
-        Assert.areEqual('Express Capacitación', c.tipoEncuesta);
+        Assert.areEqual('Satisfacción Capacitación', c.tipoEncuesta);
         Assert.areEqual('Luis Gómez', c.contacto);
         Assert.areEqual(CORREO_CONTACTO, c.correo);
         Assert.areEqual('Entorno+ Clima', c.solucion);
         Assert.areEqual(new List<String>{ 'brivesoluciones.com' }, c.dominios);
 
-        Assert.areEqual('Express Proyecto', EncuestaRegistroController.obtenerContexto(entrega('Proyecto')).tipoEncuesta);
-        Assert.areEqual('Express Implementación', EncuestaRegistroController.obtenerContexto(entrega('Implementación')).tipoEncuesta);
+        Assert.areEqual('Satisfacción Proyecto', EncuestaRegistroController.obtenerContexto(entrega('Proyecto')).tipoEncuesta);
+        Assert.areEqual('Satisfacción Implementación', EncuestaRegistroController.obtenerContexto(entrega('Implementación')).tipoEncuesta);
+    }
     }
 
     @IsTest
     static void soloFuncionaEnCapacitacionEImplementacion() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         try {
             EncuestaRegistroController.obtenerContexto([SELECT Id FROM Account LIMIT 1].Id);
@@ -102,11 +128,14 @@ private class EncuestaRegistroControllerTest {
             Assert.isTrue(e.getMessage().contains('solo funciona en Capacitación e Implementación'));
         }
     }
+    }
 
     // ---- envío
 
     @IsTest
     static void mandaAlContactoPrincipalConSuEnlaceYLeDaElToque1() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         List<EncuestaRegistroController.Resultado> r = EncuestaRegistroController.enviarEncuestas(cap(), null, null, true);
         Assert.areEqual(1, r.size());
@@ -121,14 +150,17 @@ private class EncuestaRegistroControllerTest {
         Assert.isFalse(e.Es_Adicional__c);
         Assert.areEqual(CORREO_CONTACTO, e.Correo_Destinatario__c);
         Assert.isNotNull(e.Contacto__c);
-        Assert.areEqual('Express Capacitación', e.Definicion__c);
+        Assert.areEqual('Satisfacción Capacitación', e.Definicion__c);
         Assert.areEqual(cap(), e.Capacitacion__c);
         Assert.areEqual('Entorno+ Clima', e.Solucion__c);
         Assert.isNotNull(e.Fecha_Envio__c);
     }
+    }
 
     @IsTest
     static void losAdicionalesTienenSuPropiaEncuestaSinContactoYNoReemplazanAlPrincipal() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         List<EncuestaRegistroController.Resultado> r = EncuestaRegistroController.enviarEncuestas(
             cap(), null, new List<String>{ 'Ana@brivesoluciones.com', ' marta@brivesoluciones.com ', 'ana@brivesoluciones.com', CORREO_CONTACTO }, true
@@ -155,9 +187,12 @@ private class EncuestaRegistroControllerTest {
         EncuestaRegistroController.enviarEncuestas(cap(), null, new List<String>{ 'nuevo@brivesoluciones.com' }, true);
         Assert.areEqual(0, [SELECT COUNT() FROM Encuesta__c WHERE Estatus__c = 'Reemplazada']);
     }
+    }
 
     @IsTest
     static void sePuedeMandarSoloAAdicionalesSinTocarAlContacto() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         List<EncuestaRegistroController.Resultado> r = EncuestaRegistroController.enviarEncuestas(cap(), null, new List<String>{ 'ana@brivesoluciones.com' }, false);
         Assert.areEqual(1, r.size(), 'Solo el adicional');
@@ -166,9 +201,12 @@ private class EncuestaRegistroControllerTest {
         Assert.areEqual(0, [SELECT COUNT() FROM Encuesta__c WHERE Es_Adicional__c = false], 'El contacto no recibió nada');
         Assert.areEqual(1, [SELECT COUNT() FROM Encuesta__c WHERE Es_Adicional__c = true]);
     }
+    }
 
     @IsTest
     static void siNoSeIncluyeAlContactoSuCorreoRealNoEstorba() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         Id registro = cap(); // antes de cambiar el correo (cap() lo busca por él)
         // el contacto tiene un correo de cliente (no permitido): con él incluido falla, sin él se puede mandar a los adicionales
@@ -177,9 +215,12 @@ private class EncuestaRegistroControllerTest {
         List<EncuestaRegistroController.Resultado> r = EncuestaRegistroController.enviarEncuestas(registro, null, new List<String>{ 'ana@brivesoluciones.com' }, false);
         Assert.isTrue(r[0].enviada, 'Motivo: ' + r[0].motivo);
     }
+    }
 
     @IsTest
     static void sinContactoYSinAdicionalesNoHayAQuienEnviar() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         try {
             EncuestaRegistroController.enviarEncuestas(cap(), null, null, false);
@@ -188,9 +229,12 @@ private class EncuestaRegistroControllerTest {
             Assert.isTrue(e.getMessage().contains('Elige a quién enviar'), e.getMessage());
         }
     }
+    }
 
     @IsTest
     static void elCandadoImpideRepetirAntesDeTiempoYSeguirConLosDemas() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         EncuestaRegistroController.enviarEncuestas(cap(), null, null, true);
         // mismo día: el contacto ya no puede, el adicional nuevo sí
@@ -202,9 +246,12 @@ private class EncuestaRegistroControllerTest {
         // a nadie se le puede: error con los motivos
         esperarError('No se envió la encuesta', cap(), null, new List<String>{ 'ana@brivesoluciones.com' });
     }
+    }
 
     @IsTest
     static void estadoDeEnvioAvisaAntesDeEnviar() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         List<EncuestaRegistroController.EstadoEnvio> antes = EncuestaRegistroController.estadoDeEnvio(cap(), null, new List<String>{ 'ana@brivesoluciones.com', 'no-es-correo' });
         Assert.areEqual(2, antes.size(), 'Lo que no parece correo se ignora');
@@ -220,9 +267,12 @@ private class EncuestaRegistroControllerTest {
         Assert.areEqual(2, despues.toque);
         Assert.isNotNull(despues.desde);
     }
+    }
 
     @IsTest
     static void elToque2SePuedeMandarAlPasarLosCincoDiasYReemplazaAlAnterior() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         EncuestaRegistroController.enviarEncuestas(cap(), null, null, true);
         Encuesta__c primera = [SELECT Id FROM Encuesta__c];
@@ -235,9 +285,12 @@ private class EncuestaRegistroControllerTest {
         Assert.areEqual('Reemplazada', [SELECT Estatus__c FROM Encuesta__c WHERE Id = :primera.Id].Estatus__c);
         Assert.areEqual(2, [SELECT Numero_Toque__c FROM Encuesta__c WHERE Estatus__c = 'Enviada'].Numero_Toque__c);
     }
+    }
 
     @IsTest
     static void despuesDeTresToquesNoSeMandaMasYSiContestoTampoco() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         EncuestaRegistroController.enviarEncuestas(cap(), null, null, true);
         retrasar([SELECT Id FROM Encuesta__c WHERE Estatus__c = 'Enviada'].Id, 12);
@@ -252,9 +305,12 @@ private class EncuestaRegistroControllerTest {
         Assert.isTrue(fin.termino);
         esperarError('3 toques', cap(), null, null);
     }
+    }
 
     @IsTest
     static void siYaContestoNoSeLeVuelveAMandar() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         EncuestaRegistroController.enviarEncuestas(cap(), null, null, true);
         update new Encuesta__c(Id = [SELECT Id FROM Encuesta__c].Id, Estatus__c = 'Contestada', Fecha_Respuesta__c = Datetime.now(), Puntaje__c = 9);
@@ -267,9 +323,12 @@ private class EncuestaRegistroControllerTest {
         Assert.areEqual(9, h[0].calificacion);
         Assert.areEqual('Contestada', h[0].estatus);
     }
+    }
 
     @IsTest
     static void elHistorialListaLoEnviadoConSuSiguienteToque() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         EncuestaRegistroController.enviarEncuestas(cap(), null, new List<String>{ 'ana@brivesoluciones.com' }, true);
         List<EncuestaRegistroController.Enviada> h = EncuestaRegistroController.obtenerContexto(cap()).enviadas;
@@ -281,11 +340,14 @@ private class EncuestaRegistroControllerTest {
             Assert.isNotNull(v.proximoToqueDesde);
         }
     }
+    }
 
     // ---- reglas de correo
 
     @IsTest
     static void soloSeEnviaADominiosPermitidosYElCorreoRealDeUnClienteNoSirve() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         esperarError('Solo se puede enviar a correos de', cap(), 'luis@cliente.com', null);
         esperarError('Solo se puede enviar a correos de', cap(), null, new List<String>{ 'otro@gmail.com' });
@@ -296,9 +358,12 @@ private class EncuestaRegistroControllerTest {
         Assert.isFalse(e.puede);
         Assert.isTrue(e.motivo.contains('Solo se puede enviar'));
     }
+    }
 
     @IsTest
     static void unContactoSinCorreoPideEscribirUno() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         Id sinCorreo = capSinCorreo();
         Assert.isFalse(EncuestaRegistroController.estadoDeEnvio(sinCorreo, null, null)[0].puede);
@@ -306,9 +371,12 @@ private class EncuestaRegistroControllerTest {
         // escribiéndolo, sí
         Assert.isTrue(EncuestaRegistroController.enviarEncuestas(sinCorreo, 'otro.correo@brivesoluciones.com', null, true)[0].enviada);
     }
+    }
 
     @IsTest
     static void hayUnTopeDeAsistentesAdicionales() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         List<String> muchos = new List<String>();
         for (Integer i = 0; i <= EncuestaRegistroController.MAX_ADICIONALES; i++) {
@@ -316,20 +384,26 @@ private class EncuestaRegistroControllerTest {
         }
         esperarError('hasta ' + EncuestaRegistroController.MAX_ADICIONALES + ' asistentes', cap(), null, muchos);
     }
+    }
 
     @IsTest
     static void proyectoEImplementacionUsanSuPropiaEncuesta() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         EncuestaRegistroController.enviarEncuestas(entrega('Proyecto'), null, null, true);
         EncuestaRegistroController.enviarEncuestas(entrega('Implementación'), null, null, true);
-        Assert.areEqual(1, [SELECT COUNT() FROM Encuesta__c WHERE Definicion__c = 'Express Proyecto' AND Implementacion__c != null]);
-        Assert.areEqual(1, [SELECT COUNT() FROM Encuesta__c WHERE Definicion__c = 'Express Implementación' AND Implementacion__c != null]);
+        Assert.areEqual(1, [SELECT COUNT() FROM Encuesta__c WHERE Definicion__c = 'Satisfacción Proyecto' AND Implementacion__c != null]);
+        Assert.areEqual(1, [SELECT COUNT() FROM Encuesta__c WHERE Definicion__c = 'Satisfacción Implementación' AND Implementacion__c != null]);
+    }
     }
 
     @IsTest
     static void crearParaPersonaRechazaUnTipoQueNoCorresponde() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         try {
-            EncuestaService.crearParaPersona(cap(), 'Express Proyecto', 'a@brivesoluciones.com', false, 1);
+            EncuestaService.crearParaPersona(cap(), 'Satisfacción Proyecto', 'a@brivesoluciones.com', false, 1);
             Assert.fail('Debía fallar');
         } catch (IllegalArgumentException e) {
             Assert.isTrue(e.getMessage().contains('no corresponde a este tipo de registro'), e.getMessage());
@@ -341,21 +415,32 @@ private class EncuestaRegistroControllerTest {
             Assert.isTrue(e.getMessage().contains('no existe o no está activa') || e.getMessage().contains('no corresponde'), e.getMessage());
         }
     }
+    }
 
     @IsTest
     static void elCorreoDiceDeQueSeTrataYSiEsRecordatorio() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         Id remitente = EncuestaCorreo.remitenteId();
-        Messaging.SingleEmailMessage primero = EncuestaCorreo.armar('Luis', 'a@brivesoluciones.com', 'Express Proyecto', Datetime.now().addDays(15), 'https://x/encuestas/?t=abc', 1, remitente);
-        Messaging.SingleEmailMessage recordatorio = EncuestaCorreo.armar('Luis', 'a@brivesoluciones.com', 'Express Proyecto', Datetime.now().addDays(15), 'https://x/encuestas/?t=abc', 2, remitente);
+        Messaging.SingleEmailMessage primero = EncuestaCorreo.armar('Luis', 'a@brivesoluciones.com', 'Satisfacción Proyecto', Datetime.now().addDays(15), 'https://x/encuestas/?t=abc', 1, remitente);
+        Messaging.SingleEmailMessage recordatorio = EncuestaCorreo.armar('Luis', 'a@brivesoluciones.com', 'Satisfacción Proyecto', Datetime.now().addDays(15), 'https://x/encuestas/?t=abc', 2, remitente);
         Assert.isTrue(primero.getSubject().contains('proyecto'));
-        Assert.isFalse(primero.getSubject().contains('Recordatorio'));
-        Assert.isTrue(recordatorio.getSubject().contains('Recordatorio'));
+        Assert.areEqual(primero.getSubject(), recordatorio.getSubject(), 'El correo es el mismo en cualquier toque');
+        Assert.areEqual(primero.getHtmlBody(), recordatorio.getHtmlBody());
         Assert.isTrue(recordatorio.getPlainTextBody().contains('https://x/encuestas/?t=abc'));
-        Assert.areEqual('Luis', EncuestaCorreo.nombreDeCorreo('luis.gomez@x.com').capitalize());
+        Assert.isTrue(primero.getHtmlBody().unescapeHtml4().contains('Hola Luis,'));
+        Assert.isTrue(primero.getHtmlBody().unescapeHtml4().contains('Cuéntanos cómo te fue con tu proyecto'));
+        Assert.isFalse(primero.getSubject().contains('Prueba'));
+        Messaging.SingleEmailMessage sinNombre = EncuestaCorreo.armar(null, 'a@brivesoluciones.com', 'Satisfacción Capacitación', null, 'https://x/encuestas/?t=abc', 1, remitente);
+        Assert.isTrue(sinNombre.getHtmlBody().unescapeHtml4().contains('Hola, estimado(a) cliente,'));
+        Assert.isTrue(sinNombre.getHtmlBody().unescapeHtml4().contains('Cuéntanos cómo te fue en tu capacitación'));
+    }
     }
 
     @IsTest
     static void verRespuestasTraeLasDeLaEncuestaDeEsteRegistro() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         EncuestaRegistroController.enviarEncuestas(cap(), null, null, true);
         Encuesta__c e = [SELECT Id FROM Encuesta__c];
@@ -371,9 +456,12 @@ private class EncuestaRegistroControllerTest {
         Assert.areEqual('Contenido', r[1].grupo);
         Assert.areEqual('Muy bien', r[2].comentario);
     }
+    }
 
     @IsTest
     static void verRespuestasNoMuestraEncuestasDeOtroRegistroNiSinPermiso() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         EncuestaRegistroController.enviarEncuestas(entrega('Proyecto'), null, null, true);
         Id deOtroRegistro = [SELECT Id FROM Encuesta__c].Id;
@@ -391,13 +479,78 @@ private class EncuestaRegistroControllerTest {
             Assert.isTrue(ex.getMessage().contains('No tienes permiso'), ex.getMessage());
         }
     }
+    }
 
     @IsTest
     static void elHistorialTraeLaCuentaYElNombreDelRegistro() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
         permitir();
         EncuestaRegistroController.enviarEncuestas(cap(), null, null, true);
         EncuestaRegistroController.Enviada v = EncuestaRegistroController.obtenerContexto(cap()).enviadas[0];
         Assert.areEqual('Cuenta toques', v.cuenta);
         Assert.isNotNull(v.referencia);
+    }
+    }
+
+    @IsTest
+    static void laCapacitacionContinuaNoLlevaEncuesta() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
+        permitir();
+        Id continua = [SELECT Id FROM RecordType WHERE SobjectType = 'Capacitaci_n__c' AND DeveloperName = 'Continua'].Id;
+        Id registro = cap();
+        update new Capacitaci_n__c(Id = registro, RecordTypeId = continua);
+        EncuestaRegistroController.Contexto ctx = EncuestaRegistroController.obtenerContexto(registro);
+        Assert.isNull(ctx.tipoEncuesta);
+        Assert.isTrue(ctx.mensaje.contains('Continua'));
+        Assert.isTrue(ctx.sinEncuesta, 'El recuadro se oculta por completo');
+        esperarError('Continua', registro, null, null);
+        Assert.areEqual(0, [SELECT COUNT() FROM Encuesta__c]);
+    }
+    }
+
+    @IsTest
+    static void elRecuadroSugiereALosAsistentesDeLaListaQueFaltan() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaRegistroController.simularSandbox = true;
+        permitir();
+        Id registro = cap();
+        update new Capacitaci_n__c(Id = registro, Lista_de_Asistentes__c = '"Ana" <ana@brivesoluciones.com>; ' + CORREO_CONTACTO + '; luis@brivesoluciones.com; Sara Gabriela');
+        Assert.areEqual(new List<String>{ 'ana@brivesoluciones.com', 'luis@brivesoluciones.com' }, EncuestaRegistroController.obtenerContexto(registro).asistentesSugeridos,
+            'No se sugiere al contacto responsable ni texto que no es correo');
+        // quien ya recibió la encuesta ya no se sugiere
+        EncuestaRegistroController.enviarEncuestas(registro, null, new List<String>{ 'ana@brivesoluciones.com' }, false);
+        Assert.areEqual(new List<String>{ 'luis@brivesoluciones.com' }, EncuestaRegistroController.obtenerContexto(registro).asistentesSugeridos);
+    }
+    }
+
+    @IsTest
+    static void conLaListaAbiertaElRecuadroSugiereATodosYNoDescartaNinguno() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaAsistentes.soloDominioDeLaCuenta = null;
+        EncuestaRegistroController.simularSandbox = true;
+        permitir();
+        Id registro = cap();
+        update new Capacitaci_n__c(Id = registro, Lista_de_Asistentes__c = 'ana@brivesoluciones.com; externo@otra.test, bruno@gmail.com');
+        EncuestaRegistroController.Contexto ctx = EncuestaRegistroController.obtenerContexto(registro);
+        Assert.areEqual(new List<String>{ 'ana@brivesoluciones.com', 'externo@otra.test', 'bruno@gmail.com' }, ctx.asistentesSugeridos);
+        Assert.areEqual(0, ctx.correosDescartados);
+    }
+    }
+
+    @IsTest
+    static void conLaRestriccionActivadaElRecuadroAvisaCuantosCorreosDeLaListaSeDescartanPorElDominio() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaAsistentes.soloDominioDeLaCuenta = true;
+        EncuestaRegistroController.simularSandbox = true;
+        permitir();
+        Id registro = cap();
+        update new Capacitaci_n__c(Id = registro, Lista_de_Asistentes__c = 'ana@brivesoluciones.com; externo@otra.test, bruno@gmail.com');
+        EncuestaRegistroController.Contexto ctx = EncuestaRegistroController.obtenerContexto(registro);
+        Assert.areEqual(new List<String>{ 'ana@brivesoluciones.com' }, ctx.asistentesSugeridos);
+        Assert.areEqual(2, ctx.correosDescartados);
+        Assert.areEqual('brivesoluciones.com', ctx.dominioCuenta);
+    }
     }
 }

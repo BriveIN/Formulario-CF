@@ -3,28 +3,20 @@
     <label>M9 Objetivos</label>
     <protected>false</protected>
     <values>
-        <field>Definicion__c</field>
-        <value xsi:type="xsd:string">Mes_9</value>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
         <field>Clave__c</field>
         <value xsi:type="xsd:string">objetivos</value>
     </values>
     <values>
-        <field>Tipo__c</field>
-        <value xsi:type="xsd:string">OPCIONES</value>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Objetivos&quot;,&quot;mostrarObjetivos&quot;:true,&quot;titulo&quot;:&quot;Objetivos compartidos&quot;,&quot;pregunta&quot;:&quot;¿Logramos juntos lo que nos propusimos al inicio del programa?&quot;,&quot;comentario&quot;:true,&quot;opciones&quot;:[&quot;Sí&quot;,&quot;Parcialmente&quot;,&quot;No&quot;],&quot;detalles&quot;:{&quot;Sí&quot;:&quot;Lo logramos&quot;,&quot;Parcialmente&quot;:&quot;En parte&quot;,&quot;No&quot;:&quot;Aún no&quot;},&quot;ayudaFrases&quot;:&quot;Puedes elegir más de una opción.&quot;,&quot;tituloFrases&quot;:{&quot;Sí&quot;:&quot;¿Qué salió bien?&quot;,&quot;Parcialmente&quot;:&quot;¿Qué lo dificultó?&quot;,&quot;No&quot;:&quot;¿Qué lo dificultó?&quot;},&quot;frases&quot;:{&quot;Sí&quot;:[&quot;Resolvió lo que compramos&quot;,&quot;Adopción del equipo&quot;,&quot;Resultados medibles&quot;,&quot;Resultados sostenidos&quot;,&quot;Proceso mejorado&quot;,&quot;Cumplido a tiempo&quot;,&quot;Cumplido como se acordó&quot;],&quot;Parcialmente&quot;:[&quot;Implementación incompleta&quot;,&quot;Alcance distinto al esperado&quot;,&quot;Cambios internos&quot;,&quot;No se adaptó a nuestro proceso&quot;,&quot;Faltó acompañamiento&quot;],&quot;No&quot;:[&quot;Implementación incompleta&quot;,&quot;Alcance distinto al esperado&quot;,&quot;Cambios internos&quot;,&quot;No se adaptó a nuestro proceso&quot;,&quot;Faltó acompañamiento&quot;]}}</value>
     </values>
     <values>
-        <field>Orden__c</field>
-        <value xsi:type="xsd:double">1</value>
-    </values>
-    <values>
-        <field>Activa__c</field>
-        <value xsi:type="xsd:boolean">true</value>
-    </values>
-    <values>
-        <field>Obligatoria__c</field>
-        <value xsi:type="xsd:boolean">true</value>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Mes_9</value>
     </values>
     <values>
         <field>Entra_En_Puntaje__c</field>
@@ -35,7 +27,15 @@
         <value xsi:type="xsd:boolean">false</value>
     </values>
     <values>
-        <field>Config__c</field>
-        <value xsi:type="xsd:string">{"etiqueta":"Objetivos","mostrarObjetivos":true,"titulo":"Objetivos compartidos","pregunta":"¿Logramos juntos lo que nos propusimos al inicio del programa?","comentario":true,"opciones":["Sí","Parcialmente","No"],"detalles":{"Sí":"Lo logramos","Parcialmente":"En parte","No":"Aún no"},"ayudaFrases":"Puedes elegir más de una opción.","tituloFrases":{"Sí":"¿Qué salió bien?","Parcialmente":"¿Qué lo dificultó?","No":"¿Qué lo dificultó?"},"frases":{"Sí":["Resolvió lo que compramos","Adopción del equipo","Resultados medibles","Resultados sostenidos","Proceso mejorado","Cumplido a tiempo","Cumplido como se acordó"],"Parcialmente":["Implementación incompleta","Alcance distinto al esperado","Cambios internos","No se adaptó a nuestro proceso","Faltó acompañamiento"],"No":["Implementación incompleta","Alcance distinto al esperado","Cambios internos","No se adaptó a nuestro proceso","Faltó acompañamiento"]}}</value>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">OPCIONES</value>
     </values>
 </CustomMetadata>

@@ -435,10 +435,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Satisfaccion_capacitacion__c</fieldItem>
-                <identifier>RecordSatisfaccion_capacitacion_cField</identifier>
+                <fieldItem>Record.Satisfacci_n_Capacitaci_n__c</fieldItem>
+                <identifier>RecordSatisfacci_n__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-da5f2ab5-4f82-4338-b63b-95ab511142b7</name>
@@ -956,19 +956,6 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>c:encuestaEnviarRegistro</componentName>
-                <identifier>c_encuestaEnviarRegistro</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!$Permission.CustomPermission.Enviar_Encuestas_Registro}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>Capacitaci_n__c.Oportunidad__c</value>
@@ -991,6 +978,24 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>encuestaEnviarRegistro</componentName>
+                <identifier>c_encuestaEnviarRegistro</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.Enviar_Encuestas_Registro}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Continua</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>

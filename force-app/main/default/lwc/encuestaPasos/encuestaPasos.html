@@ -2,7 +2,7 @@
     <div class="pagina">
         <header class="cabecera">
             <img class="logo" src={urlLogo} alt="Brivé" width="125" height="45" />
-            <p class="contexto"><span class="punto" aria-hidden="true"></span>{tituloGeneral}</p>
+            <p if:true={mostrarContexto} class="contexto"><span class="punto" aria-hidden="true"></span>{tituloGeneral}</p>
         </header>
 
         <main class="tarjeta">
@@ -71,7 +71,7 @@
                                 <input class="entrada" type="text" value={nombre} autocomplete="off" onchange={manejarNombre} />
                             </label>
                         </template>
-                        <button lwc:else type="button" class="enlace" onclick={editarNombre}>Corregir mi nombre</button>
+                        <button lwc:else type="button" class="enlace" onclick={editarNombre}>{textoBotonNombre}</button>
                     </div>
 
                     <div class="acciones">
@@ -130,6 +130,47 @@
                                     oncambio={manejarEstrellas}
                                 ></c-encuesta-estrellas>
                             </div>
+
+                            <!-- Sección con preguntas de 0 a 10 (o Sí / No) -->
+                            <template lwc:if={item.esDimension}>
+                                <template for:each={item.preguntasDim} for:item="pregunta">
+                                    <fieldset key={pregunta.clave} class="control dim-pregunta">
+                                        <legend class="dim-texto"><span class="dim-numero">{pregunta.numero}.</span> {pregunta.texto}</legend>
+                                        <div class={pregunta.claseOpciones}>
+                                            <template for:each={pregunta.opciones} for:item="opcion">
+                                                <button
+                                                    key={opcion.valor}
+                                                    type="button"
+                                                    class={opcion.clase}
+                                                    data-clave={pregunta.clave}
+                                                    data-valor={opcion.valor}
+                                                    data-tipo={opcion.tipo}
+                                                    aria-pressed={opcion.presionado}
+                                                    onclick={manejarValorDimension}
+                                                >{opcion.etiqueta}</button>
+                                            </template>
+                                        </div>
+                                    </fieldset>
+                                </template>
+                            </template>
+
+                            <!-- Paso de mejora: aspectos de las secciones que quedaron por debajo del umbral -->
+                            <template lwc:if={item.esMejora}>
+                                <template for:each={item.seccionesMejora} for:item="seccion">
+                                    <div key={seccion.codigo} class="control seguimiento">
+                                        <c-encuesta-frases
+                                            data-seccion={seccion.codigo}
+                                            titulo={seccion.titulo}
+                                            etiqueta-aria={seccion.titulo}
+                                            ayuda="Elige lo que quieras. Es opcional."
+                                            frases={seccion.aspectos}
+                                            elegidas={seccion.elegidas}
+                                            columnas="2"
+                                            oncambio={manejarAspectosMejora}
+                                        ></c-encuesta-frases>
+                                    </div>
+                                </template>
+                            </template>
 
                             <!-- Opción única -->
                             <fieldset lwc:if={item.esOpciones} class="control grupo">

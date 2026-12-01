@@ -23,6 +23,7 @@
     <redirectToCustomDomain>false</redirectToCustomDomain>
     <referrerPolicyOriginWhenCrossOrigin>true</referrerPolicyOriginWhenCrossOrigin>
     <selfRegPage>CommunitiesSelfReg</selfRegPage>
+    <serverIsDown>SNA_1fvBs_sf_default_cdn_Encuestas_de_calidad1</serverIsDown>
     <siteAdmin>isaac.fraustro@brivesoluciones.com</siteAdmin>
     <siteGuestRecordDefaultOwner>isaac.fraustro@brivesoluciones.com</siteGuestRecordDefaultOwner>
     <siteType>ChatterNetwork</siteType>

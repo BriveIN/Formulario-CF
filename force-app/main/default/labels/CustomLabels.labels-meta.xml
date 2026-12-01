@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Encuesta_Correos_Encuestas_Sandbox</fullName>
+        <categories>Encuestas de calidad</categories>
+        <language>es</language>
+        <protected>false</protected>
+        <shortDescription>Correos a los que pueden llegar las ENCUESTAS en sandbox</shortDescription>
+        <value>miguel.alvarado@brivesoluciones.com, marco.antonio@brivesoluciones.com, diana.flores@brivesoluciones.com, carlos.gonzalez@brivesoluciones.com</value>
+    </labels>
+    <labels>
+        <fullName>Encuesta_Correos_Sandbox</fullName>
+        <categories>Encuestas de calidad</categories>
+        <language>es</language>
+        <protected>false</protected>
+        <shortDescription>Correos permitidos en sandbox</shortDescription>
+        <value>miguel.alvarado@brivesoluciones.com, marco.antonio@brivesoluciones.com</value>
+    </labels>
+    <labels>
+        <fullName>Encuesta_Redireccion_Sandbox</fullName>
+        <categories>Encuestas de calidad</categories>
+        <language>es</language>
+        <protected>false</protected>
+        <shortDescription>Redirección de avisos en sandbox</shortDescription>
+        <value>paola.morales@brivesoluciones.com=marco.antonio@brivesoluciones.com</value>
+    </labels>
+</CustomLabels>

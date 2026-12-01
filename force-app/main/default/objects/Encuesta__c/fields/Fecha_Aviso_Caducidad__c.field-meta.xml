@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fecha_Aviso_Caducidad__c</fullName>
+    <description>Cuándo se avisó al responsable que esta encuesta caducó sin ser contestada. Sirve para mostrarla en las novedades de ese día.</description>
+    <label>Fecha del aviso de caducidad</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

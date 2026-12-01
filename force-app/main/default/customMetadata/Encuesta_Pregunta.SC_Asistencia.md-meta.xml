@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>SC Asistencia</label>
+    <protected>false</protected>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Clave__c</field>
+        <value xsi:type="xsd:string">asistencia</value>
+    </values>
+    <values>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Asistencia&quot;,&quot;titulo&quot;:&quot;Tu asistencia a la sesión&quot;,&quot;preguntas&quot;:[{&quot;clave&quot;:&quot;puntual&quot;,&quot;numero&quot;:9,&quot;texto&quot;:&quot;¿Asistí puntualmente a la sesión?&quot;,&quot;formato&quot;:&quot;SINO&quot;},{&quot;clave&quot;:&quot;completa&quot;,&quot;numero&quot;:10,&quot;texto&quot;:&quot;¿Estuve presente durante toda la sesión?&quot;,&quot;formato&quot;:&quot;SINO&quot;}]}</value>
+    </values>
+    <values>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Satisfaccion_Capacitacion</value>
+    </values>
+    <values>
+        <field>Entra_En_Puntaje__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Es_Nps__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">DIMENSION</value>
+    </values>
+</CustomMetadata>

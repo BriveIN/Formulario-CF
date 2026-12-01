@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Aviso_Caducidad__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Se marca cuando ya se avisó al responsable del registro que esta encuesta caducó sin ser contestada, para no avisar dos veces.</description>
+    <label>Aviso de caducidad enviado</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

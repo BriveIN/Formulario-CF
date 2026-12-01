@@ -66,7 +66,7 @@ export function textoSiguiente(item) {
     if (item.estatus === 'Contestada') return '';
     if (item.sinMasToques) return 'Sin más toques';
     if (!item.proximoToque) return '';
-    return item.proximoToqueListo ? `Toque ${item.proximoToque}: ya se puede` : `Toque ${item.proximoToque}: desde ${fechaCorta(item.proximoToqueDesde)}`;
+    return item.proximoToqueListo ? `Siguiente: toque ${item.proximoToque}, ya se puede` : `Siguiente: toque ${item.proximoToque} el ${fechaCorta(item.proximoToqueDesde)}`;
 }
 
 /** Misma escala y colores que el dashboard: menos de 6 baja, 6 a 7.9 media, 8 o más alta. */
@@ -76,15 +76,77 @@ export function colorCalificacion(valor) {
     return valor < 8 ? COLOR_MEDIO : COLOR_ALTO;
 }
 
-const SUFIJOS_DERIVADOS = ['_opcion', '_aspecto', '_tema'];
+const SUFIJOS_DERIVADOS = ['_opcion', '_aspecto', '_tema', '_pregunta', '_mejora'];
+
+/** Redondea a un decimal y quita el ".0" ("9.5", "9"). */
+function textoNota(valor) {
+    return String(Math.round(valor * 10) / 10);
+}
 
 /**
  * Ordena las respuestas de una encuesta para leerlas: una línea por pregunta (sin las filas auxiliares que solo
- * existen para poder contar) y los temas agrupados por aspecto.
+ * existen para poder contar), los temas agrupados por aspecto y, en las encuestas por dimensiones, cada sección con
+ * sus preguntas y los aspectos a mejorar de las secciones que quedaron por debajo del umbral.
  */
 export function armarRespuestas(filas) {
+    // Secciones (encuestas por dimensiones): las filas "<clave>_pregunta" se agrupan por su sección, en el orden en que llegan.
+    const secciones = [];
+    const porClave = new Map();
+    filas.forEach((r) => {
+        const clave = r.clave || '';
+        if (!clave.endsWith('_pregunta')) return;
+        const base = clave.slice(0, -'_pregunta'.length);
+        if (!porClave.has(base)) {
+            const s = { key: base, base, nombre: r.grupo || base, notas: [], preguntas: [], comentario: '' };
+            porClave.set(base, s);
+            secciones.push(s);
+        }
+        const s = porClave.get(base);
+        const esNumero = r.valorNumerico !== null && r.valorNumerico !== undefined;
+        if (esNumero) s.notas.push(r.valorNumerico);
+        s.preguntas.push({
+            key: `${base}-${s.preguntas.length}`,
+            texto: r.pregunta || '',
+            valor: esNumero ? String(r.valorNumerico) : r.opcion || r.valorTexto || ''
+        });
+    });
+    // El comentario de una sección (por ejemplo el del cierre) vive en la fila de la sección, no en sus preguntas.
+    filas.forEach((r) => {
+        if (!porClave.has(r.clave)) return;
+        const s = porClave.get(r.clave);
+        if (r.comentario) s.comentario = r.comentario;
+        if (r.valorNumerico !== null && r.valorNumerico !== undefined) s.promedioFila = r.valorNumerico;
+    });
+    const secciones2 = secciones.map((s) => {
+        // Solo las secciones que entran al índice traen promedio en su fila (el cierre y la asistencia no).
+        const promedio = s.promedioFila === undefined ? null : s.promedioFila;
+        return {
+            key: s.key,
+            nombre: s.nombre,
+            promedio: promedio === null ? '' : `${textoNota(promedio)}/10`,
+            calificacion: promedio,
+            preguntas: s.preguntas,
+            comentario: s.comentario
+        };
+    });
+
+    // Aspectos a mejorar: filas "<clave>_mejora" agrupadas por sección (Grupo__c).
+    const mejoras = new Map();
+    filas.forEach((r) => {
+        if ((r.clave || '').endsWith('_mejora') && r.grupo && r.opcion) {
+            if (!mejoras.has(r.grupo)) mejoras.set(r.grupo, []);
+            mejoras.get(r.grupo).push(r.opcion);
+        }
+    });
+    const aMejorar = Array.from(mejoras, ([seccion, lista]) => ({ key: seccion, seccion, aspectos: lista.join(', ') }));
+
+    const filasDeSeccion = new Set(secciones.map((s) => s.base));
+    const filasDeMejora = new Set(
+        filas.filter((r) => (r.clave || '').endsWith('_mejora')).map((r) => r.clave.slice(0, -'_mejora'.length))
+    );
     const items = filas
         .filter((r) => !SUFIJOS_DERIVADOS.some((sufijo) => (r.clave || '').endsWith(sufijo)))
+        .filter((r) => !filasDeSeccion.has(r.clave) && !filasDeMejora.has(r.clave))
         .map((r, i) => ({
             key: `r${i}`,
             pregunta: r.pregunta || r.clave,
@@ -105,5 +167,5 @@ export function armarRespuestas(filas) {
         }
     });
     const temas = Array.from(porAspecto, ([aspecto, lista]) => ({ key: aspecto, aspecto, temas: lista.join(', ') }));
-    return { items, temas };
+    return { items, temas, secciones: secciones2, mejoras: aMejorar };
 }

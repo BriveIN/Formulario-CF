@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Envio_Automatico__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Si está marcada, la encuesta se manda sola (toque 1) al contacto responsable cuando la capacitación o implementación termina y su solución es Evou o Entorno+. Desmarcarla apaga el envío automático; el envío manual desde el registro no cambia.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Envío automático</label>
+    <type>Checkbox</type>
+</CustomField>

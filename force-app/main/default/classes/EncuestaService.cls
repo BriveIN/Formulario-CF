@@ -18,6 +18,13 @@ public inherited sharing class EncuestaService {
     public static final Integer DIAS_VIGENCIA_DEFAULT = 30;
     /** Tipo de pantalla: aspectos y, de cada uno elegido, sus temas (hasta `maxTemas`). Ver `validarTemas`. */
     public static final String TIPO_TEMAS = 'TEMAS';
+    /** Sección con varias preguntas de 0 a 10 (o Sí/No) en una pantalla; su promedio puede entrar al puntaje. */
+    public static final String TIPO_DIMENSION = 'DIMENSION';
+    /** Paso condicional: aspectos a mejorar de las secciones cuyo promedio quedó en el umbral o por debajo (9.5 o menos). */
+    public static final String TIPO_MEJORA = 'MEJORA';
+    private static final Integer ESCALA_DIM_MIN = 0;
+    private static final Integer ESCALA_DIM_MAX = 10;
+    private static final Decimal UMBRAL_MEJORA_DEFECTO = 9.5;
     private static final Integer MAX_TEMAS_DEFAULT = 2;
     public static final String RUTA_SITIO = '/encuestas';
     /** Todas las calificaciones son de 1 a 10 (5 estrellas con medias). No existe el 0: sin calificar es "sin contestar". */
@@ -70,6 +77,10 @@ public inherited sharing class EncuestaService {
         ORIGEN_CAPACITACION => 'Id, Name, Cuenta_Comercial__c, Contacto__c, Contacto__r.Email, Responsable_de_la_Capacitaci_n__c, Soluci_n_Adquirida__c, Tipo_de_sesion__c',
         ORIGEN_IMPLEMENTACION => 'Id, Name, Cuenta_Comercial__c, Contacto__c, Contacto__r.Email, Responsable_de_la_Implementaci_n__c, Soluci_n_adquirida__c'
     };
+    /** Origen -> campo (sin "__c") del contacto al que se le manda la encuesta: en capacitación e implementación es el contacto RESPONSABLE, no el comercial. */
+    private static final Map<String, String> CONTACTO_ORIGEN = new Map<String, String>{
+        ORIGEN_PROGRAMA => 'Contacto', ORIGEN_CAPACITACION => 'Contacto', ORIGEN_IMPLEMENTACION => 'Contacto'
+    };
     private static final Map<String, String> NOMBRE_ORIGEN = new Map<String, String>{
         ORIGEN_PROGRAMA => 'El programa', ORIGEN_CAPACITACION => 'La capacitación', ORIGEN_IMPLEMENTACION => 'La implementación'
     };
@@ -83,7 +94,7 @@ public inherited sharing class EncuestaService {
     }
 
     /**
-     * @description Igual que `obtenerOCrearParaProgramas` pero para las encuestas express: parte de capacitaciones o
+     * @description Igual que `obtenerOCrearParaProgramas` pero para las encuestas de satisfacción: parte de capacitaciones o
      * implementaciones/proyectos (la definición dice cuál: `Origen__c`). Contacto, cuenta, especialista (responsable), solución
      * y nombre del registro salen del propio registro. Un Id que no es del tipo de la definición queda en `errores`.
      */
@@ -143,11 +154,11 @@ public inherited sharing class EncuestaService {
         List<Encuesta__c> nuevas = new List<Encuesta__c>();
         for (Id registroId : faltantes) {
             SObject r = registros.get(registroId);
-            SObject contacto = r?.getSObject('Contacto__r');
+            SObject contacto = r?.getSObject(CONTACTO_ORIGEN.get(origen) + '__r');
             if (r == null) {
                 resultado.errores.put(registroId, 'No se encontró el registro.');
-            } else if (r.get('Contacto__c') == null || String.isBlank((String) contacto?.get('Email'))) {
-                resultado.errores.put(registroId, NOMBRE_ORIGEN.get(origen) + ' no tiene un contacto con correo electrónico.');
+            } else if (r.get(CONTACTO_ORIGEN.get(origen) + '__c') == null || String.isBlank((String) contacto?.get('Email'))) {
+                resultado.errores.put(registroId, NOMBRE_ORIGEN.get(origen) + (origen == ORIGEN_PROGRAMA ? ' no tiene un contacto con correo electrónico.' : ' no tiene un contacto responsable con correo electrónico.'));
             } else {
                 nuevas.add(armarEncuesta(origen, r, def, dias));
             }
@@ -168,7 +179,7 @@ public inherited sharing class EncuestaService {
      * envío es una encuesta nueva con su propio plazo, y solo deja "Reemplazada" a la anterior sin contestar DE LA MISMA
      * PERSONA (no toca a los demás asistentes del mismo registro).
      * @param registroId Capacitación o implementación (la definición dice cuál).
-     * @param definicion Nombre de la encuesta: "Express Capacitación", "Express Implementación" o "Express Proyecto".
+     * @param definicion Nombre de la encuesta: "Satisfacción Capacitación", "Satisfacción Implementación" o "Satisfacción Proyecto".
      * @param correo Correo al que se manda el enlace.
      * @param adicional true = asistente adicional (sin contacto); false = contacto del registro.
      * @param toque Número de toque (1 a 3).
@@ -199,6 +210,18 @@ public inherited sharing class EncuestaService {
             e.Es_Adicional__c = true;
             e.Contacto__c = null; // se identifica por su correo
         }
+        if (toque != null && toque > 1) {
+            // Los toques 2 y 3 caducan junto con el primero: la vigencia corre desde el primer envío, no desde cada toque.
+            String campoPrimera = CAMPO_ORIGEN.get(origen);
+            String filtroPrimera = adicional == true ? 'Es_Adicional__c = true AND Correo_Destinatario__c = :correo' : 'Es_Adicional__c = false';
+            List<Encuesta__c> primeras = (List<Encuesta__c>) Database.queryWithBinds(
+                'SELECT Fecha_Expiracion__c FROM Encuesta__c WHERE ' + campoPrimera + ' = :origenId AND Definicion__c = :definicion AND ' + filtroPrimera + ' ORDER BY CreatedDate ASC LIMIT 1',
+                new Map<String, Object>{ 'origenId' => registroId, 'definicion' => def.MasterLabel, 'correo' => correo }, AccessLevel.SYSTEM_MODE
+            );
+            if (!primeras.isEmpty() && primeras[0].Fecha_Expiracion__c != null) {
+                e.Fecha_Expiracion__c = primeras[0].Fecha_Expiracion__c;
+            }
+        }
         Database.insert(e, AccessLevel.SYSTEM_MODE);
 
         String campoOrigen = CAMPO_ORIGEN.get(origen);
@@ -222,8 +245,9 @@ public inherited sharing class EncuestaService {
     private static Encuesta__c armarEncuesta(String origen, SObject r, Encuesta_Definicion__mdt def, Integer dias) {
         Encuesta__c e = new Encuesta__c(
             Token__c = generarToken(), Definicion__c = def.MasterLabel, Area_Proceso__c = def.Area__c, Estatus__c = ESTATUS_PENDIENTE,
-            Origen_Objeto__c = OBJETO_ORIGEN.get(origen), Contacto__c = (Id) r.get('Contacto__c'),
-            Fecha_Expiracion__c = Datetime.now().addDays(dias)
+            Origen_Objeto__c = OBJETO_ORIGEN.get(origen), Contacto__c = (Id) r.get(CONTACTO_ORIGEN.get(origen) + '__c'),
+            // Capacitación e Implementación/Proyecto caducan en días HÁBILES; los programas de acompañamiento, en días naturales.
+            Fecha_Expiracion__c = origen == ORIGEN_PROGRAMA ? Datetime.now().addDays(dias) : EncuestaToques.sumarDiasHabiles(Datetime.now(), dias)
         );
         e.put(CAMPO_ORIGEN.get(origen), r.Id);
         if (origen == ORIGEN_PROGRAMA) {
@@ -305,11 +329,15 @@ public inherited sharing class EncuestaService {
         EncuestaDto.Cliente c = new EncuestaDto.Cliente();
         c.nombre = e.Contacto_Nombre__c;
         c.empresa = e.Nombre_Comercial_de_la_Cuenta__c;
-        c.correo = e.Contacto_Correo__c;
+        c.correo = String.isNotBlank(e.Contacto_Correo__c) ? e.Contacto_Correo__c : e.Correo_Destinatario__c; // un asistente adicional no tiene contacto: va el correo al que se le mandó
         c.consultor = e.Especialista__c;
         c.solucion = e.Solucion__c;
         c.rolConsultor = def.Origen__c == ORIGEN_PROGRAMA ? 'Ejecutivo de cuenta' : 'Especialista';
         c.referencia = e.Referencia__c;
+        Id origenId = e.Capacitacion__c != null ? e.Capacitacion__c : e.Implementacion__c;
+        if (origenId != null) {
+            c.referencia = null; // el cliente no ve el nombre interno de su capacitación o implementación (sigue guardado en la encuesta para el dashboard)
+        }
         c.etiquetaReferencia = String.isBlank(def.Etiqueta_Servicio__c) ? 'Servicio' : def.Etiqueta_Servicio__c;
         c.tipoServicio = e.Tipo_Servicio__c;
         if (e.Fecha_Expiracion__c != null) {
@@ -350,6 +378,7 @@ public inherited sharing class EncuestaService {
         Decimal suma = 0;
         Integer n = 0;
         Decimal nps;
+        Map<String, Decimal> promedios = new Map<String, Decimal>(); // promedio de cada DIMENSION ya validada (lo usa MEJORA)
 
         for (Encuesta_Pregunta__mdt p : preguntasActivas(def.DeveloperName)) {
             Map<String, Object> cfg = configDe(p);
@@ -357,7 +386,7 @@ public inherited sharing class EncuestaService {
             Respuesta_Encuesta__c fila = new Respuesta_Encuesta__c(
                 Clave_Pregunta__c = p.Clave__c, Pregunta__c = abreviar(String.valueOf(cfg.get('pregunta') ?? cfg.get('titulo') ?? p.Clave__c), 255)
             );
-            String error = validar(p, cfg, r, fila, detalle, e.Solucion__c);
+            String error = validar(p, cfg, r, fila, detalle, e.Solucion__c, promedios);
             if (error != null) {
                 resultado.errores.put(p.Clave__c, error);
                 continue;
@@ -407,7 +436,7 @@ public inherited sharing class EncuestaService {
     }
 
     /** Valida la respuesta a una pantalla contra su configuración y llena la fila. @return mensaje de error o null. */
-    private static String validar(Encuesta_Pregunta__mdt p, Map<String, Object> cfg, Map<String, Object> r, Respuesta_Encuesta__c fila, List<Respuesta_Encuesta__c> detalle, String solucion) {
+    private static String validar(Encuesta_Pregunta__mdt p, Map<String, Object> cfg, Map<String, Object> r, Respuesta_Encuesta__c fila, List<Respuesta_Encuesta__c> detalle, String solucion, Map<String, Decimal> promedios) {
         List<String> frasesElegidas = textos(r.get('frases'));
         String frasesPermitidas;
         if (p.Tipo__c == 'ESTRELLAS') {
@@ -464,6 +493,16 @@ public inherited sharing class EncuestaService {
             String errorTemas = validarTemas(p, cfg, r, fila, detalle, solucion);
             if (errorTemas != null) {
                 return errorTemas;
+            }
+        } else if (p.Tipo__c == TIPO_DIMENSION) {
+            String errorDim = validarDimension(p, cfg, r, fila, detalle, promedios);
+            if (errorDim != null) {
+                return errorDim;
+            }
+        } else if (p.Tipo__c == TIPO_MEJORA) {
+            String errorMejora = validarMejora(p, cfg, r, fila, detalle, promedios);
+            if (errorMejora != null) {
+                return errorMejora;
             }
         } else {
             return 'Tipo de pregunta desconocido: ' + p.Tipo__c;
@@ -591,7 +630,218 @@ public inherited sharing class EncuestaService {
         return null;
     }
 
+    /**
+     * Pantalla DIMENSION: una sección con varias preguntas. `respuestas` = { claveDePregunta: 0..10 } (o "Sí"/"No" si la pregunta
+     * es de formato SINO). Todas las preguntas se contestan o ninguna. Se guarda así:
+     *  - `fila` (la sección): si la pregunta del metadata tiene `Entra_En_Puntaje__c`, `Valor_Numerico__c` = promedio de sus
+     *    preguntas de 0 a 10 y entra al puntaje con el mismo peso que las demás secciones; si no (el cierre), sus valores van
+     *    como texto ("9 · 10") porque no tiene un promedio con sentido.
+     *  - una fila `<clave>_pregunta` por pregunta (`Grupo__c` = la sección, `Pregunta__c` = su texto).
+     * @return mensaje de error o null.
+     */
+    private static String validarDimension(Encuesta_Pregunta__mdt p, Map<String, Object> cfg, Map<String, Object> r, Respuesta_Encuesta__c fila,
+                                           List<Respuesta_Encuesta__c> detalle, Map<String, Decimal> promedios) {
+        Object bruto = r.get('respuestas');
+        Map<String, Object> dadas = bruto instanceof Map<String, Object> ? (Map<String, Object>) bruto : new Map<String, Object>();
+        List<Object> preguntas = cfg.get('preguntas') instanceof List<Object> ? (List<Object>) cfg.get('preguntas') : new List<Object>();
+        Set<String> conocidas = new Set<String>();
+        for (Object o : preguntas) {
+            if (o instanceof Map<String, Object>) {
+                conocidas.add(String.valueOf(((Map<String, Object>) o).get('clave')));
+            }
+        }
+        for (String k : dadas.keySet()) {
+            if (!conocidas.contains(k)) {
+                return 'Hay una respuesta que no corresponde a esta sección.';
+            }
+        }
+        String grupo = abreviar(String.valueOf(cfg.get('etiqueta') ?? p.Clave__c), 80);
+        String rango = 'Elige un puntaje de ' + ESCALA_DIM_MIN + ' a ' + ESCALA_DIM_MAX + '.';
+        List<Respuesta_Encuesta__c> filas = new List<Respuesta_Encuesta__c>();
+        List<String> textosSiNo = new List<String>();
+        List<String> valoresDeEscala = new List<String>();
+        Decimal suma = 0;
+        Integer numericas = 0;
+        for (Object o : preguntas) {
+            if (!(o instanceof Map<String, Object>)) {
+                continue;
+            }
+            Map<String, Object> q = (Map<String, Object>) o;
+            Object v = dadas.get(String.valueOf(q.get('clave')));
+            if (v == null || String.isBlank(String.valueOf(v))) {
+                continue;
+            }
+            Respuesta_Encuesta__c f = new Respuesta_Encuesta__c(
+                Clave_Pregunta__c = abreviar(p.Clave__c + '_pregunta', 80), Grupo__c = grupo,
+                Pregunta__c = abreviar(String.valueOf(q.get('texto') ?? q.get('clave')), 255)
+            );
+            if ('SINO'.equals(q.get('formato'))) {
+                String s = String.valueOf(v).trim();
+                if (s != 'Sí' && s != 'No') {
+                    return 'Elige Sí o No.';
+                }
+                f.Opcion__c = s;
+                f.Valor_Texto__c = s;
+                textosSiNo.add(s);
+            } else {
+                Integer n;
+                try {
+                    n = Integer.valueOf(String.valueOf(v));
+                } catch (Exception ex) {
+                    return rango;
+                }
+                if (n < ESCALA_DIM_MIN || n > ESCALA_DIM_MAX) {
+                    return rango;
+                }
+                f.Valor_Numerico__c = n;
+                suma += n;
+                numericas++;
+                valoresDeEscala.add(String.valueOf(n));
+            }
+            filas.add(f);
+        }
+        if (filas.isEmpty()) {
+            return null; // sin respuesta: lo obligatorio lo decide guardarRespuestas
+        }
+        if (filas.size() < conocidas.size()) {
+            return 'Contesta todas las preguntas de esta sección.';
+        }
+        if (numericas > 0) {
+            Decimal promedio = (suma / numericas).setScale(4, RoundingMode.HALF_UP);
+            promedios.put(p.Clave__c, promedio);
+            if (p.Entra_En_Puntaje__c == true) {
+                fila.Valor_Numerico__c = promedio; // solo las secciones del índice llevan promedio
+            } else {
+                fila.Valor_Texto__c = String.join(valoresDeEscala, ' · '); // p. ej. el cierre: "9 · 10"
+            }
+        }
+        if (!textosSiNo.isEmpty()) {
+            fila.Valor_Texto__c = String.join(textosSiNo, ' · ');
+        }
+        detalle.addAll(filas);
+        return null;
+    }
+
+    /**
+     * Pantalla MEJORA: `aspectos` = { claveDeLaSeccion: [aspectos] }. Solo se aceptan aspectos de secciones cuyo promedio (ya
+     * calculado, ver `validarDimension`) quedó en `umbral` o por debajo (9.5 por omisión; 9.5 o menos abre la sección): el servidor lo vuelve a decidir, no se
+     * fía de lo que mande el navegador. Se guarda una fila `<clave>_mejora` por aspecto (`Grupo__c` = la sección, `Opcion__c` = el
+     * aspecto) y un resumen legible en la fila de la pregunta.
+     * @return mensaje de error o null.
+     */
+    private static String validarMejora(Encuesta_Pregunta__mdt p, Map<String, Object> cfg, Map<String, Object> r, Respuesta_Encuesta__c fila,
+                                        List<Respuesta_Encuesta__c> detalle, Map<String, Decimal> promedios) {
+        Decimal umbral = cfg.get('umbral') == null ? UMBRAL_MEJORA_DEFECTO : Decimal.valueOf(String.valueOf(cfg.get('umbral')));
+        List<Object> secciones = cfg.get('secciones') instanceof List<Object> ? (List<Object>) cfg.get('secciones') : new List<Object>();
+        Set<String> claves = new Set<String>();
+        for (Object o : secciones) {
+            if (o instanceof Map<String, Object>) {
+                claves.add(String.valueOf(((Map<String, Object>) o).get('dimension')));
+            }
+        }
+        Object bruto = r.get('aspectos');
+        Map<String, Object> elegidos = bruto instanceof Map<String, Object> ? (Map<String, Object>) bruto : new Map<String, Object>();
+        for (String k : elegidos.keySet()) {
+            if (!textos(elegidos.get(k)).isEmpty() && !claves.contains(k)) {
+                return 'Elige aspectos de la lista.';
+            }
+        }
+        List<Respuesta_Encuesta__c> filas = new List<Respuesta_Encuesta__c>();
+        List<String> resumen = new List<String>();
+        List<String> nombres = new List<String>();
+        for (Object o : secciones) {
+            if (!(o instanceof Map<String, Object>)) {
+                continue;
+            }
+            Map<String, Object> s = (Map<String, Object>) o;
+            String dim = String.valueOf(s.get('dimension'));
+            List<String> dados = textos(elegidos.get(dim));
+            if (dados.isEmpty()) {
+                continue;
+            }
+            Decimal promedio = promedios.get(dim);
+            if (promedio == null || promedio > umbral) {
+                return 'Solo puedes elegir aspectos de las secciones que calificaste más bajo.';
+            }
+            Set<String> permitidos = new Set<String>(textos(s.get('aspectos')));
+            String nombre = abreviar(String.valueOf(s.get('nombre') ?? dim), 80);
+            List<String> unicos = new List<String>();
+            for (String a : dados) {
+                if (!permitidos.contains(a)) {
+                    return 'Elige aspectos de la lista.';
+                }
+                if (!unicos.contains(a)) {
+                    unicos.add(a);
+                }
+            }
+            for (String a : unicos) {
+                filas.add(new Respuesta_Encuesta__c(
+                    Clave_Pregunta__c = abreviar(p.Clave__c + '_mejora', 80), Pregunta__c = fila.Pregunta__c, Grupo__c = nombre,
+                    Opcion__c = abreviar(a, 255), Valor_Texto__c = a
+                ));
+            }
+            nombres.add(nombre);
+            resumen.add(nombre + ': ' + String.join(unicos, ', '));
+        }
+        if (!resumen.isEmpty()) {
+            fila.Valor_Texto__c = String.join(nombres, SEPARADOR);
+            fila.Frases__c = abreviar(String.join(resumen, ' · '), 3000);
+        }
+        detalle.addAll(filas);
+        return null;
+    }
+
     // ------------------------------------------------------------------ Internos
+
+    /**
+     * Nombre que se muestra de un registro (capacitación o implementación): su nombre; si viene vacío o es solo su Id (registros recién
+     * creados, antes de que se arme el nombre), "cuenta · solución".
+     */
+    @TestVisible
+    public static String nombreVisible(Id id, String nombre, String cuenta, String solucion) {
+        String idTexto = String.valueOf(id);
+        Boolean esSoloElId = String.isBlank(nombre) || idTexto.startsWith(nombre.trim()) || nombre.trim().startsWith(idTexto);
+        if (!esSoloElId) {
+            return nombre;
+        }
+        List<String> partes = new List<String>();
+        if (String.isNotBlank(cuenta)) {
+            partes.add(cuenta);
+        }
+        if (String.isNotBlank(solucion)) {
+            partes.add(solucion);
+        }
+        return partes.isEmpty() ? nombre : String.join(partes, ' · ');
+    }
+
+    /** Nombre vigente (visible) de cada capacitación o implementación pedida, por Id. */
+    public static Map<Id, String> nombresDe(Set<Id> origenes) {
+        Map<Id, String> salida = new Map<Id, String>();
+        Set<Id> caps = new Set<Id>();
+        Set<Id> imps = new Set<Id>();
+        for (Id o : origenes) {
+            if (o == null) {
+                continue;
+            }
+            String objeto = o.getSObjectType().getDescribe().getName();
+            if (objeto == OBJETO_ORIGEN.get(ORIGEN_CAPACITACION)) {
+                caps.add(o);
+            } else if (objeto == OBJETO_ORIGEN.get(ORIGEN_IMPLEMENTACION)) {
+                imps.add(o);
+            }
+        }
+        if (!caps.isEmpty()) {
+            for (SObject r : Database.queryWithBinds('SELECT Id, Name, Cuenta_Comercial__r.Name, Soluci_n_Adquirida__c FROM Capacitaci_n__c WHERE Id IN :ids', new Map<String, Object>{ 'ids' => caps }, AccessLevel.SYSTEM_MODE)) {
+                salida.put(r.Id, nombreVisible(r.Id, (String) r.get('Name'), (String) r.getSObject('Cuenta_Comercial__r')?.get('Name'), (String) r.get('Soluci_n_Adquirida__c')));
+            }
+        }
+        if (!imps.isEmpty()) {
+            for (SObject r : Database.queryWithBinds('SELECT Id, Name, Cuenta_Comercial__r.Name, Soluci_n_adquirida__c FROM Delivery_y_Desarrollo__c WHERE Id IN :ids', new Map<String, Object>{ 'ids' => imps }, AccessLevel.SYSTEM_MODE)) {
+                salida.put(r.Id, nombreVisible(r.Id, (String) r.get('Name'), (String) r.getSObject('Cuenta_Comercial__r')?.get('Name'), (String) r.get('Soluci_n_adquirida__c')));
+            }
+        }
+        return salida;
+    }
 
     private static Encuesta__c buscarPorToken(String token, Boolean bloquear) {
         if (String.isBlank(token) || token.length() != 64) {
@@ -599,7 +849,7 @@ public inherited sharing class EncuestaService {
         }
         List<Encuesta__c> filas = (List<Encuesta__c>) Database.queryWithBinds(
             'SELECT Id, Definicion__c, Estatus__c, Fecha_Expiracion__c, Contacto_Nombre__c, Contacto_Correo__c, ' +
-            'Nombre_Comercial_de_la_Cuenta__c, Especialista__c, Solucion__c, Objetivos_Compra__c, Referencia__c, Tipo_Servicio__c FROM Encuesta__c ' +
+            'Nombre_Comercial_de_la_Cuenta__c, Especialista__c, Solucion__c, Objetivos_Compra__c, Referencia__c, Tipo_Servicio__c, Correo_Destinatario__c, Capacitacion__c, Implementacion__c FROM Encuesta__c ' +
             'WHERE Token__c = :token LIMIT 1' + (bloquear ? ' FOR UPDATE' : ''),
             new Map<String, Object>{ 'token' => token }, AccessLevel.SYSTEM_MODE
         );

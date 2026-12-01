@@ -405,6 +405,7 @@
     max-width: 36rem;
     margin: 0.6rem 0 0;
     line-height: 1.6;
+    white-space: pre-line;
     color: var(--enc-gris);
 }
 .control {
@@ -868,4 +869,77 @@
     background: var(--enc-error-fondo);
     border-left: 3px solid var(--enc-error);
     border-radius: 0 var(--enc-radio) var(--enc-radio) 0;
+}
+/* Sección con preguntas de 0 a 10 (tipo DIMENSION) */
+.dim-pregunta {
+    min-width: 0;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    border: 0;
+}
+
+.dim-texto {
+    padding: 0;
+    margin-bottom: 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.dim-numero {
+    color: var(--enc-gris);
+    font-variant-numeric: tabular-nums;
+}
+
+.dim-escala {
+    display: grid;
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.dim-sino {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.6rem;
+}
+
+.dim-valor {
+    min-height: 2.5rem;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--enc-texto);
+    cursor: pointer;
+    background: #fff;
+    border: 1px solid var(--enc-borde-control);
+    border-radius: 999px;
+}
+
+.dim-sino .dim-valor {
+    min-height: 3.25rem;
+    padding: 0.5rem 1rem;
+    text-align: left;
+    border-radius: var(--enc-radio);
+}
+
+.dim-valor:hover {
+    background: var(--enc-gris-fondo);
+}
+
+.dim-valor:focus-visible {
+    outline: 3px solid var(--enc-azul);
+    outline-offset: 2px;
+}
+
+.dim-valor-marcado,
+.dim-valor-marcado:hover {
+    background: var(--enc-lima);
+    border-color: var(--enc-lima-oscuro);
+}
+
+@media (max-width: 560px) {
+    .dim-escala {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
 }

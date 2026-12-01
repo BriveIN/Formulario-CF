@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>SI Mejora</label>
+    <protected>false</protected>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Clave__c</field>
+        <value xsi:type="xsd:string">mejora</value>
+    </values>
+    <values>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Mejora&quot;,&quot;titulo&quot;:&quot;¿Qué podemos mejorar?&quot;,&quot;umbral&quot;:9.5,&quot;ayuda&quot;:&quot;Elige lo que quieras mejorar de las secciones que calificaste más bajo, o ninguno.&quot;,&quot;secciones&quot;:[{&quot;dimension&quot;:&quot;asesoria&quot;,&quot;nombre&quot;:&quot;Asesoría del especialista&quot;,&quot;aspectos&quot;:[&quot;Asesoría a la medida&quot;,&quot;Recomendaciones&quot;,&quot;Capacitación en la plataforma&quot;,&quot;Dominio de la solución&quot;]},{&quot;dimension&quot;:&quot;seguimiento&quot;,&quot;nombre&quot;:&quot;Seguimiento y atención&quot;,&quot;aspectos&quot;:[&quot;Atención a requerimientos&quot;,&quot;Dudas&quot;,&quot;Incidencias técnicas&quot;,&quot;Rapidez&quot;,&quot;Cumplimiento del plan&quot;]},{&quot;dimension&quot;:&quot;resultados&quot;,&quot;nombre&quot;:&quot;Resultados y entregables&quot;,&quot;aspectos&quot;:[&quot;Objetivos cumplidos&quot;,&quot;Impacto logrado&quot;,&quot;Reportes individuales&quot;,&quot;Dashboard de resultados&quot;,&quot;Presentación ejecutiva&quot;]}]}</value>
+    </values>
+    <values>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Satisfaccion_Implementacion</value>
+    </values>
+    <values>
+        <field>Entra_En_Puntaje__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Es_Nps__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">4.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">MEJORA</value>
+    </values>
+</CustomMetadata>

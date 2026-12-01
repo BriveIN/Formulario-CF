@@ -95,11 +95,11 @@
                 <fieldItem>Record.Vencida__c</fieldItem>
                 <identifier>RecordVencida_cField</identifier>
                 <visibilityRule>
-                <criteria>
-                    <leftValue>{!Record.Vencida__c}</leftValue>
-                    <operator>EQUAL</operator>
-                    <rightValue>true</rightValue>
-                </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Vencida__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
@@ -278,7 +278,6 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
-
         <name>Facet-2b8adaa0-a47b-4a42-8744-723a91d6496b</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -350,11 +349,11 @@
                 <fieldItem>Record.Capacitacion__c</fieldItem>
                 <identifier>RecordCapacitacion_cField</identifier>
                 <visibilityRule>
-                <criteria>
-                    <leftValue>{!Record.Definicion__c}</leftValue>
-                    <operator>EQUAL</operator>
-                    <rightValue>Express Capacitación</rightValue>
-                </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Definicion__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Satisfacción Capacitación</rightValue>
+                    </criteria>
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
@@ -367,16 +366,17 @@
                 <fieldItem>Record.Implementacion__c</fieldItem>
                 <identifier>RecordImplementacion_cField</identifier>
                 <visibilityRule>
-                <booleanFilter>1 OR 2</booleanFilter>
-                <criteria>
-                    <leftValue>{!Record.Definicion__c}</leftValue>
-                    <operator>EQUAL</operator>
-                    <rightValue>Express Implementación</rightValue>
-                </criteria><criteria>
-                    <leftValue>{!Record.Definicion__c}</leftValue>
-                    <operator>EQUAL</operator>
-                    <rightValue>Express Proyecto</rightValue>
-                </criteria>
+                    <booleanFilter>1 OR 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Definicion__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Satisfacción Implementación</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Definicion__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Satisfacción Proyecto</rightValue>
+                    </criteria>
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
@@ -471,11 +471,11 @@
                 <fieldItem>Record.Dias_Desde_Envio__c</fieldItem>
                 <identifier>RecordDias_Desde_Envio_cField</identifier>
                 <visibilityRule>
-                <criteria>
-                    <leftValue>{!Record.Estatus__c}</leftValue>
-                    <operator>EQUAL</operator>
-                    <rightValue>Enviada</rightValue>
-                </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Estatus__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Enviada</rightValue>
+                    </criteria>
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
@@ -632,11 +632,11 @@
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection_4</identifier>
                 <visibilityRule>
-                <criteria>
-                    <leftValue>{!Record.Area_Proceso__c}</leftValue>
-                    <operator>EQUAL</operator>
-                    <rightValue>Clientes Felices</rightValue>
-                </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Area_Proceso__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Clientes Felices</rightValue>
+                    </criteria>
                 </visibilityRule>
             </componentInstance>
         </itemInstances>
@@ -657,11 +657,11 @@
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection_5</identifier>
                 <visibilityRule>
-                <criteria>
-                    <leftValue>{!Record.Area_Proceso__c}</leftValue>
-                    <operator>EQUAL</operator>
-                    <rightValue>Centro de Especialidad</rightValue>
-                </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Area_Proceso__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Centro de Especialidad</rightValue>
+                    </criteria>
                 </visibilityRule>
             </componentInstance>
         </itemInstances>

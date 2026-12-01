@@ -3,28 +3,20 @@
     <label>M6 Necesidades</label>
     <protected>false</protected>
     <values>
-        <field>Definicion__c</field>
-        <value xsi:type="xsd:string">Mes_6</value>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
         <field>Clave__c</field>
         <value xsi:type="xsd:string">necesidades</value>
     </values>
     <values>
-        <field>Tipo__c</field>
-        <value xsi:type="xsd:string">MULTIPLE</value>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Necesidades&quot;,&quot;titulo&quot;:&quot;Otras necesidades&quot;,&quot;pregunta&quot;:&quot;¿Qué temas son prioritarios para tu empresa en este momento?&quot;,&quot;descripcion&quot;:&quot;¿Qué temas son prioritarios para tu empresa en este momento?&quot;,&quot;tituloFrasesFijo&quot;:&quot;Temas&quot;,&quot;ayudaFrases&quot;:&quot;Selecciona los que apliquen.&quot;,&quot;columnas&quot;:2,&quot;opciones&quot;:[&quot;Atracción y selección&quot;,&quot;Clima&quot;,&quot;Bienestar del equipo&quot;,&quot;NOM-035&quot;,&quot;NOM-037&quot;,&quot;Liderazgo&quot;,&quot;Desarrollo de talento&quot;,&quot;Evaluación de desempeño&quot;,&quot;Otra&quot;],&quot;comentario&quot;:true,&quot;comentarioSiElige&quot;:true,&quot;comentarioEtiqueta&quot;:&quot;¿En qué podemos apoyarte?&quot;,&quot;comentarioPlaceholder&quot;:&quot;Cuéntanos qué necesitas y vemos cómo ayudarte…&quot;}</value>
     </values>
     <values>
-        <field>Orden__c</field>
-        <value xsi:type="xsd:double">1</value>
-    </values>
-    <values>
-        <field>Activa__c</field>
-        <value xsi:type="xsd:boolean">true</value>
-    </values>
-    <values>
-        <field>Obligatoria__c</field>
-        <value xsi:type="xsd:boolean">false</value>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Mes_6</value>
     </values>
     <values>
         <field>Entra_En_Puntaje__c</field>
@@ -35,7 +27,15 @@
         <value xsi:type="xsd:boolean">false</value>
     </values>
     <values>
-        <field>Config__c</field>
-        <value xsi:type="xsd:string">{"etiqueta":"Necesidades","titulo":"Otras necesidades","pregunta":"¿Qué temas son prioritarios para tu empresa en este momento?","descripcion":"¿Qué temas son prioritarios para tu empresa en este momento?","tituloFrasesFijo":"Temas","ayudaFrases":"Selecciona los que apliquen.","columnas":2,"opciones":["Atracción y selección","Clima","Bienestar del equipo","NOM-035","NOM-037","Liderazgo","Desarrollo de talento","Evaluación de desempeño","Otra"],"comentario":true,"comentarioSiElige":true,"comentarioEtiqueta":"¿En qué podemos apoyarte?","comentarioPlaceholder":"Cuéntanos qué necesitas y vemos cómo ayudarte…"}</value>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">MULTIPLE</value>
     </values>
 </CustomMetadata>

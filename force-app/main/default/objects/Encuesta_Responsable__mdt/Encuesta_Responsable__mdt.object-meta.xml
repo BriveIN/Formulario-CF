@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Correo de cada responsable de capacitaciones e implementaciones (el nombre como está en la lista &quot;Responsable de la Capacitación/Implementación&quot;). Sirve para mandarle el resumen diario de encuestas. Se edita sin código.</description>
+    <label>Responsable de encuestas</label>
+    <pluralLabel>Responsables de encuestas</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

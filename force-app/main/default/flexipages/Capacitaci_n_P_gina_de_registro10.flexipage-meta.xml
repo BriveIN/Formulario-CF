@@ -1020,6 +1020,16 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Satisfaccion_capacitacion__c</fieldItem>
+                <identifier>RecordSatisfaccion_capacitacion_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-2cccc61d-862f-4697-abfb-99ae0fa8677f</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -6746,19 +6756,6 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentName>c:encuestaEnviarRegistro</componentName>
-                <identifier>c_encuestaEnviarRegistro</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!$Permission.CustomPermission.Enviar_Encuestas_Registro}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>

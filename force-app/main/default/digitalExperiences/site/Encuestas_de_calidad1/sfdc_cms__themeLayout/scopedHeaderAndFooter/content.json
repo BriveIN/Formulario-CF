@@ -1,33 +1,30 @@
 {
-  "type": "sfdc_cms__themeLayout",
-  "title": "Scoped Header and Footer",
-  "contentBody": {
-    "component": {
-      "attributes": {
-        "hideThemeFooter": false,
-        "showThemeFooterAtBottom": true,
-        "stickyThemeHeader": false
+  "type" : "sfdc_cms__themeLayout",
+  "title" : "Scoped Header and Footer",
+  "contentBody" : {
+    "component" : {
+      "attributes" : {
+        "hideThemeFooter" : false,
+        "showThemeFooterAtBottom" : true,
+        "stickyThemeHeader" : false
       },
-      "children": [
-        {
-          "children": [],
-          "id": "8bba3a8c-2182-439d-8d6d-3d200d60b516",
-          "name": "header",
-          "title": "Encabezado de tema",
-          "type": "region"
-        },
-        {
-          "children": [],
-          "id": "7b935e25-3fba-470d-802c-347dbc6db72c",
-          "name": "footer",
-          "title": "Pie de tema",
-          "type": "region"
-        }
-      ],
-      "definition": "community_byo:scopedHeaderAndFooter",
-      "id": "96ae5a7a-d3b7-4d20-8d94-4c759c642405",
-      "type": "component"
+      "children" : [ {
+        "children" : [ ],
+        "id" : "8bba3a8c-2182-439d-8d6d-3d200d60b516",
+        "name" : "header",
+        "title" : "Encabezado de tema",
+        "type" : "region"
+      }, {
+        "children" : [ ],
+        "id" : "7b935e25-3fba-470d-802c-347dbc6db72c",
+        "name" : "footer",
+        "title" : "Pie de tema",
+        "type" : "region"
+      } ],
+      "definition" : "community_byo:scopedHeaderAndFooter",
+      "id" : "96ae5a7a-d3b7-4d20-8d94-4c759c642405",
+      "type" : "component"
     }
   },
-  "urlName": "scoped-header-and-footer"
+  "urlName" : "scoped-header-and-footer"
 }

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>SC Aprendizaje</label>
+    <protected>false</protected>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Clave__c</field>
+        <value xsi:type="xsd:string">aprendizaje</value>
+    </values>
+    <values>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Aprendizaje y aplicación&quot;,&quot;titulo&quot;:&quot;Aprendizaje y aplicación&quot;,&quot;descripcion&quot;:&quot;Califica qué tan de acuerdo estás:\n0 = Totalmente en desacuerdo · 10 = Totalmente de acuerdo.&quot;,&quot;explica&quot;:&quot;Aquí calificas lo que lograste aprender y si puedes aplicarlo.&quot;,&quot;preguntas&quot;:[{&quot;clave&quot;:&quot;a1&quot;,&quot;numero&quot;:17,&quot;texto&quot;:&quot;Se cumplió el objetivo de la sesión.&quot;},{&quot;clave&quot;:&quot;a2&quot;,&quot;numero&quot;:18,&quot;texto&quot;:&quot;Me siento capaz de aplicar lo visto en la capacitación por mi cuenta.&quot;}]}</value>
+    </values>
+    <values>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Satisfaccion_Capacitacion</value>
+    </values>
+    <values>
+        <field>Entra_En_Puntaje__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Es_Nps__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">5.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">DIMENSION</value>
+    </values>
+</CustomMetadata>

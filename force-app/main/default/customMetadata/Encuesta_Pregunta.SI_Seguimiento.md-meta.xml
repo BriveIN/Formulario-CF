@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>SI Seguimiento</label>
+    <protected>false</protected>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Clave__c</field>
+        <value xsi:type="xsd:string">seguimiento</value>
+    </values>
+    <values>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Seguimiento y atención&quot;,&quot;titulo&quot;:&quot;Seguimiento y atención&quot;,&quot;descripcion&quot;:&quot;Califica qué tan de acuerdo estás:\n0 = Totalmente en desacuerdo · 10 = Totalmente de acuerdo.&quot;,&quot;explica&quot;:&quot;Aquí calificas la atención y el seguimiento que recibiste durante la implementación.&quot;,&quot;preguntas&quot;:[{&quot;clave&quot;:&quot;seg1&quot;,&quot;numero&quot;:10,&quot;texto&quot;:&quot;El especialista dio seguimiento oportuno a mis requerimientos.&quot;},{&quot;clave&quot;:&quot;seg2&quot;,&quot;numero&quot;:11,&quot;texto&quot;:&quot;Mis dudas e incidencias técnicas se resolvieron a tiempo.&quot;}]}</value>
+    </values>
+    <values>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Satisfaccion_Implementacion</value>
+    </values>
+    <values>
+        <field>Entra_En_Puntaje__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Es_Nps__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">DIMENSION</value>
+    </values>
+</CustomMetadata>

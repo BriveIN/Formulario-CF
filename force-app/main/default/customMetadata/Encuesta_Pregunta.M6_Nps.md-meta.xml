@@ -3,28 +3,20 @@
     <label>M6 Nps</label>
     <protected>false</protected>
     <values>
-        <field>Definicion__c</field>
-        <value xsi:type="xsd:string">Mes_6</value>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
         <field>Clave__c</field>
         <value xsi:type="xsd:string">nps</value>
     </values>
     <values>
-        <field>Tipo__c</field>
-        <value xsi:type="xsd:string">ESTRELLAS</value>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Recomendación&quot;,&quot;titulo&quot;:&quot;¿Qué probabilidad hay de que nos recomiendes con un amigo o colega?&quot;,&quot;pregunta&quot;:&quot;¿Qué probabilidad hay de que nos recomiendes con un amigo o colega?&quot;,&quot;extremos&quot;:[&quot;Nada probable&quot;,&quot;Muy probable&quot;],&quot;nota&quot;:&quot;Gracias por ayudarnos a entender qué tan valiosa ha sido tu experiencia.&quot;}</value>
     </values>
     <values>
-        <field>Orden__c</field>
-        <value xsi:type="xsd:double">4</value>
-    </values>
-    <values>
-        <field>Activa__c</field>
-        <value xsi:type="xsd:boolean">true</value>
-    </values>
-    <values>
-        <field>Obligatoria__c</field>
-        <value xsi:type="xsd:boolean">true</value>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Mes_6</value>
     </values>
     <values>
         <field>Entra_En_Puntaje__c</field>
@@ -35,7 +27,15 @@
         <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
-        <field>Config__c</field>
-        <value xsi:type="xsd:string">{"etiqueta":"Recomendación","titulo":"¿Qué probabilidad hay de que nos recomiendes con un amigo o colega?","pregunta":"¿Qué probabilidad hay de que nos recomiendes con un amigo o colega?","extremos":["Nada probable","Muy probable"],"nota":"Gracias por ayudarnos a entender qué tan valiosa ha sido tu experiencia."}</value>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">4.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">ESTRELLAS</value>
     </values>
 </CustomMetadata>

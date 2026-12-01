@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>SI Cierre</label>
+    <protected>false</protected>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Clave__c</field>
+        <value xsi:type="xsd:string">cierre</value>
+    </values>
+    <values>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Cierre&quot;,&quot;titulo&quot;:&quot;Cierre&quot;,&quot;descripcion&quot;:&quot;0 = Nada satisfecho / Nada probable · 10 = Totalmente satisfecho / Muy probable.&quot;,&quot;preguntas&quot;:[{&quot;clave&quot;:&quot;sat&quot;,&quot;numero&quot;:15,&quot;texto&quot;:&quot;En general, ¿qué tan satisfecho estás con la implementación?&quot;},{&quot;clave&quot;:&quot;volver&quot;,&quot;numero&quot;:16,&quot;texto&quot;:&quot;¿Qué tan probable es que vuelvas a elegir a Brivé para otro proyecto?&quot;}],&quot;comentario&quot;:true,&quot;comentarioEtiqueta&quot;:&quot;Déjanos un comentario sobre la implementación.&quot;}</value>
+    </values>
+    <values>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Satisfaccion_Implementacion</value>
+    </values>
+    <values>
+        <field>Entra_En_Puntaje__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Es_Nps__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">5.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">DIMENSION</value>
+    </values>
+</CustomMetadata>

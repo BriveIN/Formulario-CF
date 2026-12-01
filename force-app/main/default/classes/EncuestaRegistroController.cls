@@ -1,8 +1,8 @@
 /**
  * @description Recuadro "Enviar encuesta" de las páginas de registro de Capacitación e Implementación (LWC `encuestaEnviarRegistro`).
  *
- * Qué encuesta corresponde la decide el registro: Capacitación -> "Express Capacitación"; Implementación (`Delivery_y_Desarrollo__c`)
- * -> "Express Implementación" o "Express Proyecto" según su Tipo de ejecución. Contacto, cuenta, especialista y solución salen del registro.
+ * Qué encuesta corresponde la decide el registro: Capacitación -> "Satisfacción Capacitación"; Implementación (`Delivery_y_Desarrollo__c`)
+ * -> "Satisfacción Implementación" o "Satisfacción Proyecto" según su Tipo de ejecución. Contacto, cuenta, especialista y solución salen del registro.
  *
  * Además del contacto del registro (su correo se puede cambiar) se puede mandar la misma encuesta a otros asistentes (hasta
  * `MAX_ADICIONALES`): cada uno recibe su propio enlace y su propia encuesta, marcada como asistente adicional.
@@ -13,21 +13,26 @@
  * Protecciones (manda correo con el remitente de clientes, así que son a propósito):
  *  - Exige el permiso personalizado `Enviar_Encuestas_Registro` (también del lado servidor, no solo oculta el recuadro).
  *  - Se niega a correr fuera de un sandbox.
- *  - Solo envía a dominios de `DOMINIOS_PERMITIDOS`: el correo real de un contacto de cliente NO sirve; hay que escribir uno permitido.
+ *  - En un sandbox solo envía a dominios de `DOMINIOS_PERMITIDOS` (el correo real de un cliente NO sirve); en producción envía a cualquier correo válido.
  *
  * @see EncuestaService.crearParaPersona crea la encuesta de cada persona
  * @see EncuestaToques candado y calendario
  */
 public with sharing class EncuestaRegistroController {
-    @TestVisible private static final Set<String> DOMINIOS_PERMITIDOS = new Set<String>{ 'brivesoluciones.com' };
-    @TestVisible private static final Integer MAX_ADICIONALES = 10;
+    @TestVisible public static final Set<String> DOMINIOS_PERMITIDOS = new Set<String>{ 'brivesoluciones.com' };
+    @TestVisible private static final Integer MAX_ADICIONALES = 25;
     private static final String PERMISO = 'Enviar_Encuestas_Registro';
     private static final String OBJETO_CAPACITACION = 'Capacitaci_n__c';
     private static final String OBJETO_IMPLEMENTACION = 'Delivery_y_Desarrollo__c';
+    /** Tipo de registro de Capacitación que no recibe encuesta. */
+    private static final String TIPO_SIN_ENCUESTA = 'Continua';
     private static final Pattern CORREO_VALIDO = Pattern.compile('^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$');
 
     @TestVisible private static Boolean permisoForzado; // solo pruebas: null = permiso real
     @TestVisible private static Boolean simularProduccion = false;
+    /** Solo pruebas: la prueba corre en un sandbox o en producción según la org; esto la fija como sandbox. */
+    @TestVisible private static Boolean simularSandbox = false;
+    private static Boolean esSandboxCache;
 
     public class Enviada {
         @AuraEnabled public Id id;
@@ -70,12 +75,24 @@ public with sharing class EncuestaRegistroController {
         /** Encuesta que corresponde al registro, o null si no tiene (ver `mensaje`). */
         @AuraEnabled public String tipoEncuesta;
         @AuraEnabled public String mensaje;
+        /** true = este tipo de registro no lleva encuesta (capacitación Continua): el recuadro no se muestra. */
+        @AuraEnabled public Boolean sinEncuesta = false;
+        /** true = la solución es de la familia que se manda sola al completarse (Evou, Entorno+): el recuadro no ofrece el envío manual. */
+        @AuraEnabled public Boolean envioAutomatico = false;
         @AuraEnabled public String registro;
         @AuraEnabled public String contacto;
         @AuraEnabled public String correo;
         @AuraEnabled public String solucion;
         @AuraEnabled public String especialista;
+        /** Correos de la "Lista de Asistentes" del registro que todavía no han recibido la encuesta (hasta MAX_ADICIONALES): el recuadro los precarga. */
+        @AuraEnabled public List<String> asistentesSugeridos = new List<String>();
+        /** Correos de la lista de asistentes que NO son del dominio de la cuenta (el del contacto comercial): no se les manda encuesta. */
+        @AuraEnabled public Integer correosDescartados = 0;
+        /** Dominio de la cuenta contra el que se compara la lista (null = el contacto comercial no tiene correo). */
+        @AuraEnabled public String dominioCuenta;
+        /** Dominios a los que se puede mandar: solo en sandbox (para no escribirle a clientes en las pruebas); en producción va vacío = sin restricción. */
         @AuraEnabled public List<String> dominios = new List<String>();
+        @AuraEnabled public Boolean esSandbox = false;
         @AuraEnabled public Integer maxAdicionales;
         @AuraEnabled public List<Enviada> enviadas = new List<Enviada>();
     }
@@ -113,6 +130,9 @@ public with sharing class EncuestaRegistroController {
         String contactoCorreo;
         String especialista;
         String solucion;
+        String listaAsistentes;
+        String correoComercial; // del "Contacto" del registro: de ahí sale el dominio de la cuenta
+        Boolean sinEncuesta = false;
     }
 
     // ------------------------------------------------------------------ API para el recuadro
@@ -124,15 +144,22 @@ public with sharing class EncuestaRegistroController {
         Contexto c = new Contexto();
         c.tipoEncuesta = r.definicion;
         c.mensaje = r.mensaje;
+        c.sinEncuesta = r.sinEncuesta;
+        c.envioAutomatico = r.definicion != null && EncuestaAutoEnvio.esFamiliaAutomatica(r.solucion);
         c.registro = r.nombre;
         c.contacto = r.contactoNombre;
         c.correo = r.contactoCorreo;
         c.solucion = r.solucion;
         c.especialista = r.especialista;
-        c.dominios = new List<String>(DOMINIOS_PERMITIDOS);
+        c.esSandbox = esSandbox();
+        c.dominios = c.esSandbox ? new List<String>(DOMINIOS_PERMITIDOS) : new List<String>();
         c.maxAdicionales = MAX_ADICIONALES;
         if (r.definicion != null) {
             c.enviadas = enviadas(r);
+            c.asistentesSugeridos = asistentesSugeridos(r);
+            EncuestaAsistentes.Resultado lista = clasificarLista(r);
+            c.correosDescartados = lista.descartados.size();
+            c.dominioCuenta = lista.dominio;
         }
         return c;
     }
@@ -195,14 +222,19 @@ public with sharing class EncuestaRegistroController {
     @AuraEnabled
     public static List<Resultado> enviarEncuestas(Id registroId, String correoPrincipal, List<String> adicionales, Boolean incluirPrincipal) {
         validarPermiso();
-        validarEntorno();
         Registro r = registro(registroId);
         if (r.definicion == null) {
             throw error(r.mensaje);
         }
+        if (EncuestaAutoEnvio.enviosPausados()) {
+            throw error('Los envíos de encuestas están en pausa por ahora, mientras el equipo captura las calificaciones de las encuestas anteriores. Se reanudan pronto.');
+        }
+        if (EncuestaSatisfaccion.calificacionCapturadaAMano(registroId)) {
+            throw error('Este registro ya tiene la calificación capturada a mano (encuesta fuera de Salesforce): no se envía otra encuesta.');
+        }
         Boolean conPrincipal = incluirPrincipal != false;
         if (conPrincipal && r.contactoId == null) {
-            throw error('El registro no tiene contacto: agrégalo para poder crear la encuesta, o envía solo a asistentes adicionales.');
+            throw error('El registro no tiene contacto responsable: agrégalo para poder crear la encuesta, o envía solo a asistentes adicionales.');
         }
         String principal = correoPrincipal(r, correoPrincipal);
         if (conPrincipal) {
@@ -255,7 +287,7 @@ public with sharing class EncuestaRegistroController {
                 try {
                     Encuesta__c e = d.pendiente != null ? d.pendiente : EncuestaService.crearParaPersona(r.id, r.definicion, destinos[i], adicional, d.toque);
                     res.enlace = EncuestaService.urlEncuesta(e.Token__c);
-                    String nombre = adicional ? EncuestaCorreo.nombreDeCorreo(destinos[i]) : r.contactoPrimerNombre;
+                    String nombre = adicional ? null : r.contactoPrimerNombre;
                     mensajes.add(EncuestaCorreo.armar(nombre, destinos[i], r.definicion, e.Fecha_Expiracion__c, res.enlace, d.toque, remitenteId));
                     posiciones.add(resultados.size());
                     creadas.add(e);
@@ -312,11 +344,11 @@ public with sharing class EncuestaRegistroController {
         Registro r = new Registro();
         r.id = registroId;
         if (objeto == OBJETO_CAPACITACION) {
-            campos = 'Id, Name, Contacto__c, Contacto__r.Name, Contacto__r.FirstName, Contacto__r.Email, Responsable_de_la_Capacitaci_n__c, Soluci_n_Adquirida__c';
+            campos = 'RecordType.DeveloperName, Id, Name, Contacto__c, Contacto__r.Name, Contacto__r.FirstName, Contacto__r.Email, Responsable_de_la_Capacitaci_n__c, Soluci_n_Adquirida__c, Lista_de_Asistentes__c';
             r.campoOrigen = 'Capacitacion__c';
-            r.definicion = 'Express Capacitación';
+            r.definicion = 'Satisfacción Capacitación';
         } else if (objeto == OBJETO_IMPLEMENTACION) {
-            campos = 'Id, Name, Contacto__c, Contacto__r.Name, Contacto__r.FirstName, Contacto__r.Email, Responsable_de_la_Implementaci_n__c, Soluci_n_adquirida__c, Tipo_de_Ejecucion__c';
+            campos = 'Id, Name, Contacto__c, Contacto__r.Name, Contacto__r.FirstName, Contacto__r.Email, Responsable_de_la_Implementaci_n__c, Soluci_n_adquirida__c, Tipo_de_Ejecucion__c, Lista_de_Asistentes__c';
             r.campoOrigen = 'Implementacion__c';
         } else {
             throw error('Este recuadro solo funciona en Capacitación e Implementación.');
@@ -328,28 +360,66 @@ public with sharing class EncuestaRegistroController {
             throw error('No se encontró el registro.');
         }
         SObject f = filas[0];
+        // El contacto de la encuesta es el "Contacto" del registro.
         SObject contacto = f.getSObject('Contacto__r');
         r.nombre = (String) f.get('Name');
         r.contactoId = (Id) f.get('Contacto__c');
         r.contactoNombre = (String) contacto?.get('Name');
         r.contactoPrimerNombre = (String) contacto?.get('FirstName');
         r.contactoCorreo = ((String) contacto?.get('Email'))?.trim().toLowerCase();
+        r.listaAsistentes = (String) f.get('Lista_de_Asistentes__c');
+        r.correoComercial = ((String) f.getSObject('Contacto__r')?.get('Email'))?.trim().toLowerCase();
         if (objeto == OBJETO_CAPACITACION) {
             r.especialista = (String) f.get('Responsable_de_la_Capacitaci_n__c');
             r.solucion = (String) f.get('Soluci_n_Adquirida__c');
+            if (f.getSObject('RecordType')?.get('DeveloperName') == TIPO_SIN_ENCUESTA) {
+                r.definicion = null; // las capacitaciones Continua no llevan encuesta de satisfacción
+                r.sinEncuesta = true;
+                r.mensaje = 'Las capacitaciones de tipo Continua no llevan encuesta de satisfacción.';
+            }
         } else {
             r.especialista = (String) f.get('Responsable_de_la_Implementaci_n__c');
             r.solucion = (String) f.get('Soluci_n_adquirida__c');
             String tipo = (String) f.get('Tipo_de_Ejecucion__c');
             if (tipo == 'Proyecto') {
-                r.definicion = 'Express Proyecto';
+                r.definicion = 'Satisfacción Proyecto';
             } else if (tipo == 'Implementación') {
-                r.definicion = 'Express Implementación';
+                r.definicion = 'Satisfacción Implementación';
             } else {
                 r.mensaje = 'La implementación no tiene "Tipo de ejecución" (Implementación o Proyecto): complétalo para saber qué encuesta mandar.';
             }
         }
         return r;
+    }
+
+    /** Correos de la lista de asistentes del registro, sin el contacto responsable ni quien ya recibió la encuesta, hasta el tope del recuadro. */
+    /** La lista de asistentes repartida entre los del dominio de la cuenta y los descartados (sin contar al contacto responsable). */
+    private static EncuestaAsistentes.Resultado clasificarLista(Registro r) {
+        Set<String> excluir = new Set<String>();
+        if (String.isNotBlank(r.contactoCorreo)) {
+            excluir.add(r.contactoCorreo);
+        }
+        return EncuestaAsistentes.clasificar(r.listaAsistentes, excluir, r.correoComercial);
+    }
+
+    private static List<String> asistentesSugeridos(Registro r) {
+        Set<String> excluir = new Set<String>();
+        if (String.isNotBlank(r.contactoCorreo)) {
+            excluir.add(r.contactoCorreo);
+        }
+        for (Encuesta__c e : historial(r)) {
+            if (String.isNotBlank(e.Correo_Destinatario__c)) {
+                excluir.add(e.Correo_Destinatario__c.trim().toLowerCase());
+            }
+        }
+        List<String> todos = EncuestaAsistentes.clasificar(r.listaAsistentes, excluir, r.correoComercial).aceptados;
+        List<String> tope = new List<String>();
+        for (String c : todos) {
+            if (tope.size() < MAX_ADICIONALES) {
+                tope.add(c);
+            }
+        }
+        return tope;
     }
 
     private static String correoPrincipal(Registro r, String escrito) {
@@ -398,7 +468,9 @@ public with sharing class EncuestaRegistroController {
         e.motivo = d.motivo;
         if (d.puede && !dominioPermitido(correo)) {
             e.puede = false;
-            e.motivo = 'Solo se puede enviar a correos de: ' + String.join(new List<String>(DOMINIOS_PERMITIDOS), ', ') + '.';
+            e.motivo = CORREO_VALIDO.matcher(correo).matches()
+                ? 'Solo se puede enviar a correos de: ' + String.join(new List<String>(DOMINIOS_PERMITIDOS), ', ') + '.'
+                : '"' + correo + '" no es un correo electrónico válido.';
         }
         return e;
     }
@@ -409,6 +481,7 @@ public with sharing class EncuestaRegistroController {
         Set<String> yaConSiguiente = new Set<String>();
         Datetime ahora = Datetime.now();
         List<Enviada> salida = new List<Enviada>();
+        String nombreVigente = EncuestaService.nombresDe(new Set<Id>{ r.id }).get(r.id);
         for (Encuesta__c e : todas) {
             if (e.Estatus__c == EncuestaService.ESTATUS_REEMPLAZADA) {
                 continue;
@@ -418,7 +491,7 @@ public with sharing class EncuestaRegistroController {
             v.folio = e.Name;
             v.adicional = e.Es_Adicional__c == true;
             v.cuenta = e.Cuenta__r?.Name;
-            v.referencia = e.Referencia__c;
+            v.referencia = nombreVigente ?? e.Referencia__c;
             v.nombre = String.isNotBlank(e.Contacto_Nombre__c) ? e.Contacto_Nombre__c : e.Nombre_Respondiente__c;
             v.correo = String.isNotBlank(e.Correo_Destinatario__c) ? e.Correo_Destinatario__c : e.Contacto_Correo__c;
             v.toque = e.Numero_Toque__c == null ? null : e.Numero_Toque__c.intValue();
@@ -498,22 +571,29 @@ public with sharing class EncuestaRegistroController {
         }
     }
 
-    private static void validarEntorno() {
-        Boolean esSandbox = [SELECT IsSandbox FROM Organization LIMIT 1].IsSandbox;
-        if (!esSandbox || simularProduccion) {
-            throw error('Esta herramienta solo funciona en un sandbox.');
+    /** true en un sandbox: solo ahí rigen los candados de prueba (dominios permitidos). En producción el recuadro envía a cualquier correo válido. */
+    private static Boolean esSandbox() {
+        if (simularProduccion) {
+            return false;
         }
+        if (simularSandbox) {
+            return true;
+        }
+        if (esSandboxCache == null) {
+            esSandboxCache = [SELECT IsSandbox FROM Organization LIMIT 1].IsSandbox;
+        }
+        return esSandboxCache;
     }
 
     private static Boolean dominioPermitido(String correo) {
-        return CORREO_VALIDO.matcher(correo).matches() && DOMINIOS_PERMITIDOS.contains(correo.substringAfter('@'));
+        return CORREO_VALIDO.matcher(correo).matches() && (!esSandbox() || DOMINIOS_PERMITIDOS.contains(correo.substringAfter('@')));
     }
 
     private static void validarCorreo(String destino) {
         if (!CORREO_VALIDO.matcher(destino).matches()) {
             throw error(String.isBlank(destino) ? 'Falta el correo del contacto: escríbelo.' : '"' + destino + '" no es un correo electrónico válido.');
         }
-        if (!DOMINIOS_PERMITIDOS.contains(destino.substringAfter('@'))) {
+        if (esSandbox() && !DOMINIOS_PERMITIDOS.contains(destino.substringAfter('@'))) {
             throw error('Solo se puede enviar a correos de: ' + String.join(new List<String>(DOMINIOS_PERMITIDOS), ', ') + '. (' + destino + ' no está permitido)');
         }
     }

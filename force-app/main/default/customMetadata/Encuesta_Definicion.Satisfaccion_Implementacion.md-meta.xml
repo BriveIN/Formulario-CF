@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Satisfacción Implementación</label>
+    <protected>false</protected>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Area__c</field>
+        <value xsi:type="xsd:string">Centro de Especialidad</value>
+    </values>
+    <values>
+        <field>Bienvenida__c</field>
+        <value xsi:type="xsd:string">Gracias por confiar en nosotros para tu implementación. Queremos conocer tu experiencia: te toma unos 2 minutos.</value>
+    </values>
+    <values>
+        <field>Dias_Vigencia__c</field>
+        <value xsi:type="xsd:double">9.0</value>
+    </values>
+    <values>
+        <field>Envio_Automatico__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Etiqueta_Servicio__c</field>
+        <value xsi:type="xsd:string">Implementación</value>
+    </values>
+    <values>
+        <field>Lateral_Descripcion__c</field>
+        <value xsi:type="xsd:string">Cuéntanos cómo te fue y qué podemos mejorar.</value>
+    </values>
+    <values>
+        <field>Lateral_Kicker__c</field>
+        <value xsi:type="xsd:string">Tu opinión cuenta</value>
+    </values>
+    <values>
+        <field>Lateral_Pie__c</field>
+        <value xsi:type="xsd:string">Una encuesta breve, una mejora real.</value>
+    </values>
+    <values>
+        <field>Lateral_Titulo__c</field>
+        <value xsi:type="xsd:string">Cada implementación puede ser mejor.</value>
+    </values>
+    <values>
+        <field>Origen__c</field>
+        <value xsi:type="xsd:string">Implementacion</value>
+    </values>
+    <values>
+        <field>Titulo__c</field>
+        <value xsi:type="xsd:string">Tu implementación</value>
+    </values>
+</CustomMetadata>

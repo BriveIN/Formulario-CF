@@ -1,23 +1,47 @@
-:host { font-family: 'Circular Std', 'Helvetica Neue', Arial, sans-serif; color: #1d2227; }
-.cuerpo { display: flex; flex-direction: column; gap: 14px; }
-.resumen { display: flex; flex-direction: column; gap: 6px; }
-.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #eceff1; color: #3f4850; }
-.contexto { margin: 0; font-size: 13px; color: #5b6670; overflow-wrap: anywhere; }
-.calificacion { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 10px 12px; background: #f3f5f6; border-radius: 10px; }
-.calificacion strong { margin-left: auto; font-size: 20px; letter-spacing: -0.03em; }
-.punto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
-.apagado { margin: 0; font-size: 13px; color: #6b7680; }
-.error { margin: 0 0 8px; font-size: 13px; color: #b4532a; }
-.respuestas { margin: 0; display: flex; flex-direction: column; gap: 12px; }
-.respuesta dt { font-size: 12px; color: #6b7680; }
-.respuesta dd { margin: 3px 0 0; font-size: 14px; }
-.secundario { color: #5b6670; }
-blockquote { margin: 4px 0 0; padding: 8px 12px; border-left: 3px solid #B2C433; background: #f8f9fa; border-radius: 0 8px 8px 0; font-size: 13px; }
-.temas-bloque h3 { margin: 0 0 8px; font-size: 13px; font-weight: 650; color: #3f4850; }
-.temas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+/* Visor "Ver respuestas": mismo aspecto neutro de Salesforce, con letra más grande y la información en bloques ordenados. */
+:host { font-family: "Circular Std", "Helvetica Neue", Arial, sans-serif; color: #1d2227; font-size: 15px; line-height: 1.5; }
+.cuerpo { display: flex; flex-direction: column; gap: 20px; }
+
+/* Resumen de quién contestó */
+.resumen { display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid #dde1e4; }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: #eceff1; color: #3f4850; }
+.contexto { margin: 0; font-size: 14px; color: #5b6670; overflow-wrap: anywhere; }
+.calificacion { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; padding: 14px 16px; background: #f3f5f6; border-radius: 10px; }
+.calificacion strong { margin-left: auto; font-size: 28px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.punto { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
+
+.apagado { margin: 0; font-size: 15px; color: #6b7680; }
+.error { margin: 0 0 8px; font-size: 15px; color: #b4532a; }
+
+/* Secciones: una tarjeta por sección, con su promedio a la derecha */
+.secciones { display: flex; flex-direction: column; gap: 16px; }
+.seccion { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #dde1e4; border-radius: 10px; background: #fff; }
+.seccion-titulo { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; font-weight: 700; color: #1d2227; }
+.seccion-promedio { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.seccion-preguntas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.seccion-preguntas li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid #eef0f2; font-size: 15px; }
+.seccion-preguntas li:first-child { border-top: 0; padding-top: 0; }
+.seccion-texto { color: #3f4850; }
+.seccion-valor { flex: none; min-width: 2.5em; text-align: right; font-size: 17px; font-variant-numeric: tabular-nums; }
+
+/* Aspectos a mejorar y temas */
+.temas-bloque { padding: 16px; border: 1px solid #dde1e4; border-radius: 10px; background: #fff; }
+.temas-bloque h3 { margin: 0 0 12px; font-size: 17px; font-weight: 700; color: #1d2227; }
+.temas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
 .temas li { display: flex; flex-direction: column; gap: 2px; }
-.temas span { color: #5b6670; }
-.boton { border: 1px solid #dde1e4; background: #fff; color: #3f4850; border-radius: 8px; padding: 8px 18px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.temas strong { font-size: 15px; }
+.temas span { color: #3f4850; }
+
+/* Respuestas sueltas (encuestas anteriores) */
+.respuestas { margin: 0; display: flex; flex-direction: column; gap: 16px; }
+.respuesta dt { font-size: 14px; color: #5b6670; }
+.respuesta dd { margin: 4px 0 0; font-size: 16px; }
+.secundario { color: #5b6670; }
+
+/* Comentario del cliente */
+blockquote { margin: 6px 0 0; padding: 12px 16px; border-left: 4px solid #B2C433; background: #f8f9fa; border-radius: 0 8px 8px 0; font-size: 15px; line-height: 1.5; }
+
+.boton { border: 1px solid #dde1e4; background: #fff; color: #3f4850; border-radius: 8px; padding: 10px 20px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .boton:hover { background: #f3f5f6; }
 .boton:focus-visible { outline: 2px solid #5b6670; outline-offset: 2px; }

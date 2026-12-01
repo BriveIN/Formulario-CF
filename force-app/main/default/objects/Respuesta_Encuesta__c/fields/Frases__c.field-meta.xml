@@ -4,6 +4,7 @@
     <description>Frases que el cliente tocó en la pregunta, separadas por punto y coma.</description>
     <label>Frases elegidas</label>
     <length>3000</length>
-    <visibleLines>3</visibleLines>
+    <trackTrending>false</trackTrending>
     <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
 </CustomField>

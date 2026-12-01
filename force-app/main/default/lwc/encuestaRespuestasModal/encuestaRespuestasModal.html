@@ -11,7 +11,7 @@
                 <p class="contexto">{lineaContexto}</p>
                 <p if:true={hayCalificacion} class="calificacion">
                     <span class="punto" style={estiloCalificacion}></span>
-                    <span>Calificación del especialista</span>
+                    <span>Índice de satisfacción</span>
                     <strong>{textoCalificacion}</strong>
                 </p>
             </div>
@@ -28,6 +28,32 @@
             </template>
 
             <template lwc:if={mostrarRespuestas}>
+                <section if:true={haySecciones} class="secciones" aria-label="Respuestas por sección">
+                    <template for:each={secciones} for:item="s">
+                        <div key={s.key} class="seccion">
+                            <h3 class="seccion-titulo">
+                                <span>{s.nombre}</span>
+                                <span if:true={s.hayPromedio} class="seccion-promedio">
+                                    <span class="punto" style={s.estiloPromedio}></span><strong>{s.promedio}</strong>
+                                </span>
+                            </h3>
+                            <ul class="seccion-preguntas">
+                                <template for:each={s.preguntas} for:item="q">
+                                    <li key={q.key}><span class="seccion-texto">{q.texto}</span><strong class="seccion-valor">{q.valor}</strong></li>
+                                </template>
+                            </ul>
+                            <blockquote if:true={s.hayComentario}>{s.comentario}</blockquote>
+                        </div>
+                    </template>
+                </section>
+                <section if:true={hayMejoras} class="temas-bloque">
+                    <h3>Qué se puede mejorar</h3>
+                    <ul class="temas">
+                        <template for:each={mejoras} for:item="m">
+                            <li key={m.key}><strong>{m.seccion}</strong><span>{m.aspectos}</span></li>
+                        </template>
+                    </ul>
+                </section>
                 <dl if:true={hayItems} class="respuestas">
                     <template for:each={items} for:item="i">
                         <div key={i.key} class="respuesta">

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>SP Resultados</label>
+    <protected>false</protected>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Clave__c</field>
+        <value xsi:type="xsd:string">resultados</value>
+    </values>
+    <values>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Resultados y entregables&quot;,&quot;titulo&quot;:&quot;Resultados y entregables&quot;,&quot;descripcion&quot;:&quot;Califica qué tan de acuerdo estás:\n0 = Totalmente en desacuerdo · 10 = Totalmente de acuerdo.&quot;,&quot;explica&quot;:&quot;Aquí calificas si se cumplieron los objetivos y qué tan útil fue el análisis y la presentación de resultados.&quot;,&quot;preguntas&quot;:[{&quot;clave&quot;:&quot;r1&quot;,&quot;numero&quot;:12,&quot;texto&quot;:&quot;Se cumplieron los objetivos acordados para el proyecto.&quot;},{&quot;clave&quot;:&quot;r2&quot;,&quot;numero&quot;:13,&quot;texto&quot;:&quot;El análisis y la presentación de resultados fueron de calidad.&quot;},{&quot;clave&quot;:&quot;r3&quot;,&quot;numero&quot;:14,&quot;texto&quot;:&quot;El análisis me es útil para tomar decisiones en mi organización.&quot;}]}</value>
+    </values>
+    <values>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Satisfaccion_Proyecto</value>
+    </values>
+    <values>
+        <field>Entra_En_Puntaje__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Es_Nps__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">3.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">DIMENSION</value>
+    </values>
+</CustomMetadata>

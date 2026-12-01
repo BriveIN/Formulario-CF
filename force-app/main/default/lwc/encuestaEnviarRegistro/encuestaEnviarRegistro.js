@@ -1,4 +1,5 @@
 import { LightningElement, api } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
 import PUEDE_ENVIAR from '@salesforce/customPermission/Enviar_Encuestas_Registro';
 import obtenerContexto from '@salesforce/apex/EncuestaRegistroController.obtenerContexto';
 import estadoDeEnvio from '@salesforce/apex/EncuestaRegistroController.estadoDeEnvio';
@@ -16,7 +17,7 @@ function mensajeDeError(error) {
  * Recuadro "Enviar encuesta" de Capacitación e Implementación. Solo se muestra con el permiso Enviar_Encuestas_Registro;
  * las reglas (sandbox, dominios, toques) las impone el servidor, aquí solo se ayuda a no equivocarse.
  */
-export default class EncuestaEnviarRegistro extends LightningElement {
+export default class EncuestaEnviarRegistro extends NavigationMixin(LightningElement) {
     @api recordId;
 
     contexto;
@@ -25,10 +26,13 @@ export default class EncuestaEnviarRegistro extends LightningElement {
     incluirPrincipal = true; // casilla "enviar también al contacto del registro"
     textoAdicional = '';
     adicionales = [];
+    sugeridosAplicados = false; // los asistentes de la lista se precargan una sola vez
+    haySugeridos = false;
     gruposAbiertos = new Set(); // grupos del historial desplegados (por defecto, todos contraídos)
     estados = []; // [{ correo, principal, puede, toque, desde, termino, motivo }]
     avisoCorreos = '';
     confirmando = false;
+    toqueEnConfirmacion = null; // Id de la encuesta cuyo siguiente toque se está por mandar desde el historial
     enviando = false;
     resultados = [];
     errorEnvio = '';
@@ -36,7 +40,7 @@ export default class EncuestaEnviarRegistro extends LightningElement {
     #solicitud = 0;
 
     get visible() {
-        return Boolean(PUEDE_ENVIAR);
+        return Boolean(PUEDE_ENVIAR) && !this.contexto?.sinEncuesta;
     }
 
     connectedCallback() {
@@ -52,6 +56,12 @@ export default class EncuestaEnviarRegistro extends LightningElement {
         try {
             this.contexto = await obtenerContexto({ registroId: this.recordId });
             if (this.correoPrincipal === '') this.correoPrincipal = this.contexto.correo || '';
+            const sugeridos = this.contexto.asistentesSugeridos || [];
+            if (!this.sugeridosAplicados && this.adicionales.length === 0 && sugeridos.length) {
+                this.adicionales = [...sugeridos];
+                this.haySugeridos = true;
+            }
+            this.sugeridosAplicados = true;
             if (this.contexto.tipoEncuesta) await this.actualizarEstados();
         } catch (e) {
             this.errorContexto = mensajeDeError(e);
@@ -109,8 +119,16 @@ export default class EncuestaEnviarRegistro extends LightningElement {
         return Boolean(this.contexto?.tipoEncuesta);
     }
 
+    get envioAutomatico() {
+        return Boolean(this.contexto?.envioAutomatico);
+    }
+
     get noAplica() {
         return Boolean(this.contexto) && !this.contexto.tipoEncuesta;
+    }
+
+    get esSandbox() {
+        return Boolean(this.contexto?.esSandbox);
     }
 
     get dominiosTexto() {
@@ -124,7 +142,7 @@ export default class EncuestaEnviarRegistro extends LightningElement {
     get datosRegistro() {
         const c = this.contexto || {};
         return [
-            { clave: 'Contacto', valor: c.contacto || 'Sin contacto' },
+            { clave: 'Contacto responsable', valor: c.contacto || 'Sin contacto responsable' },
             { clave: 'Solución', valor: c.solucion || '—' },
             { clave: 'Especialista', valor: c.especialista || '—' }
         ];
@@ -181,7 +199,7 @@ export default class EncuestaEnviarRegistro extends LightningElement {
     }
 
     get listaConfirmacion() {
-        return this.puedenEnviar.map((e) => ({ correo: e.correo, texto: `Toque ${e.toque}${e.principal ? ' · contacto del registro' : ' · asistente adicional'}` }));
+        return this.puedenEnviar.map((e) => ({ correo: e.correo, texto: `Toque ${e.toque}${e.principal ? ' · contacto responsable' : ' · asistente adicional'}` }));
     }
 
     /** Historial repartido por estado (Completada, Enviada, Vencida), contraído por defecto; cada persona es una tarjeta. */
@@ -216,11 +234,35 @@ export default class EncuestaEnviarRegistro extends LightningElement {
             contexto: lineaContexto(v),
             fechas: lineaFechas(v),
             siguiente: textoSiguiente(v),
+            puedeToque: !contestada && Boolean(v.proximoToqueListo) && !v.sinMasToques && Boolean(v.proximoToque),
+            textoBotonToque: `Enviar toque ${v.proximoToque}`,
+            confirmandoToque: this.toqueEnConfirmacion === v.id,
+            textoConfirmaToque: `¿Enviar el toque ${v.proximoToque} a ${v.nombre || v.correo}?`,
             contestada,
             calificacion: calificacion === null ? '' : `${calificacion}/10`,
             estiloCalificacion: `background:${colorCalificacion(calificacion)}`,
             etiquetaVer: `Ver respuestas de ${v.nombre}`
         };
+    }
+
+    /** Encuesta más reciente de este registro: a esa abre el dashboard. */
+    get encuestaReciente() {
+        const lista = this.contexto?.enviadas || [];
+        return [...lista].sort((a, b) => new Date(b.fechaEnvio || 0) - new Date(a.fechaEnvio || 0))[0];
+    }
+
+    get puedeVerEnDashboard() {
+        return Boolean(this.encuestaReciente);
+    }
+
+    manejarVerEnDashboard() {
+        const encuesta = this.encuestaReciente;
+        if (!encuesta) return;
+        this[NavigationMixin.Navigate]({
+            type: 'standard__navItemPage',
+            attributes: { apiName: 'Dashboard_Encuestas' },
+            state: { c__encuesta: encuesta.id }
+        });
     }
 
     get hayHistorial() {
@@ -258,9 +300,9 @@ export default class EncuestaEnviarRegistro extends LightningElement {
         const id = evento.currentTarget.dataset.id;
         const v = (this.contexto?.enviadas || []).find((x) => x.id === id);
         if (!v) return;
-        const chips = [v.adicional ? 'Asistente adicional' : 'Contacto del registro', textoToque(v)].filter(Boolean);
+        const chips = [v.adicional ? 'Asistente adicional' : 'Contacto responsable', textoToque(v)].filter(Boolean);
         await EncuestaRespuestasModal.open({
-            size: 'medium',
+            size: 'large',
             description: `Respuestas de ${v.nombre || v.correo}`,
             registroId: this.recordId,
             encuestaId: v.id,
@@ -269,6 +311,39 @@ export default class EncuestaEnviarRegistro extends LightningElement {
             chips,
             calificacion: v.calificacion === undefined ? null : v.calificacion
         });
+    }
+
+    manejarPedirToque(evento) {
+        this.toqueEnConfirmacion = evento.currentTarget.dataset.id;
+        this.errorEnvio = '';
+    }
+
+    manejarCancelarToque() {
+        this.toqueEnConfirmacion = null;
+    }
+
+    /** Manda el siguiente toque a esa persona con el correo que ya tiene el historial: sin volver a escribirlo. */
+    async manejarEnviarToque(evento) {
+        const id = evento.currentTarget.dataset.id;
+        const v = (this.contexto?.enviadas || []).find((e) => e.id === id);
+        this.toqueEnConfirmacion = null;
+        if (!v) return;
+        this.enviando = true;
+        this.errorEnvio = '';
+        this.resultados = [];
+        try {
+            this.resultados = await enviarEncuestas({
+                registroId: this.recordId,
+                correoPrincipal: null,
+                adicionales: v.adicional ? [v.correo] : [],
+                incluirPrincipal: !v.adicional
+            });
+            await this.cargar();
+        } catch (e) {
+            this.errorEnvio = mensajeDeError(e);
+        } finally {
+            this.enviando = false;
+        }
     }
 
     manejarPrincipal(evento) {
@@ -352,6 +427,20 @@ export default class EncuestaEnviarRegistro extends LightningElement {
         } finally {
             this.enviando = false;
         }
+    }
+
+    /** Correos de la lista de asistentes que no son del dominio de la cuenta: no se les manda encuesta. */
+    get hayDescartados() {
+        return (this.contexto?.correosDescartados || 0) > 0;
+    }
+
+    get textoDescartados() {
+        const n = this.contexto.correosDescartados;
+        const dominio = this.contexto.dominioCuenta;
+        const cuantos = n === 1 ? '1 correo descartado' : `${n} correos descartados`;
+        return dominio
+            ? `${cuantos} de la lista de asistentes por no tener el dominio de la cuenta (@${dominio}). No se les enviará encuesta.`
+            : `${cuantos} de la lista de asistentes: el contacto comercial no tiene correo y no se puede saber el dominio de la cuenta. No se les enviará encuesta.`;
     }
 
     get hayErrorEnvio() {

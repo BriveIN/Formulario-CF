@@ -4,6 +4,7 @@
     <description>Comentario abierto de la pregunta.</description>
     <label>Comentario</label>
     <length>3000</length>
-    <visibleLines>3</visibleLines>
+    <trackTrending>false</trackTrending>
     <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
 </CustomField>

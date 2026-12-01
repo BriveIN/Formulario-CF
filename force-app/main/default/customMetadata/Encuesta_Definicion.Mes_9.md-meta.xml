@@ -11,19 +11,43 @@
         <value xsi:type="xsd:string">Clientes Felices</value>
     </values>
     <values>
+        <field>Bienvenida__c</field>
+        <value xsi:type="xsd:string">Queremos conocer tu experiencia con Brivé y cómo fue el acompañamiento de tu ejecutivo. ¿Nos compartes tu opinión?</value>
+    </values>
+    <values>
+        <field>Dias_Vigencia__c</field>
+        <value xsi:type="xsd:double">30.0</value>
+    </values>
+    <values>
+        <field>Envio_Automatico__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Etiqueta_Servicio__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Lateral_Descripcion__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Lateral_Kicker__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Lateral_Pie__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Lateral_Titulo__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
         <field>Origen__c</field>
         <value xsi:type="xsd:string">Programa</value>
     </values>
     <values>
         <field>Titulo__c</field>
         <value xsi:type="xsd:string">Cierre y renovación</value>
-    </values>
-    <values>
-        <field>Bienvenida__c</field>
-        <value xsi:type="xsd:string">Queremos conocer tu experiencia con Brivé y cómo fue el acompañamiento de tu ejecutivo. ¿Nos compartes tu opinión?</value>
-    </values>
-    <values>
-        <field>Dias_Vigencia__c</field>
-        <value xsi:type="xsd:double">30</value>
     </values>
 </CustomMetadata>

@@ -23,8 +23,15 @@ export const TIPO = {
     ESTRELLAS: 'ESTRELLAS',
     MULTIPLE: 'MULTIPLE',
     /** Aspectos (opción múltiple) y, de cada aspecto elegido, sus temas (hasta `maxTemas`). */
-    TEMAS: 'TEMAS'
+    TEMAS: 'TEMAS',
+    /** Sección con varias preguntas de 0 a 10 (o Sí/No) en una misma pantalla. */
+    DIMENSION: 'DIMENSION',
+    /** Paso condicional: aspectos a mejorar de las secciones que quedaron por debajo del umbral. */
+    MEJORA: 'MEJORA'
 };
+
+/** Una sección con promedio igual o menor a este valor (9.5 o menos) entra al paso de mejora (el servidor lo vuelve a decidir). */
+export const UMBRAL_MEJORA = 9.5;
 
 export const RANGO = {
     POSITIVO: 'POSITIVO',
@@ -128,6 +135,10 @@ export function respuestaInicial(pantalla) {
             return { puntaje: 0, frases: [], comentario: '' };
         case TIPO.TEMAS:
             return { valores: [], temas: {}, comentario: '' };
+        case TIPO.DIMENSION:
+            return { respuestas: {}, comentario: '' };
+        case TIPO.MEJORA:
+            return { aspectos: {}, comentario: '' };
         default:
             return { valores: [], comentario: '' };
     }
@@ -173,6 +184,12 @@ export function validarPantalla(pantalla, respuesta) {
     if ((pantalla.tipo === TIPO.MULTIPLE || pantalla.tipo === TIPO.TEMAS) && !respuesta.valores.length) {
         return 'Elige al menos una opción.';
     }
+    if (pantalla.tipo === TIPO.DIMENSION) {
+        const dadas = respuesta.respuestas || {};
+        if ((pantalla.preguntas || []).some((q) => dadas[q.clave] === undefined || dadas[q.clave] === '')) {
+            return 'Contesta todas las preguntas para continuar.';
+        }
+    }
     return '';
 }
 
@@ -180,15 +197,90 @@ export function validarPantalla(pantalla, respuesta) {
  * Lo que se manda al servidor: un objeto plano por pantalla, sin textos vacíos.
  * (El servidor vuelve a validar todo; esto solo da forma al envío.)
  */
+// ---- Secciones (DIMENSION) y paso de mejora (MEJORA) ----------------------------------
+
+/** Promedio de las preguntas de 0 a 10 de una sección; null si falta alguna o no tiene preguntas de escala. */
+export function promedioDeDimension(pantalla, respuesta) {
+    const escala = (pantalla.preguntas || []).filter((q) => q.formato !== 'SINO');
+    if (!escala.length) {
+        return null;
+    }
+    const dadas = (respuesta && respuesta.respuestas) || {};
+    const valores = escala.map((q) => dadas[q.clave]);
+    if (valores.some((v) => typeof v !== 'number')) {
+        return null;
+    }
+    return valores.reduce((suma, v) => suma + v, 0) / valores.length;
+}
+
+/**
+ * Secciones que quedaron por debajo del umbral y piden mejora, en el orden de la configuración:
+ * [{ dimension, nombre, aspectos, promedio }].
+ */
+export function seccionesAMejorar(pantallaMejora, pantallas, respuestas) {
+    const umbral = typeof pantallaMejora.umbral === 'number' ? pantallaMejora.umbral : UMBRAL_MEJORA;
+    return (pantallaMejora.secciones || [])
+        .map((s) => {
+            const dim = pantallas.find((p) => p.tipo === TIPO.DIMENSION && p.codigo === s.dimension);
+            const promedio = dim ? promedioDeDimension(dim, respuestas[dim.codigo]) : null;
+            return { dimension: s.dimension, nombre: s.nombre, aspectos: s.aspectos || [], promedio };
+        })
+        .filter((s) => s.promedio !== null && s.promedio <= umbral);
+}
+
+/** Pantallas que se muestran ahora: el paso de mejora solo aparece si alguna sección lo pide. */
+export function pantallasVisibles(pantallas, respuestas) {
+    return pantallas.filter((p) => p.tipo !== TIPO.MEJORA || seccionesAMejorar(p, pantallas, respuestas).length > 0);
+}
+
+/** Aspectos elegidos que siguen colgando de una sección que lo pide; si una sección deja de pedirlo, sus aspectos se descartan. */
+export function aspectosVigentes(pantallaMejora, pantallas, respuestas) {
+    const r = respuestas[pantallaMejora.codigo] || { aspectos: {} };
+    const vigentes = {};
+    seccionesAMejorar(pantallaMejora, pantallas, respuestas).forEach((s) => {
+        const permitidos = new Set(s.aspectos);
+        const elegidos = ((r.aspectos || {})[s.dimension] || []).filter((a) => permitidos.has(a));
+        if (elegidos.length) {
+            vigentes[s.dimension] = elegidos;
+        }
+    });
+    return vigentes;
+}
+
+/** Respuestas con los aspectos de mejora ya podados; se llama tras cada cambio para que nada quede "atrapado". */
+export function podarMejora(pantallas, respuestas) {
+    let nuevas = respuestas;
+    pantallas
+        .filter((p) => p.tipo === TIPO.MEJORA)
+        .forEach((p) => {
+            const r = respuestas[p.codigo];
+            if (!r) {
+                return;
+            }
+            const vigentes = aspectosVigentes(p, pantallas, respuestas);
+            if (JSON.stringify(vigentes) !== JSON.stringify(r.aspectos || {})) {
+                nuevas = { ...nuevas, [p.codigo]: { ...r, aspectos: vigentes } };
+            }
+        });
+    return nuevas;
+}
+
 export function armarEnvio(pantallas, respuestas) {
     const envio = {};
     pantallas.forEach((p) => {
+        if (p.tipo === TIPO.MEJORA && !seccionesAMejorar(p, pantallas, respuestas).length) {
+            return; // el paso de mejora no se mostró: no hay nada que mandar
+        }
         const r = respuestas[p.codigo];
         const salida = {};
         if (p.tipo === TIPO.OPCIONES) {
             salida.valor = r.valor;
         } else if (p.tipo === TIPO.ESTRELLAS) {
             salida.puntaje = r.puntaje;
+        } else if (p.tipo === TIPO.DIMENSION) {
+            salida.respuestas = r.respuestas;
+        } else if (p.tipo === TIPO.MEJORA) {
+            salida.aspectos = aspectosVigentes(p, pantallas, respuestas);
         } else {
             salida.valores = r.valores;
             if (p.tipo === TIPO.TEMAS) {

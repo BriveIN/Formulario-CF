@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Token__c</fullName>
-    <description>Secreto del enlace público (256 bits, un solo uso). Es lo único que da acceso al formulario.</description>
-    <label>Token</label>
     <caseSensitive>true</caseSensitive>
+    <description>Secreto del enlace público (256 bits, un solo uso). Es lo único que da acceso al formulario.</description>
     <externalId>true</externalId>
+    <label>Token</label>
     <length>64</length>
     <required>false</required>
-    <unique>true</unique>
+    <trackTrending>false</trackTrending>
     <type>Text</type>
+    <unique>true</unique>
 </CustomField>

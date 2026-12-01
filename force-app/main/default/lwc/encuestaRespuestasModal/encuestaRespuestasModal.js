@@ -21,7 +21,7 @@ export default class EncuestaRespuestasModal extends LightningModal {
 
     cargando = true;
     error;
-    respuestas = { items: [], temas: [] };
+    respuestas = { items: [], temas: [], secciones: [], mejoras: [] };
 
     connectedCallback() {
         this.cargar();
@@ -76,12 +76,35 @@ export default class EncuestaRespuestasModal extends LightningModal {
         return this.temas.length > 0;
     }
 
+    /** Secciones con sus preguntas (encuestas por dimensiones). */
+    get secciones() {
+        return this.respuestas.secciones.map((s) => ({
+            ...s,
+            hayPromedio: Boolean(s.promedio),
+            estiloPromedio: `background:${colorCalificacion(s.calificacion)}`,
+            hayComentario: Boolean(s.comentario)
+        }));
+    }
+
+    get haySecciones() {
+        return this.respuestas.secciones.length > 0;
+    }
+
+    /** Aspectos que el cliente eligió mejorar, por sección. */
+    get mejoras() {
+        return this.respuestas.mejoras;
+    }
+
+    get hayMejoras() {
+        return this.respuestas.mejoras.length > 0;
+    }
+
     get hayError() {
         return Boolean(this.error);
     }
 
     get sinRespuestas() {
-        return !this.cargando && !this.error && !this.hayItems && !this.hayTemas;
+        return !this.cargando && !this.error && !this.hayItems && !this.hayTemas && !this.haySecciones && !this.hayMejoras;
     }
 
     get mostrarRespuestas() {

@@ -258,6 +258,12 @@
                 <identifier>RecordFecha_Fin_de_Capacitaci_n_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Satisfacci_n_Capacitaci_n__c</fieldItem>
+                <identifier>RecordSatisfacci_n__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-62174f95-08d7-4020-b476-5624329e26e6</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -407,6 +413,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Sin_Actividades_Iniciadas__c</fieldItem>
                 <identifier>RecordSin_Actividades_Iniciadas__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Satisfaccion_capacitacion__c</fieldItem>
+                <identifier>RecordSatisfaccion_capacitacion_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-854b365e-8837-4dc9-8dcb-7097292709db</name>
@@ -780,25 +796,6 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>c:encuestaEnviarRegistro</componentName>
-                <identifier>c_encuestaEnviarRegistro</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!$Permission.CustomPermission.Enviar_Encuestas_Registro}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>forceChatter:recordFeedContainer</componentName>
-                <identifier>forceChatter_recordFeedContainer</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>Capacitaci_n__c.Oportunidad__c</value>
@@ -821,6 +818,24 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>encuestaEnviarRegistro</componentName>
+                <identifier>c_encuestaEnviarRegistro</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.Enviar_Encuestas_Registro}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Continua</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>

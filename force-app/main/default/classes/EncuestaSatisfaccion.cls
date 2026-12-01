@@ -1,13 +1,14 @@
 /**
- * @description Satisfacción de una capacitación o implementación a partir de sus encuestas contestadas (las express del
+ * @description Satisfacción de una capacitación o implementación a partir de sus encuestas contestadas (las de satisfacción del
  * Centro de Especialidad). Es lo que leen reportes del negocio como "Proyectos finalizados - Satisfacción".
  *
  * Regla (promedio de promedios):
- *  1. Por encuesta contestada: su `Puntaje__c` (en las express, la calificación del especialista de 1 a 10).
- *  2. Por registro: promedio de esos puntajes, así cada asistente pesa igual.
- *  3. Se guarda como porcentaje (escala x 10): 9.0 de 10 = 90 %.
- *     - Capacitación: `Capacitaci_n__c.Satisfaccion_capacitacion__c` (sin decimales).
- *     - Implementación o proyecto: `Delivery_y_Desarrollo__c.Satisfacion_del_Cliente__c` (2 decimales).
+ *  1. Por encuesta contestada: su `Puntaje__c` (el índice de satisfacción de 0 a 10).
+ *  2. Por registro: promedio de esos puntajes, así cada asistente pesa igual. Cambia conforme contestan más personas.
+ *  3. Se guarda de 0 a 10 con un decimal (9.0 = 9.0), sin convertir a porcentaje.
+ *     - Capacitación: `Capacitaci_n__c.Satisfacci_n_Capacitaci_n__c`.
+ *     - Implementación o proyecto: `Delivery_y_Desarrollo__c.Satisfacion_del_Cliente__c`.
+ *     Los dos son de solo lectura en el registro: los calcula el sistema.
  *
  * Solo cuentan las encuestas en estatus Contestada y con puntaje: las reemplazadas, caducadas y sin responder no entran. Los
  * programas (Mes 3, 6 y 9) no tienen capacitación ni implementación y se ignoran. Se recalcula desde `EncuestaTrigger` cada
@@ -19,9 +20,6 @@
  * validación, por ejemplo) nunca tira la respuesta del cliente.
  */
 public inherited sharing class EncuestaSatisfaccion {
-    /** Escala de 1 a 10 -> porcentaje. */
-    @TestVisible private static final Integer FACTOR_PORCENTAJE = 10;
-
     /**
      * @description Punto de entrada del trigger: detecta los registros cuyas encuestas contestadas cambiaron y los recalcula.
      * @param actuales Encuestas tras el cambio (en un borrado, las borradas).
@@ -74,25 +72,25 @@ public inherited sharing class EncuestaSatisfaccion {
         List<Capacitaci_n__c> capsActualizar = new List<Capacitaci_n__c>();
         List<Delivery_y_Desarrollo__c> impsActualizar = new List<Delivery_y_Desarrollo__c>();
         for (Id registro : puntajesPorRegistro.keySet()) {
-            Decimal porcentaje = porcentajeDe(puntajesPorRegistro.get(registro));
+            Decimal indice = promedioDe(puntajesPorRegistro.get(registro)).setScale(1, RoundingMode.HALF_UP);
             if (capacitaciones.contains(registro)) {
-                capsActualizar.add(new Capacitaci_n__c(Id = registro, Satisfaccion_capacitacion__c = porcentaje.setScale(0, RoundingMode.HALF_UP)));
+                capsActualizar.add(new Capacitaci_n__c(Id = registro, Satisfacci_n_Capacitaci_n__c = indice));
             } else if (implementaciones.contains(registro)) {
-                impsActualizar.add(new Delivery_y_Desarrollo__c(Id = registro, Satisfacion_del_Cliente__c = porcentaje.setScale(2, RoundingMode.HALF_UP)));
+                impsActualizar.add(new Delivery_y_Desarrollo__c(Id = registro, Satisfacion_del_Cliente__c = indice));
             }
         }
         guardar(capsActualizar);
         guardar(impsActualizar);
     }
 
-    /** Promedio de los puntajes de las encuestas de un registro, en porcentaje y sin redondear. */
+    /** Promedio de los puntajes de las encuestas de un registro (de 0 a 10), sin redondear. */
     @TestVisible
-    private static Decimal porcentajeDe(List<Decimal> puntajes) {
+    private static Decimal promedioDe(List<Decimal> puntajes) {
         Decimal suma = 0;
         for (Decimal p : puntajes) {
             suma += p;
         }
-        return suma / puntajes.size() * FACTOR_PORCENTAJE;
+        return suma / puntajes.size();
     }
 
     /**
@@ -118,10 +116,38 @@ public inherited sharing class EncuestaSatisfaccion {
         if (registros.isEmpty()) {
             return;
         }
-        for (Database.SaveResult r : Database.update(registros, false, AccessLevel.SYSTEM_MODE)) {
-            if (!r.isSuccess()) {
-                System.debug(LoggingLevel.WARN, 'No se pudo guardar la satisfacción del registro: ' + r.getErrors()[0].getMessage());
+        EncuestaSatisfaccionBloqueo.permitir = true; // es el único que puede escribir estos campos
+        try {
+            for (Database.SaveResult r : Database.update(registros, false, AccessLevel.SYSTEM_MODE)) {
+                if (!r.isSuccess()) {
+                    System.debug(LoggingLevel.WARN, 'No se pudo guardar la satisfacción del registro: ' + r.getErrors()[0].getMessage());
+                }
             }
+        } finally {
+            EncuestaSatisfaccionBloqueo.permitir = false;
         }
+    }
+
+    /**
+     * true = la capacitación o implementación tiene la calificación CAPTURADA A MANO (encuesta fuera de Salesforce): su campo de satisfacción
+     * trae valor pero no hay ninguna encuesta contestada en el sistema. A esos registros no se les manda encuesta, para no duplicar a quien ya contestó.
+     */
+    public static Boolean calificacionCapturadaAMano(Id registroId) {
+        if (registroId == null) {
+            return false;
+        }
+        String objeto = registroId.getSObjectType().getDescribe().getName();
+        Boolean esCapacitacion = objeto == 'Capacitaci_n__c';
+        String campo = esCapacitacion ? 'Satisfacci_n_Capacitaci_n__c' : 'Satisfacion_del_Cliente__c';
+        String campoOrigen = esCapacitacion ? 'Capacitacion__c' : 'Implementacion__c';
+        List<SObject> filas = Database.queryWithBinds('SELECT ' + campo + ' FROM ' + objeto + ' WHERE Id = :id', new Map<String, Object>{ 'id' => registroId }, AccessLevel.SYSTEM_MODE);
+        if (filas.isEmpty() || filas[0].get(campo) == null) {
+            return false;
+        }
+        Integer contestadas = Database.countQueryWithBinds(
+            'SELECT COUNT() FROM Encuesta__c WHERE ' + campoOrigen + ' = :id AND Estatus__c = \'Contestada\'',
+            new Map<String, Object>{ 'id' => registroId }, AccessLevel.SYSTEM_MODE
+        );
+        return contestadas == 0;
     }
 }

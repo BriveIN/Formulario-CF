@@ -3,28 +3,20 @@
     <label>M9 Ejecutivo</label>
     <protected>false</protected>
     <values>
-        <field>Definicion__c</field>
-        <value xsi:type="xsd:string">Mes_9</value>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
         <field>Clave__c</field>
         <value xsi:type="xsd:string">ejecutivo</value>
     </values>
     <values>
-        <field>Tipo__c</field>
-        <value xsi:type="xsd:string">ESTRELLAS</value>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Acompañamiento&quot;,&quot;titulo&quot;:&quot;Tu ejecutivo de cuenta&quot;,&quot;pregunta&quot;:&quot;A lo largo de este programa, ¿cómo evaluarías el acompañamiento de tu ejecutivo?&quot;,&quot;extremos&quot;:[&quot;Necesita mejorar&quot;,&quot;Superó mis expectativas&quot;],&quot;inicial&quot;:3,&quot;paso&quot;:2,&quot;comentario&quot;:true,&quot;tituloFrases&quot;:{&quot;POSITIVO&quot;:&quot;¿Qué hizo la diferencia?&quot;,&quot;MEJORA&quot;:&quot;¿Qué no funcionó?&quot;},&quot;frases&quot;:{&quot;POSITIVO&quot;:[&quot;Siempre disponible&quot;,&quot;Conoce nuestra cuenta&quot;,&quot;Proactivo&quot;,&quot;Trae oportunidades nuevas&quot;,&quot;Comunicación clara&quot;,&quot;Respuesta rápida&quot;,&quot;Amable&quot;,&quot;Atención de calidad&quot;],&quot;MEJORA&quot;:[&quot;Poca presencia&quot;,&quot;Poco seguimiento&quot;,&quot;No conoce nuestras necesidades&quot;,&quot;Poca proactividad&quot;,&quot;Cambios de ejecutivo&quot;,&quot;Comunicación inconsistente&quot;,&quot;Respuesta lenta&quot;,&quot;Difícil de contactar&quot;,&quot;Pocas opciones comerciales&quot;]}}</value>
     </values>
     <values>
-        <field>Orden__c</field>
-        <value xsi:type="xsd:double">2</value>
-    </values>
-    <values>
-        <field>Activa__c</field>
-        <value xsi:type="xsd:boolean">true</value>
-    </values>
-    <values>
-        <field>Obligatoria__c</field>
-        <value xsi:type="xsd:boolean">true</value>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Mes_9</value>
     </values>
     <values>
         <field>Entra_En_Puntaje__c</field>
@@ -35,7 +27,15 @@
         <value xsi:type="xsd:boolean">false</value>
     </values>
     <values>
-        <field>Config__c</field>
-        <value xsi:type="xsd:string">{"etiqueta":"Acompañamiento","titulo":"Tu ejecutivo de cuenta","pregunta":"A lo largo de este programa, ¿cómo evaluarías el acompañamiento de tu ejecutivo?","extremos":["Necesita mejorar","Superó mis expectativas"],"inicial":3,"paso":2,"comentario":true,"tituloFrases":{"POSITIVO":"¿Qué hizo la diferencia?","MEJORA":"¿Qué no funcionó?"},"frases":{"POSITIVO":["Siempre disponible","Conoce nuestra cuenta","Proactivo","Trae oportunidades nuevas","Comunicación clara","Respuesta rápida","Amable","Atención de calidad"],"MEJORA":["Poca presencia","Poco seguimiento","No conoce nuestras necesidades","Poca proactividad","Cambios de ejecutivo","Comunicación inconsistente","Respuesta lenta","Difícil de contactar","Pocas opciones comerciales"]}}</value>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">ESTRELLAS</value>
     </values>
 </CustomMetadata>

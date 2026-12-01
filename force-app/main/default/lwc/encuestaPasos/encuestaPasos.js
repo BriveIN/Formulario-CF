@@ -8,7 +8,10 @@ import {
     claveDeFrases,
     frasesDe,
     validarPantalla,
-    armarEnvio
+    armarEnvio,
+    pantallasVisibles,
+    podarMejora,
+    seccionesAMejorar
 } from 'c/encuestaPasosUtil';
 
 /** Textos del panel lateral si la definición no trae los suyos. */
@@ -32,6 +35,8 @@ const LATERAL_POR_DEFECTO = {
  *  - `enviando`, `errorEnvio`, `enviada`: estado del envío, que maneja quien lo usa
  * y escucha el evento `enviar` con `detail: { nombre, respuestas }`.
  */
+const TITULOS_SIN_CONTEXTO = new Set(['Tu capacitación', 'Tu implementación', 'Tu proyecto']);
+
 export default class EncuestaPasos extends LightningElement {
     @api enviando = false;
     @api errorEnvio = '';
@@ -112,8 +117,9 @@ export default class EncuestaPasos extends LightningElement {
 
     // ---- Datos para la plantilla -------------------------------------------------
 
+    /** Las pantallas que se muestran ahora (el paso de mejora solo si alguna sección lo pide). */
     get pantallas() {
-        return this._definicion.pantallas;
+        return pantallasVisibles(this._definicion.pantallas, this.respuestas);
     }
     get pantalla() {
         return this.pantallas[this.paso];
@@ -121,11 +127,18 @@ export default class EncuestaPasos extends LightningElement {
     get esUltima() {
         return this.paso === this.pantallas.length - 1;
     }
+    /** En las encuestas de capacitación, implementación y proyecto el título ya se repite en el panel y el pie: no se pone también arriba a la derecha. */
+    get mostrarContexto() {
+        return !TITULOS_SIN_CONTEXTO.has(this._definicion.titulo);
+    }
     get tituloGeneral() {
         return this._definicion.titulo || 'Encuesta de experiencia';
     }
+    /** Panel gris de la izquierda: el mensaje de la encuesta; en cada sección con aspectos, ahí mismo va la ayuda de qué se está calificando. */
     get lateral() {
-        return { ...LATERAL_POR_DEFECTO, ...(this._definicion.lateral || {}) };
+        const base = { ...LATERAL_POR_DEFECTO, ...(this._definicion.lateral || {}) };
+        const explica = this.mostrarPreguntas ? this.pantalla?.explica : '';
+        return explica ? { ...base, descripcion: explica } : base;
     }
     get bienvenida() {
         return (
@@ -156,6 +169,10 @@ export default class EncuestaPasos extends LightningElement {
     get primerNombre() {
         return (this.nombre || this._cliente.nombre || '').trim().split(/\s+/)[0];
     }
+    /** Si se conoce el nombre se ofrece corregirlo; si no (asistente adicional), agregarlo. */
+    get textoBotonNombre() {
+        return this._cliente.nombre ? 'Corregir mi nombre' : 'Agregar mi nombre';
+    }
     get saludo() {
         return this.primerNombre ? `Hola, ${this.primerNombre}.` : 'Hola.';
     }
@@ -184,6 +201,9 @@ export default class EncuestaPasos extends LightningElement {
         ].filter((d) => d.valor);
     }
     get textoDuracion() {
+        if (this._definicion.pantallas.some((p) => p.tipo === TIPO.DIMENSION)) {
+            return `${this.pantallas.length} pasos · unos 2 minutos`;
+        }
         return `${this.pantallas.length} preguntas · menos de 2 minutos`;
     }
 
@@ -242,11 +262,13 @@ export default class EncuestaPasos extends LightningElement {
         const esOpciones = p.tipo === TIPO.OPCIONES;
         const esMultiple = p.tipo === TIPO.MULTIPLE;
         const esTemas = p.tipo === TIPO.TEMAS;
+        const esDimension = p.tipo === TIPO.DIMENSION;
+        const esMejora = p.tipo === TIPO.MEJORA;
         const extremos = p.extremos || ['', ''];
         const pregunta = p.pregunta || p.titulo;
         const objetivos = this._cliente.objetivos || [];
         // Descripción: la propia, o la pregunta cuando el título es un nombre corto del tema.
-        const descripcion = p.descripcion || (pregunta !== p.titulo ? pregunta : '');
+        const descripcion = p.descripcion || (esMejora ? p.ayuda : '') || (pregunta !== p.titulo ? pregunta : '');
         return [
             {
                 codigo: p.codigo,
@@ -263,8 +285,13 @@ export default class EncuestaPasos extends LightningElement {
                 esOpciones,
                 esMultiple,
                 esTemas,
+                esDimension,
+                esMejora,
                 // Aspectos y, de cada aspecto elegido, sus temas
                 ...(esTemas ? this.vistaDeTemas(p, r) : {}),
+                // Sección con preguntas de 0 a 10 y paso de mejora
+                ...(esDimension ? this.vistaDeDimension(p, r) : {}),
+                ...(esMejora ? this.vistaDeMejora(p, r) : {}),
                 // Opción única
                 opciones: (p.opciones || []).map((texto) => ({
                     texto,
@@ -290,7 +317,7 @@ export default class EncuestaPasos extends LightningElement {
                 // El comentario aparece cuando ya hay una respuesta que comentar (en opción múltiple, siempre)
                 hayComentario:
                     Boolean(p.comentario) &&
-                    (esTemas || (esMultiple ? !p.comentarioSiElige || r.valores.length > 0 : Boolean(clave))),
+                    (esTemas || esDimension || (esMultiple ? !p.comentarioSiElige || r.valores.length > 0 : Boolean(clave))),
                 tituloComentario: p.comentarioEtiqueta || 'Cuéntanos algo más',
                 comentarioAbierto: this.comentarioAbierto,
                 comentarioCerrado: !this.comentarioAbierto,
@@ -332,6 +359,46 @@ export default class EncuestaPasos extends LightningElement {
                     titulo: `${a.nombre}: ¿qué destacarías?`,
                     ayuda: `Elige hasta ${maximo}. Es opcional.`
                 }))
+        };
+    }
+
+    /** Lo que pinta una pantalla DIMENSION: cada pregunta con sus botones de 0 a 10 (o Sí / No). */
+    vistaDeDimension(p, r) {
+        const dadas = r.respuestas || {};
+        return {
+            preguntasDim: (p.preguntas || []).map((q) => {
+                const esSiNo = q.formato === 'SINO';
+                const valores = esSiNo ? ['Sí', 'No'] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+                return {
+                    clave: q.clave,
+                    numero: q.numero,
+                    texto: q.texto,
+                    claseOpciones: esSiNo ? 'dim-sino' : 'dim-escala',
+                    opciones: valores.map((valor) => {
+                        const marcada = dadas[q.clave] === valor;
+                        return {
+                            valor,
+                            etiqueta: String(valor),
+                            tipo: esSiNo ? 't' : 'n',
+                            clase: marcada ? 'dim-valor dim-valor-marcado' : 'dim-valor',
+                            presionado: marcada ? 'true' : 'false'
+                        };
+                    })
+                };
+            })
+        };
+    }
+
+    /** Lo que pinta el paso MEJORA: los aspectos de cada sección que quedó por debajo del umbral. */
+    vistaDeMejora(p, r) {
+        const elegidos = r.aspectos || {};
+        return {
+            seccionesMejora: seccionesAMejorar(p, this._definicion.pantallas, this.respuestas).map((s) => ({
+                codigo: s.dimension,
+                titulo: `${s.nombre}: ¿qué podemos mejorar?`,
+                aspectos: s.aspectos,
+                elegidas: elegidos[s.dimension] || []
+            }))
         };
     }
 
@@ -387,10 +454,12 @@ export default class EncuestaPasos extends LightningElement {
             const { [p.codigo]: _quitado, ...restantes } = this._erroresServidor;
             this._erroresServidor = restantes;
         }
-        this.respuestas = {
+        const nuevas = {
             ...this.respuestas,
             [p.codigo]: aplicarCambio(p, this.respuestas[p.codigo], cambio)
         };
+        // Si una sección deja de pedir mejora, los aspectos que se habían elegido se descartan.
+        this.respuestas = podarMejora(this._definicion.pantallas, nuevas);
     }
 
     manejarEstrellas(event) {
@@ -410,6 +479,16 @@ export default class EncuestaPasos extends LightningElement {
         const aspecto = event.currentTarget.dataset.aspecto;
         const actuales = this.respuestas[this.pantalla.codigo].temas;
         this.cambiar({ temas: { ...actuales, [aspecto]: event.detail.elegidas } });
+    }
+    manejarValorDimension(event) {
+        const { clave, valor, tipo } = event.currentTarget.dataset;
+        const actuales = this.respuestas[this.pantalla.codigo].respuestas || {};
+        this.cambiar({ respuestas: { ...actuales, [clave]: tipo === 'n' ? Number(valor) : valor } });
+    }
+    manejarAspectosMejora(event) {
+        const seccion = event.currentTarget.dataset.seccion;
+        const actuales = this.respuestas[this.pantalla.codigo].aspectos || {};
+        this.cambiar({ aspectos: { ...actuales, [seccion]: event.detail.elegidas } });
     }
     manejarComentario(event) {
         this.cambiar({ comentario: event.target.value });
@@ -467,7 +546,7 @@ export default class EncuestaPasos extends LightningElement {
         }
         this.dispatchEvent(
             new CustomEvent('enviar', {
-                detail: { nombre: this.nombre.trim(), respuestas: armarEnvio(this.pantallas, this.respuestas) }
+                detail: { nombre: this.nombre.trim(), respuestas: armarEnvio(this._definicion.pantallas, this.respuestas) }
             })
         );
     }
