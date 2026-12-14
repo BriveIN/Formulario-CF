@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cumplimiento_Objetivos__c</fullName>
+    <label>Cumplimiento de objetivos (0-10)</label>
+    <description>Proyecto: ¿se cumplieron los objetivos y el alcance?</description>
+    <type>Number</type>
+    <precision>2</precision>
+    <scale>0</scale>
+    <required>false</required>
+</CustomField>

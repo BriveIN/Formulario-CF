@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Especialista_Entorno__c</fullName>
+    <label>Especialista (Entorno+)</label>
+    <description>Entorno+: responsable de la capacitación. Se copia de Capacitaci_n__c.Responsable_de_la_Capacitaci_n__c al crear la encuesta.</description>
+    <type>Text</type>
+    <length>150</length>
+    <required>false</required>
+</CustomField>

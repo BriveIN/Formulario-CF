@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Encuesta CE - Enviar desde el registro (sandbox)</label>
+    <description>Solo sandbox. Permite usar el recuadro Enviar encuesta de satisfacción de la página de Capacitación y el envío de pruebas del Centro de Especialidad. Para ver el historial del recuadro también hace falta Encuesta CE - Interno.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <classAccesses>
+        <apexClass>EncuestaCEEnviarRegistroController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaCEEnviarController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+</PermissionSet>

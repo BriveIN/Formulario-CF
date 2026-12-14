@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Calificaciones_entre_0_y_10</fullName>
+    <active>true</active>
+    <description>Las calificaciones de satisfacción son enteros del 0 al 10 (los rangos exactos de cada pregunta los define Pregunta_Encuesta_CE__mdt).</description>
+    <errorConditionFormula>OR(
+    AND(NOT(ISBLANK(Info_Suficiente__c)), OR(Info_Suficiente__c &lt; 0, Info_Suficiente__c &gt; 10)),
+    AND(NOT(ISBLANK(Recursos_Visuales__c)), OR(Recursos_Visuales__c &lt; 0, Recursos_Visuales__c &gt; 10)),
+    AND(NOT(ISBLANK(Claridad_Explicacion__c)), OR(Claridad_Explicacion__c &lt; 0, Claridad_Explicacion__c &gt; 10)),
+    AND(NOT(ISBLANK(Calificacion_Contenido__c)), OR(Calificacion_Contenido__c &lt; 0, Calificacion_Contenido__c &gt; 10)),
+    AND(NOT(ISBLANK(Desempeno_Especialista__c)), OR(Desempeno_Especialista__c &lt; 0, Desempeno_Especialista__c &gt; 10)),
+    AND(NOT(ISBLANK(Cumplimiento_Objetivos__c)), OR(Cumplimiento_Objetivos__c &lt; 0, Cumplimiento_Objetivos__c &gt; 10)),
+    AND(NOT(ISBLANK(Asesoria_Especialista__c)), OR(Asesoria_Especialista__c &lt; 0, Asesoria_Especialista__c &gt; 10)),
+    AND(NOT(ISBLANK(Seguimiento_Especialista__c)), OR(Seguimiento_Especialista__c &lt; 0, Seguimiento_Especialista__c &gt; 10)),
+    AND(NOT(ISBLANK(Calidad_Entregables__c)), OR(Calidad_Entregables__c &lt; 0, Calidad_Entregables__c &gt; 10)),
+    AND(NOT(ISBLANK(Satisfaccion_General__c)), OR(Satisfaccion_General__c &lt; 0, Satisfaccion_General__c &gt; 10))
+)</errorConditionFormula>
+    <errorMessage>Las calificaciones de satisfacción deben estar entre 0 y 10.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Estatus__c</fullName>
+    <label>Estatus</label>
+    <description>Ciclo de vida: Pendiente (creada) &gt; Enviada (salió el correo) &gt; Sin respuesta (3 días hábiles sin contestar: hacer seguimiento) &gt; Caducada (15 días naturales). Si el cliente contesta: Completada. Los valores internos son Contestada (etiqueta Completada) y Expirada (etiqueta Caducada).</description>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Pendiente</fullName>
+                <default>true</default>
+                <label>Pendiente</label>
+            </value>
+            <value>
+                <fullName>Enviada</fullName>
+                <default>false</default>
+                <label>Enviada</label>
+            </value>
+            <value>
+                <fullName>Sin respuesta</fullName>
+                <default>false</default>
+                <label>Sin respuesta - hacer seguimiento</label>
+            </value>
+            <value>
+                <fullName>Contestada</fullName>
+                <default>false</default>
+                <label>Completada</label>
+            </value>
+            <value>
+                <fullName>Expirada</fullName>
+                <default>false</default>
+                <label>Caducada</label>
+            </value>
+            <value>
+                <fullName>Reemplazada</fullName>
+                <default>false</default>
+                <label>Reemplazada</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <required>true</required>
+</CustomField>

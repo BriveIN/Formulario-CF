@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mejora_Especialista__c</fullName>
+    <label>Cómo mejorar la calidad del especialista</label>
+    <description>Evaluatest: qué mejorar según los aspectos seleccionados.</description>
+    <type>LongTextArea</type>
+    <length>3000</length>
+    <visibleLines>4</visibleLines>
+    <required>false</required>
+</CustomField>

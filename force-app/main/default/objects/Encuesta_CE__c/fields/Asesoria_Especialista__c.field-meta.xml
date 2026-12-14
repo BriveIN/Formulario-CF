@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Asesoria_Especialista__c</fullName>
+    <label>Asesoría del especialista (0-10)</label>
+    <description>Proyecto: asesoría y recomendaciones según las necesidades.</description>
+    <type>Number</type>
+    <precision>2</precision>
+    <scale>0</scale>
+    <required>false</required>
+</CustomField>

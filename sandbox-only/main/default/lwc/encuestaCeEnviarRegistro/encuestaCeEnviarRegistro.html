@@ -1,0 +1,69 @@
+<template>
+    <lightning-card title="Enviar encuesta de satisfacción" icon-name="standard:survey">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <template lwc:if={cargando}>
+                <lightning-spinner alternative-text="Cargando" size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={errorCarga}>
+                <p class="slds-text-color_error" role="alert">{errorCarga}</p>
+            </template>
+
+            <!-- Solución sin encuesta -->
+            <template lwc:if={sinEncuesta}>
+                <p class="slds-text-color_weak">{mensajeContexto}</p>
+            </template>
+
+            <template lwc:if={hayEncuesta}>
+                <p>
+                    Encuesta: <strong>{contexto.tipoEncuesta}</strong><br />
+                    Contacto: <strong>{nombreContacto}</strong>
+                </p>
+                <p lwc:if={detalleRegistro} class="slds-text-body_small slds-text-color_weak">{detalleRegistro}</p>
+
+                <lightning-input
+                    class="slds-m-top_small"
+                    type="email"
+                    label="Enviar a"
+                    placeholder="nombre.apellido@brivesoluciones.com"
+                    value={correo}
+                    required
+                    onchange={manejarCorreo}
+                ></lightning-input>
+
+                <div class="slds-m-top_small">
+                    <lightning-button
+                        variant="brand"
+                        label={textoBoton}
+                        disabled={botonDeshabilitado}
+                        onclick={enviar}
+                    ></lightning-button>
+                </div>
+
+                <p lwc:if={error} class="slds-m-top_small slds-text-color_error" role="alert">{error}</p>
+                <div lwc:if={resultado} class="slds-m-top_small slds-box slds-theme_success" role="status">
+                    <p><strong>Enviada a {resultado.correo}.</strong></p>
+                    <p class="slds-m-top_x-small">
+                        <a href={resultado.enlace} target="_blank" rel="noopener noreferrer">Abrir la encuesta</a>
+                    </p>
+                </div>
+                <p class="slds-m-top_small slds-text-body_small slds-text-color_weak">
+                    Solo sandbox y solo a correos @brivesoluciones.com. Si ya se mandó esta encuesta, se reutiliza su enlace.
+                </p>
+            </template>
+
+            <template lwc:if={hayEnviadas}>
+                <h3 class="slds-text-title_caps slds-m-top_medium slds-m-bottom_x-small">Encuestas enviadas de este registro</h3>
+                <ul class="slds-has-dividers_bottom-space">
+                    <template for:each={enviadas} for:item="e">
+                        <li key={e.clave} class="slds-item">
+                            <p><strong>{e.titulo}</strong></p>
+                            <p class="slds-text-body_small slds-text-color_weak">{e.detalle}</p>
+                            <lightning-badge label={e.estatus} class={e.claseEstatus}></lightning-badge>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+        </div>
+    </lightning-card>
+</template>

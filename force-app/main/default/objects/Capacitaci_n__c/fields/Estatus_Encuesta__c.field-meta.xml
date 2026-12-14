@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Estatus_Encuesta__c</fullName>
+    <label>Estatus de la encuesta</label>
+    <description>Estatus de la última encuesta de satisfacción de esta capacitación: Enviada, Sin respuesta - hacer seguimiento, Completada, Caducada... o Sin encuesta. Se puede usar en vistas de lista, reportes y paneles.</description>
+    <type>Text</type>
+    <formula>CASE(TEXT(Ultima_Encuesta__r.Estatus__c),
+    "Pendiente", "Pendiente",
+    "Enviada", "Enviada",
+    "Sin respuesta", "Sin respuesta - hacer seguimiento",
+    "Contestada", "Completada",
+    "Expirada", "Caducada",
+    "Reemplazada", "Reemplazada",
+    "Sin encuesta")</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+</CustomField>

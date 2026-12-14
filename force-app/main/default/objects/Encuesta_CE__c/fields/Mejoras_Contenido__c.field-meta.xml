@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mejoras_Contenido__c</fullName>
+    <label>Apartados a mejorar (contenido)</label>
+    <description>Evaluatest: qué apartados del contenido mejorar.</description>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Temario</fullName>
+                <default>false</default>
+                <label>Temario</label>
+            </value>
+            <value>
+                <fullName>Estructura de la información</fullName>
+                <default>false</default>
+                <label>Estructura de la información</label>
+            </value>
+            <value>
+                <fullName>Actividades</fullName>
+                <default>false</default>
+                <label>Actividades</label>
+            </value>
+            <value>
+                <fullName>Otros</fullName>
+                <default>false</default>
+                <label>Otros</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>5</visibleLines>
+</CustomField>

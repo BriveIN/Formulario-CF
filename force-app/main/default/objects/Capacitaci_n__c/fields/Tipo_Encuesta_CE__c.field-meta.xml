@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tipo_Encuesta_CE__c</fullName>
+    <label>Encuesta enviada</label>
+    <description>Tipo de la última encuesta de satisfacción enviada desde esta capacitación.</description>
+    <type>Text</type>
+    <formula>TEXT(Ultima_Encuesta__r.Tipo__c)</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+</CustomField>

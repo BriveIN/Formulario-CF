@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tema_Sesion__c</fullName>
+    <label>Tema revisado (Entorno+)</label>
+    <description>Entorno+: tema de la sesión o capacitación. Lo contesta el cliente en la encuesta.</description>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>NOM 035</fullName>
+                <default>false</default>
+                <label>NOM 035</label>
+            </value>
+            <value>
+                <fullName>Compromiso y clima</fullName>
+                <default>false</default>
+                <label>Compromiso y clima</label>
+            </value>
+            <value>
+                <fullName>NOM 037</fullName>
+                <default>false</default>
+                <label>NOM 037</label>
+            </value>
+            <value>
+                <fullName>Happiness</fullName>
+                <default>false</default>
+                <label>Happiness</label>
+            </value>
+            <value>
+                <fullName>Exprésate 24h | Canal de comunicación</fullName>
+                <default>false</default>
+                <label>Exprésate 24h | Canal de comunicación</label>
+            </value>
+            <value>
+                <fullName>Uso de las plataformas</fullName>
+                <default>false</default>
+                <label>Uso de las plataformas</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <required>false</required>
+</CustomField>

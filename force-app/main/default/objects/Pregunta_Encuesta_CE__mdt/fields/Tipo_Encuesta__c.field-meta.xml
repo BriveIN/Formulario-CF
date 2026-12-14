@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tipo_Encuesta__c</fullName>
+    <label>Tipo de encuesta</label>
+    <description>Debe coincidir con Encuesta_CE__c.Tipo__c .</description>
+    <type>Text</type>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <length>40</length>
+    <required>true</required>
+</CustomField>

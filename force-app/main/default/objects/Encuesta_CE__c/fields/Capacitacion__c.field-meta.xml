@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Capacitacion__c</fullName>
+    <label>Capacitación</label>
+    <description>Capacitación de la que se tomaron especialista, tipo de sesión y tema (encuesta de Entorno+).</description>
+    <type>Lookup</type>
+    <referenceTo>Capacitaci_n__c</referenceTo>
+    <relationshipName>Encuestas_CE</relationshipName>
+    <relationshipLabel>Encuestas del Centro de Especialidad</relationshipLabel>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <required>false</required>
+</CustomField>

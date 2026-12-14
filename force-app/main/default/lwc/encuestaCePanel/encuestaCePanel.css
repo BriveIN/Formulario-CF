@@ -1,0 +1,341 @@
+/*
+ * Panel interno de encuestas. Mismos tokens de marca que el formulario (docs/Paleta/marca.py): lima de acento con
+ * texto oscuro, grises de la guía y nada de mayúsculas sostenidas. Los tonos "variación" no son de la guía.
+ * El color nunca va solo: el nivel de satisfacción siempre lleva su número.
+ */
+:host {
+    --enc-gris: #5b6670;
+    --enc-lima: #b2c433;
+    --enc-azul: #0033a1;
+    --enc-lima-oscuro: #7e8c1f;
+    --enc-lima-fondo: #f4f7e1;
+    --enc-gris-fondo: #f7f7f7;
+    --enc-texto: #2b2f33;
+    --enc-borde-control: #8a939b;
+    --enc-borde-suave: #c3c8cd;
+    --enc-error: #b3332c;
+    --enc-error-fondo: #fbeceb;
+    --enc-ambar: #8a5a00; /* variación: texto legible para el nivel regular */
+    --enc-ambar-fondo: #fdf1d6;
+    --enc-radio: 8px;
+    --enc-fuente: 'Circular Std', 'CircularStd', 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+
+    display: block;
+    font-family: var(--enc-fuente);
+    color: var(--enc-texto);
+    background: #fff;
+}
+
+.panel {
+    position: relative;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem 3rem;
+}
+
+/* ---- Encabezado ---- */
+.encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 3px solid var(--enc-lima);
+}
+.encabezado-titulo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.logo {
+    display: block;
+    width: 100px;
+    height: auto;
+}
+.titulo {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--enc-gris);
+}
+.subtitulo {
+    margin: 0.125rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--enc-gris);
+}
+
+.boton {
+    min-height: 2.5rem;
+    padding: 0 1.125rem;
+    font: inherit;
+    font-weight: 700;
+    border-radius: var(--enc-radio);
+    cursor: pointer;
+}
+.boton-secundario {
+    color: var(--enc-texto);
+    background: #fff;
+    border: 1px solid var(--enc-borde-control);
+}
+.boton-secundario:hover {
+    background: var(--enc-gris-fondo);
+}
+.boton:focus-visible,
+.control:focus-visible,
+.folio:focus-visible {
+    outline: 3px solid var(--enc-azul);
+    outline-offset: 2px;
+}
+
+.aviso-error {
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    color: var(--enc-error);
+    background: var(--enc-error-fondo);
+    border-radius: var(--enc-radio);
+}
+
+/* ---- Barra de una calificación (en el detalle) ---- */
+.barra {
+    height: 0.5rem;
+    background: var(--enc-gris-fondo);
+    border: 1px solid var(--enc-borde-suave);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.barra-relleno {
+    height: 100%;
+    background: var(--enc-gris);
+}
+.barra-relleno.nivel-bueno {
+    background: var(--enc-lima);
+}
+.barra-relleno.nivel-regular {
+    background: #e0a526;
+}
+.barra-relleno.nivel-bajo {
+    background: var(--enc-error);
+}
+
+/* ---- Filtros ---- */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin: 1.25rem 0 0.5rem;
+}
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.campo-ancho {
+    flex: 1 1 14rem;
+    min-width: 12rem;
+}
+.campo-etiqueta {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--enc-gris);
+}
+.control {
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
+    font: inherit;
+    color: var(--enc-texto);
+    background: #fff;
+    border: 1px solid var(--enc-borde-control);
+    border-radius: var(--enc-radio);
+}
+
+/* ---- Tabla ---- */
+.conteo {
+    margin: 0.5rem 0;
+    font-size: 0.875rem;
+    color: var(--enc-gris);
+}
+.tabla-contenedor {
+    overflow-x: auto;
+    border: 1px solid var(--enc-borde-suave);
+    border-radius: var(--enc-radio);
+}
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+}
+.tabla th {
+    padding: 0.625rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--enc-gris);
+    background: var(--enc-gris-fondo);
+    border-bottom: 1px solid var(--enc-borde-suave);
+}
+.tabla td {
+    padding: 0.625rem 0.875rem;
+    vertical-align: top;
+    border-bottom: 1px solid var(--enc-gris-fondo);
+}
+.fecha {
+    white-space: nowrap;
+}
+.derecha {
+    text-align: right !important;
+}
+.fila {
+    cursor: pointer;
+}
+.fila:hover {
+    background: var(--enc-gris-fondo);
+}
+.fila-activa,
+.fila-activa:hover {
+    background: var(--enc-lima-fondo);
+}
+.folio {
+    padding: 0;
+    white-space: nowrap;
+    font: inherit;
+    font-weight: 700;
+    color: var(--enc-texto);
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+.contacto-nombre,
+.contacto-correo {
+    display: block;
+}
+.contacto-correo {
+    font-size: 0.8125rem;
+    color: var(--enc-gris);
+}
+
+.estatus {
+    display: inline-block;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--enc-gris);
+    background: var(--enc-gris-fondo);
+    border: 1px solid var(--enc-borde-suave);
+    border-radius: 999px;
+}
+.estatus-contestada {
+    color: var(--enc-texto);
+    background: var(--enc-lima-fondo);
+    border-color: var(--enc-lima-oscuro);
+}
+.estatus-sin-respuesta {
+    color: var(--enc-ambar);
+    background: var(--enc-ambar-fondo);
+    border-color: #e0a526;
+}
+.estatus-expirada {
+    color: var(--enc-error);
+    background: var(--enc-error-fondo);
+    border-color: var(--enc-error);
+}
+
+.satisfaccion {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.satisfaccion.nivel-bajo {
+    color: var(--enc-error);
+}
+.satisfaccion.nivel-regular {
+    color: var(--enc-ambar);
+}
+.satisfaccion.nivel-sin-dato {
+    font-weight: 400;
+    color: var(--enc-gris);
+}
+.vacio {
+    padding: 2rem 0;
+    text-align: center;
+    color: var(--enc-gris);
+}
+
+/* ---- Detalle ---- */
+.velo {
+    position: fixed;
+    inset: 0;
+    background: rgba(43, 47, 51, 0.35);
+}
+.detalle {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    width: min(32rem, 100%);
+    padding: 1.25rem 1.5rem 2rem;
+    overflow-y: auto;
+    background: #fff;
+    border-left: 3px solid var(--enc-lima);
+    box-shadow: -8px 0 24px rgba(43, 47, 51, 0.15);
+}
+.detalle-encabezado {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--enc-borde-suave);
+}
+.detalle-titulo {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--enc-gris);
+}
+.detalle-subtitulo {
+    margin: 0.25rem 0 0.5rem;
+    color: var(--enc-gris);
+}
+.respuestas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.respuesta {
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--enc-gris-fondo);
+}
+.respuesta-pregunta {
+    margin: 0 0 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--enc-gris);
+}
+.respuesta-valor {
+    margin: 0 0 0.25rem;
+    font-weight: 700;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.respuesta-vacia {
+    margin: 0;
+    font-style: italic;
+    color: var(--enc-gris);
+}
+
+@media (max-width: 640px) {
+    .panel {
+        padding: 1rem 1rem 2rem;
+    }
+    .encabezado {
+        flex-wrap: wrap;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .barra-relleno {
+        transition: width 200ms ease-out;
+    }
+}

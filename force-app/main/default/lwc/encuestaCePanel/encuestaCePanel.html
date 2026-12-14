@@ -1,0 +1,136 @@
+<template>
+    <div class="panel" onkeydown={manejarTeclaDetalle}>
+        <header class="encabezado">
+            <div class="encabezado-titulo">
+                <img class="logo" src={urlLogo} alt="Brivé" width="100" height="36" />
+                <div>
+                    <h1 class="titulo">Detalles encuestas de satisfacción</h1>
+                    <p class="subtitulo">Centro de Especialidad</p>
+                </div>
+            </div>
+            <button class="boton boton-secundario" type="button" onclick={manejarActualizar}>Actualizar</button>
+        </header>
+
+        <p lwc:if={hayError} class="aviso-error" role="alert">{error}</p>
+
+        <!-- Filtros -->
+        <section class="filtros" aria-label="Filtros">
+            <label class="campo">
+                <span class="campo-etiqueta">Tipo</span>
+                <select class="control" onchange={manejarTipo}>
+                    <option value="" selected={filtroTipoVacio}>Todos</option>
+                    <template for:each={opcionesTipo} for:item="o">
+                        <option key={o.valor} value={o.valor} selected={o.elegida}>{o.valor}</option>
+                    </template>
+                </select>
+            </label>
+            <label class="campo">
+                <span class="campo-etiqueta">Estatus</span>
+                <select class="control" onchange={manejarEstatus}>
+                    <option value="" selected={filtroEstatusVacio}>Todos</option>
+                    <template for:each={opcionesEstatus} for:item="o">
+                        <option key={o.valor} value={o.valor} selected={o.elegida}>{o.etiqueta}</option>
+                    </template>
+                </select>
+            </label>
+            <label class="campo campo-ancho">
+                <span class="campo-etiqueta">Buscar</span>
+                <input
+                    class="control"
+                    type="search"
+                    placeholder="Empresa, nombre o correo"
+                    value={filtroTexto}
+                    oninput={manejarTexto}
+                />
+            </label>
+            <button lwc:if={hayFiltros} class="boton boton-secundario" type="button" onclick={limpiarFiltros}>
+                Limpiar
+            </button>
+        </section>
+
+        <!-- Listado -->
+        <section class="listado" aria-live="polite">
+            <p class="conteo">
+                <span lwc:if={cargando}>Cargando…</span>
+                <span lwc:else>{textoConteo}</span>
+            </p>
+
+            <div lwc:if={hayFilas} class="tabla-contenedor">
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col">Folio</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Empresa</th>
+                            <th scope="col">Contacto</th>
+                            <th scope="col">Estatus</th>
+                            <th scope="col">Enviada</th>
+                            <th scope="col">Contestada</th>
+                            <th scope="col" class="derecha">Satisfacción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={filasTabla} for:item="f">
+                            <tr key={f.id} class={f.claseFila} data-id={f.id} onclick={manejarAbrir}>
+                                <td>
+                                    <button
+                                        class="folio"
+                                        type="button"
+                                        data-id={f.id}
+                                        aria-label={f.etiquetaAbrir}
+                                    >
+                                        {f.folio}
+                                    </button>
+                                </td>
+                                <td>{f.tipo}</td>
+                                <td>{f.empresa}</td>
+                                <td>
+                                    <span class="contacto-nombre">{f.nombre}</span>
+                                    <span class="contacto-correo">{f.correo}</span>
+                                </td>
+                                <td><span class={f.claseEstatus}>{f.estatusEtiqueta}</span></td>
+                                <td class="fecha">{f.envio}</td>
+                                <td class="fecha">{f.respuesta}</td>
+                                <td class="derecha"><span class={f.claseSatisfaccion}>{f.satisfaccionTexto}</span></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+
+            <p lwc:if={sinFilas} class="vacio">No hay encuestas con estos filtros.</p>
+        </section>
+
+        <!-- Detalle de una encuesta -->
+        <div lwc:if={hayDetalle} class="velo" onclick={cerrarDetalle}></div>
+        <aside lwc:if={hayDetalle} class="detalle" role="dialog" aria-modal="true" aria-label="Respuestas de la encuesta">
+            <header class="detalle-encabezado">
+                <div>
+                    <h2 class="detalle-titulo">{tituloDetalle}</h2>
+                    <p class="detalle-subtitulo">{subtituloDetalle}</p>
+                    <span class={claseEstatusDetalle}>{estatusDetalle}</span>
+                </div>
+                <button class="boton boton-secundario" type="button" onclick={cerrarDetalle}>Cerrar</button>
+            </header>
+
+            <p lwc:if={cargandoDetalle} class="conteo">Cargando respuestas…</p>
+            <p lwc:if={hayErrorDetalle} class="aviso-error" role="alert">{errorDetalle}</p>
+
+            <ol class="respuestas">
+                <template for:each={respuestasDetalle} for:item="r">
+                    <li key={r.clave} class="respuesta">
+                        <p class="respuesta-pregunta">{r.texto}</p>
+                        <p lwc:if={r.vacia} class="respuesta-vacia">Sin respuesta</p>
+                        <template lwc:elseif={r.esEscala}>
+                            <p class="respuesta-valor">{r.textoEscala}</p>
+                            <div class="barra" aria-hidden="true">
+                                <div class={r.claseBarra} style={r.anchoBarra}></div>
+                            </div>
+                        </template>
+                        <p lwc:else class="respuesta-valor">{r.valor}</p>
+                    </li>
+                </template>
+            </ol>
+        </aside>
+    </div>
+</template>

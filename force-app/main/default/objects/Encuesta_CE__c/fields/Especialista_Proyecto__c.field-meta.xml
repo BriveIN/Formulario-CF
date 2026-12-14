@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Especialista_Proyecto__c</fullName>
+    <label>Especialista (Proyecto)</label>
+    <description>Proyecto: especialista a cargo del proyecto.</description>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Paola Morales</fullName>
+                <default>false</default>
+                <label>Paola Morales</label>
+            </value>
+            <value>
+                <fullName>Inés Escamilla</fullName>
+                <default>false</default>
+                <label>Inés Escamilla</label>
+            </value>
+            <value>
+                <fullName>Rafael Chang</fullName>
+                <default>false</default>
+                <label>Rafael Chang</label>
+            </value>
+            <value>
+                <fullName>América Aragón</fullName>
+                <default>false</default>
+                <label>América Aragón</label>
+            </value>
+            <value>
+                <fullName>Magdiel Espinosa</fullName>
+                <default>false</default>
+                <label>Magdiel Espinosa</label>
+            </value>
+            <value>
+                <fullName>Leonela Castillo</fullName>
+                <default>false</default>
+                <label>Leonela Castillo</label>
+            </value>
+            <value>
+                <fullName>Alejandro Moreno</fullName>
+                <default>false</default>
+                <label>Alejandro Moreno</label>
+            </value>
+            <value>
+                <fullName>Amairani Castro</fullName>
+                <default>false</default>
+                <label>Amairani Castro</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <required>false</required>
+</CustomField>

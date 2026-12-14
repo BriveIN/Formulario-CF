@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Referencia__c</fullName>
+    <label>Referencia (sesión o proyecto)</label>
+    <description>Proyecto que se evalúa (la encuesta de proyecto lo muestra y el cliente lo puede corregir) o identificador de la sesión en las de capacitación. Distingue encuestas del mismo contacto y tipo.</description>
+    <type>Text</type>
+    <length>150</length>
+    <required>false</required>
+</CustomField>

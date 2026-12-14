@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sesion_Evaluatest__c</fullName>
+    <label>Sesión (Evaluatest)</label>
+    <description>Evaluatest: nombre de la sesión.</description>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Habilitamiento Evaluatest IA</fullName>
+                <default>false</default>
+                <label>Habilitamiento Evaluatest IA</label>
+            </value>
+            <value>
+                <fullName>Diseño de perfiles</fullName>
+                <default>false</default>
+                <label>Diseño de perfiles</label>
+            </value>
+            <value>
+                <fullName>ESIC: metodología y aplicación</fullName>
+                <default>false</default>
+                <label>ESIC: metodología y aplicación</label>
+            </value>
+            <value>
+                <fullName>Dudas</fullName>
+                <default>false</default>
+                <label>Dudas</label>
+            </value>
+            <value>
+                <fullName>Etegrity: Evaluación de Integridad</fullName>
+                <default>false</default>
+                <label>Etegrity: Evaluación de Integridad</label>
+            </value>
+            <value>
+                <fullName>Entrevista por competencias</fullName>
+                <default>false</default>
+                <label>Entrevista por competencias</label>
+            </value>
+            <value>
+                <fullName>Interpretación e integración de resultados</fullName>
+                <default>false</default>
+                <label>Interpretación e integración de resultados</label>
+            </value>
+            <value>
+                <fullName>Data explorer</fullName>
+                <default>false</default>
+                <label>Data explorer</label>
+            </value>
+            <value>
+                <fullName>Sesión personalizada</fullName>
+                <default>false</default>
+                <label>Sesión personalizada</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <required>false</required>
+</CustomField>

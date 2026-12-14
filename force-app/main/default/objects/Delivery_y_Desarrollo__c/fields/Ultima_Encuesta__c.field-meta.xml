@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Ultima_Encuesta__c</fullName>
+    <label>Última encuesta de satisfacción</label>
+    <description>Última encuesta de satisfacción que se mandó desde esta implementación. La mantiene EncuestaCEService al enviarla; de ahí salen los demás campos de encuesta.</description>
+    <type>Lookup</type>
+    <referenceTo>Encuesta_CE__c</referenceTo>
+    <relationshipName>Implementaciones_Ultima_Encuesta</relationshipName>
+    <relationshipLabel>Registros que la tienen como última encuesta</relationshipLabel>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <required>false</required>
+</CustomField>

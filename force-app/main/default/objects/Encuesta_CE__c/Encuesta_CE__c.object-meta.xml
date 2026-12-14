@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Encuesta del Centro de Especialidad</label>
+    <pluralLabel>Encuestas del Centro de Especialidad</pluralLabel>
+    <description>Encuesta de satisfacción del Centro de Especialidad enviada a un contacto: capacitación Entorno+, Evaluatest IA o proyecto. Alimenta los dashboards de satisfacción.</description>
+    <nameField>
+        <label>Folio</label>
+        <type>AutoNumber</type>
+        <displayFormat>ENC-{00000}</displayFormat>
+        <startingNumber>1</startingNumber>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>Private</sharingModel>
+    <externalSharingModel>Private</externalSharingModel>
+    <enableReports>true</enableReports>
+    <enableActivities>false</enableActivities>
+    <enableHistory>false</enableHistory>
+    <enableSearch>true</enableSearch>
+    <allowInChatterGroups>false</allowInChatterGroups>
+</CustomObject>
