@@ -235,4 +235,26 @@ private class EncuestaSatisfaccionTest {
         Assert.isNull(satisfaccionCap(copia.Id));
     }
     }
+
+    @IsTest
+    static void conElPermisoManualSoloEseUsuarioPuedeEditar() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        Capacitaci_n__c c = crearCapacitacion('permiso');
+        Encuesta__c e = nuevaEncuesta(c.Id, 'Satisfacción Capacitación');
+        contestar(e.Id, 9);
+        // sin el permiso, el cambio se rechaza
+        EncuestaSatisfaccionBloqueo.simularPermisoManual = false;
+        Database.SaveResult r = Database.update(new Capacitaci_n__c(Id = c.Id, Satisfacci_n_Capacitaci_n__c = 5), false);
+        Assert.isFalse(r.isSuccess(), 'Sin el permiso no se puede editar');
+        // con el permiso (el administrador), sí
+        EncuestaSatisfaccionBloqueo.simularPermisoManual = true;
+        update new Capacitaci_n__c(Id = c.Id, Satisfacci_n_Capacitaci_n__c = 7);
+        Assert.areEqual(7, satisfaccionCap(c.Id), 'Con el permiso se puede editar');
+        // y al clonar, quien tiene el permiso conserva el valor
+        Capacitaci_n__c copia = c.clone(false, true, false, false);
+        copia.Satisfacci_n_Capacitaci_n__c = 8;
+        insert copia;
+        Assert.areEqual(8, satisfaccionCap(copia.Id), 'Con el permiso el valor se conserva al crear');
+    }
+    }
 }

@@ -10,6 +10,7 @@
  * Avisos: a cada RESPONSABLE (el nombre de "Responsable de la Capacitación/Implementación", con su correo en el metadato
  * Encuesta_Responsable__mdt) y a los CONSULTORES ASOCIADOS del registro (campo "Consultor Asociado") les llega UNA notificación de Salesforce (la campanita, si tiene usuario) y UN correo al terminar el trabajo del día,
  * con cuántos registros tienen novedades y qué pasó. Quien ya no está en Brivé no tiene correo en la lista: no se le avisa a nadie.
+ * Cuando se manda el TOQUE 3, el aviso le llega además al DUEÑO DE LA OPORTUNIDAD del registro, si es un usuario activo y la cuenta no es de prueba (Patito).
  * En un sandbox la campanita va a quien corre el trabajo y el correo a la primera dirección permitida (etiqueta Encuesta_Correos_Sandbox).
  */
 public without sharing class EncuestaToquesAutomaticos implements Schedulable, Database.Batchable<Id>, Database.Stateful {
@@ -120,8 +121,8 @@ public without sharing class EncuestaToquesAutomaticos implements Schedulable, D
         String objeto = registroId.getSObjectType().getDescribe().getName();
         Boolean esCapacitacion = objeto == 'Capacitaci_n__c';
         String consulta = esCapacitacion
-            ? 'SELECT Id, Name, RecordType.DeveloperName, Soluci_n_Adquirida__c, Responsable_de_la_Capacitaci_n__c, Consultor_Asociado__c, Cuenta_Comercial__r.Name, Contacto__r.FirstName FROM Capacitaci_n__c WHERE Id = :id'
-            : 'SELECT Id, Name, Tipo_de_Ejecucion__c, Soluci_n_adquirida__c, Responsable_de_la_Implementaci_n__c, Consultor_Asociado__c, Cuenta_Comercial__r.Name, Contacto__r.FirstName FROM Delivery_y_Desarrollo__c WHERE Id = :id';
+            ? 'SELECT Id, Name, RecordType.DeveloperName, Soluci_n_Adquirida__c, Responsable_de_la_Capacitaci_n__c, Consultor_Asociado__c, Cuenta_Comercial__r.Name, Contacto__r.FirstName, Oportunidad__c, Oportunidad__r.Name, Oportunidad__r.OwnerId FROM Capacitaci_n__c WHERE Id = :id'
+            : 'SELECT Id, Name, Tipo_de_Ejecucion__c, Soluci_n_adquirida__c, Responsable_de_la_Implementaci_n__c, Consultor_Asociado__c, Cuenta_Comercial__r.Name, Contacto__r.FirstName, Oportunidad__c, Oportunidad__r.Name, Oportunidad__r.OwnerId FROM Delivery_y_Desarrollo__c WHERE Id = :id';
         List<SObject> filas = Database.queryWithBinds(consulta, new Map<String, Object>{ 'id' => registroId }, AccessLevel.SYSTEM_MODE);
         if (filas.isEmpty()) {
             return 0;
@@ -158,6 +159,8 @@ public without sharing class EncuestaToquesAutomaticos implements Schedulable, D
         );
         String nombreResponsable = (String) r.get(esCapacitacion ? 'Responsable_de_la_Capacitaci_n__c' : 'Responsable_de_la_Implementaci_n__c');
         info.seg.responsableNombre = nombreResponsable;
+        info.seg.oportunidadId = (Id) r.get('Oportunidad__c');
+        info.seg.oportunidadNombre = (String) r.getSObject('Oportunidad__r')?.get('Name');
         info.seg.responsableCorreo = correoDelResponsable(nombreResponsable);
         avisarCaducadas(registroId, campoOrigen, definicion, responsable, info, resumenes);
 
@@ -237,9 +240,18 @@ public without sharing class EncuestaToquesAutomaticos implements Schedulable, D
         }
         if (!enviadas.isEmpty()) {
             Database.update(enviadas, AccessLevel.SYSTEM_MODE);
+            // el dueño de la oportunidad se suma solo en el toque 3, y solo si no recibía ya el aviso como responsable o consultor
+            String dueno = correoDelDueno((Id) r.getSObject('Oportunidad__r')?.get('OwnerId'));
+            if (responsable.contains(dueno) || esCuentaDePrueba(info.cuenta)) {
+                dueno = null;
+            }
             for (Encuesta__c e : enviadas) {
                 info.seg.personas.add(new EncuestaCorreoResumen.Persona(e.Correo_Destinatario__c, (Integer) e.Numero_Toque__c, false, e.Fecha_Envio__c));
                 anotarTodos(resumenes, responsable, registroId, info, (Integer) e.Numero_Toque__c, 0);
+                if (dueno != null && e.Numero_Toque__c == EncuestaToques.MAX_TOQUES) {
+                    anotar(resumenes, dueno, registroId, info, EncuestaToques.MAX_TOQUES, 0);
+                    resumenes.get(dueno).detalles.get(registroId).comoDueno = true;
+                }
             }
         }
         completarSeguimiento(registroId, campoOrigen, definicion, info.seg);
@@ -354,6 +366,20 @@ public without sharing class EncuestaToquesAutomaticos implements Schedulable, D
         return destinatarios;
     }
 
+    /** Cuentas de prueba: las de nombre "Patito" (la misma regla que el dashboard). */
+    private static Boolean esCuentaDePrueba(String cuenta) {
+        return cuenta != null && cuenta.containsIgnoreCase('patito');
+    }
+
+    /** Correo del dueño de la oportunidad, solo si es un usuario activo; null en cualquier otro caso. */
+    @TestVisible
+    private static String correoDelDueno(Id duenoId) {
+        for (User u : [SELECT Email FROM User WHERE Id = :duenoId AND IsActive = true WITH SYSTEM_MODE]) {
+            return u.Email?.trim().toLowerCase();
+        }
+        return null;
+    }
+
     private static void anotarTodos(Map<String, Resumen> resumenes, List<String> destinatarios, Id registroId, EncuestaCorreoResumen.Detalle info, Integer toque, Integer caducadas) {
         for (String correo : destinatarios) {
             anotar(resumenes, correo, registroId, info, toque, caducadas);
@@ -427,6 +453,26 @@ public without sharing class EncuestaToquesAutomaticos implements Schedulable, D
         return null;
     }
 
+    /** Cómo saludar a cada destinatario: el nombre corto de la lista de responsables o, si no está (dueño de oportunidad), su nombre de usuario. */
+    private static Map<String, String> saludosDe(Set<String> correos) {
+        Map<String, String> saludos = new Map<String, String>();
+        Set<String> faltan = new Set<String>();
+        for (String correo : correos) {
+            String corto = nombreCorto(correo);
+            if (String.isBlank(corto)) {
+                faltan.add(correo);
+            } else {
+                saludos.put(correo, corto);
+            }
+        }
+        if (!faltan.isEmpty()) {
+            for (User u : [SELECT Email, FirstName FROM User WHERE IsActive = true AND Email IN :faltan WITH SYSTEM_MODE]) {
+                saludos.put(u.Email.toLowerCase(), u.FirstName);
+            }
+        }
+        return saludos;
+    }
+
     /** Cómo se saluda a ese correo ("Paola"); null si no está en la lista. */
     private static String nombreCorto(String correo) {
         for (Encuesta_Responsable__mdt r : Encuesta_Responsable__mdt.getAll().values()) {
@@ -466,15 +512,27 @@ public without sharing class EncuestaToquesAutomaticos implements Schedulable, D
                 usuariosCopia = [SELECT Id, Email FROM User WHERE IsActive = true AND Email IN :copiasUsuarios];
             }
             List<Messaging.SingleEmailMessage> mensajes = new List<Messaging.SingleEmailMessage>();
+            Map<String, String> saludos = saludosDe(resumenes.keySet());
             for (String correo : resumenes.keySet()) {
-                Resumen r = resumenes.get(correo);
+                Resumen r = parte(resumenes.get(correo), false); // como responsable o consultor
+                Resumen comoDueno = parte(resumenes.get(correo), true); // como dueño de la oportunidad (toque 3)
                 Id usuarioId = esSandbox ? UserInfo.getUserId() : usuarios.get(correo)?.Id;
-                if (usuarioId != null) {
+                String prefijoCopia = 'Copia · ' + (saludos.get(correo) == null ? correo : saludos.get(correo)) + ': ';
+                if (usuarioId != null && r != null) {
                     avisarResumen(usuarioId, r);
                 }
+                if (usuarioId != null && comoDueno != null) {
+                    avisarDueno(usuarioId, comoDueno, '');
+                }
                 for (User copia : usuariosCopia) {
-                    if (copia.Id != usuarioId) {
-                        avisarResumen(copia.Id, r, 'Copia · ' + nombreCorto(correo) + ': ');
+                    if (copia.Id == usuarioId) {
+                        continue;
+                    }
+                    if (r != null) {
+                        avisarResumen(copia.Id, r, prefijoCopia);
+                    }
+                    if (comoDueno != null) {
+                        avisarDueno(copia.Id, comoDueno, prefijoCopia);
                     }
                 }
                 // sandbox: el correo va a su dirección real solo si es una de las permitidas, o a la que se le haya redirigido; si no, a la primera permitida
@@ -482,20 +540,28 @@ public without sharing class EncuestaToquesAutomaticos implements Schedulable, D
                 if (String.isBlank(destino) || destino.endsWith('.invalid')) {
                     continue;
                 }
-                Messaging.SingleEmailMessage m = EncuestaCorreoResumen.armar(nombreCorto(correo), destino, r.detalles.values(), remitente);
+                List<Messaging.SingleEmailMessage> deEste = new List<Messaging.SingleEmailMessage>();
+                if (r != null) {
+                    deEste.add(EncuestaCorreoResumen.armar(saludos.get(correo), destino, r.detalles.values(), remitente));
+                }
+                if (comoDueno != null) {
+                    deEste.add(EncuestaCorreoResumen.armarParaDueno(saludos.get(correo), destino, comoDueno.detalles.values(), remitente));
+                }
                 List<String> cc = new List<String>();
                 for (String copia : copiasCorreo) {
                     if (copia != destino) {
                         cc.add(copia);
                     }
                 }
-                if (!cc.isEmpty()) {
-                    m.setCcAddresses(cc);
+                for (Messaging.SingleEmailMessage m : deEste) {
+                    if (!cc.isEmpty()) {
+                        m.setCcAddresses(cc);
+                    }
+                    if (esSandbox) {
+                        m.setSubject('[Sandbox · para ' + correo + '] ' + m.getSubject());
+                    }
+                    mensajes.add(m);
                 }
-                if (esSandbox) {
-                    m.setSubject('[Sandbox · para ' + correo + '] ' + m.getSubject());
-                }
-                mensajes.add(m);
             }
             if (!mensajes.isEmpty()) {
                 correosDeResumen.addAll(mensajes);
@@ -526,7 +592,41 @@ public without sharing class EncuestaToquesAutomaticos implements Schedulable, D
     private static void avisarResumen(Id usuarioId, Resumen resumen, String prefijo) {
         Integer n = resumen.registros.size();
         String titulo = prefijo + 'Encuestas de satisfacción: ' + n + (n == 1 ? ' registro con novedades' : ' registros con novedades');
-        String cuerpo = textoDelResumen(resumen);
+        campanita(usuarioId, titulo, textoDelResumen(resumen), resumen.registros);
+    }
+
+    /** Las campanitas del dueño de la oportunidad (toque 3): una por registro, para que cada una lo lleve a su capacitación, implementación o proyecto. */
+    private static void avisarDueno(Id usuarioId, Resumen resumen, String prefijo) {
+        for (EncuestaCorreoResumen.Detalle d : resumen.detalles.values()) {
+            campanita(usuarioId, prefijo + 'Apoya a conseguir la encuesta de tu cliente', EncuestaCorreoResumen.avisoParaDueno(d), new Set<Id>{ d.id });
+        }
+    }
+
+    /** De lo que pasó hoy, solo lo que se recibe como dueño (o solo lo que no); null si no hay nada. */
+    private static Resumen parte(Resumen todo, Boolean comoDueno) {
+        Resumen salida = new Resumen();
+        for (Id registroId : todo.detalles.keySet()) {
+            EncuestaCorreoResumen.Detalle d = todo.detalles.get(registroId);
+            if (d.comoDueno != comoDueno) {
+                continue;
+            }
+            salida.registros.add(registroId);
+            salida.detalles.put(registroId, d);
+            if (d.personasToque2 > 0) {
+                salida.conToque2.add(registroId);
+            }
+            if (d.personasToque3 > 0) {
+                salida.conToque3.add(registroId);
+            }
+            if (d.personasCaducadas > 0) {
+                salida.conCaducadas.add(registroId);
+            }
+        }
+        return salida.registros.isEmpty() ? null : salida;
+    }
+
+    private static void campanita(Id usuarioId, String titulo, String cuerpo, Set<Id> registrosDelAviso) {
+        Integer n = registrosDelAviso.size();
         if (soloRegistrarAvisos) {
             avisosDePrueba.add(usuarioId + '|' + titulo + '|' + cuerpo + '|' + (n == 1 ? 'registro' : 'dashboard'));
             return;
@@ -539,7 +639,7 @@ public without sharing class EncuestaToquesAutomaticos implements Schedulable, D
             Messaging.CustomNotification aviso = new Messaging.CustomNotification();
             aviso.setNotificationTypeId(tipos[0].Id);
             if (n == 1) {
-                aviso.setTargetId(new List<Id>(resumen.registros)[0]);
+                aviso.setTargetId(new List<Id>(registrosDelAviso)[0]);
             } else {
                 aviso.setTargetPageRef('{"type":"standard__navItemPage","attributes":{"apiName":"Dashboard_Encuestas"}}');
             }

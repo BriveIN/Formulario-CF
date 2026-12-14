@@ -132,9 +132,30 @@ public inherited sharing class EncuestaSatisfaccion {
      * true = la capacitación o implementación tiene la calificación CAPTURADA A MANO (encuesta fuera de Salesforce): su campo de satisfacción
      * trae valor pero no hay ninguna encuesta contestada en el sistema. A esos registros no se les manda encuesta, para no duplicar a quien ya contestó.
      */
+    /** Pruebas: ids (separados por coma) que se tratan como "sin envío"; null = lo que diga la etiqueta Encuesta_Registros_Sin_Envio. */
+    @TestVisible private static String simularSinEnvio;
+
+    /** true = el registro está en la lista de la etiqueta Encuesta_Registros_Sin_Envio: su calificación la captura el equipo a mano y no se le manda encuesta. */
+    public static Boolean registroSinEnvio(Id registroId) {
+        if (registroId == null) {
+            return false;
+        }
+        String lista = simularSinEnvio != null ? simularSinEnvio : (Test.isRunningTest() ? '' : Label.Encuesta_Registros_Sin_Envio);
+        String clave = String.valueOf(registroId).left(15);
+        for (String token : lista.split('[,;\\s]+')) {
+            if (String.isNotBlank(token) && token.trim().left(15) == clave) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static Boolean calificacionCapturadaAMano(Id registroId) {
         if (registroId == null) {
             return false;
+        }
+        if (registroSinEnvio(registroId)) {
+            return true;
         }
         String objeto = registroId.getSObjectType().getDescribe().getName();
         Boolean esCapacitacion = objeto == 'Capacitaci_n__c';

@@ -1,0 +1,17 @@
+<template>
+    <template lwc:if={hayDatos}>
+        <ul class="lista">
+            <template for:each={filas} for:item="f">
+                <li key={f.key} class="fila">
+                    <span class="etiqueta">{f.label}</span>
+                    <span class="pista"><span class="relleno" style={f.estilo}></span></span>
+                    <span class="valor">{f.texto}</span>
+                    <span class="detalle">{f.detalle}</span>
+                </li>
+            </template>
+        </ul>
+    </template>
+    <template lwc:else>
+        <p class="vacio">{sinDatos}</p>
+    </template>
+</template>

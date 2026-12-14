@@ -286,6 +286,28 @@ private class EncuestaAutoEnvioTest {
     }
 
     @IsTest
+    static void unRegistroDeLaListaSinEnvioNoRecibeEncuesta() {
+        System.runAs(EncuestaTestAcceso.actual()) {
+        EncuestaAutoEnvio.simularAutomatico = true;
+        EncuestaAutoEnvio.simularSandbox = true;
+        EncuestaCorreo.simularEnviado = true;
+        Delivery_y_Desarrollo__c imp = implementacion('Entorno+', 'Implementación', CORREO_OK);
+        Delivery_y_Desarrollo__c otra = implementacion('Entorno+', 'Implementación', 'otra.persona@brivesoluciones.com');
+        EncuestaSatisfaccion.simularSinEnvio = 'a0N000000000001, ' + imp.Id;
+        Assert.isTrue(EncuestaSatisfaccion.registroSinEnvio(imp.Id));
+        Assert.isFalse(EncuestaSatisfaccion.registroSinEnvio(otra.Id));
+        Test.startTest();
+        update new List<Delivery_y_Desarrollo__c>{
+            new Delivery_y_Desarrollo__c(Id = imp.Id, Etapa_del_Proyecto__c = 'Implementación Finalizada'),
+            new Delivery_y_Desarrollo__c(Id = otra.Id, Etapa_del_Proyecto__c = 'Implementación Finalizada')
+        };
+        Test.stopTest();
+        Assert.areEqual(0, [SELECT COUNT() FROM Encuesta__c WHERE Implementacion__c = :imp.Id], 'El registro de la lista no recibe encuesta.');
+        Assert.areEqual(1, [SELECT COUNT() FROM Encuesta__c WHERE Implementacion__c = :otra.Id], 'Los demás siguen igual.');
+    }
+    }
+
+    @IsTest
     static void unaImplementacionQueSoloAvanzaDeEtapaNoManda() {
         System.runAs(EncuestaTestAcceso.actual()) {
         EncuestaAutoEnvio.simularAutomatico = true;

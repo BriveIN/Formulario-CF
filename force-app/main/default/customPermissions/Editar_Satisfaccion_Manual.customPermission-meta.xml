@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Permite editar a mano la satisfacción de Capacitación (Satisfacci_n_Capacitaci_n__c) e Implementación (Satisfacion_del_Cliente__c), que normalmente solo calcula el sistema con las encuestas. Solo para el administrador.</description>
+    <isLicensed>false</isLicensed>
+    <label>Editar satisfacción a mano</label>
+</CustomPermission>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <applicationVisibilities>
+        <application>Dashboard_Encuestas</application>
+        <visible>true</visible>
+    </applicationVisibilities>
+    <classAccesses>
+        <apexClass>EncuestaCuentaController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaDashboardController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description>Acceso a la app Dashboard de encuestas. Se usa junto con Encuesta_Calidad_Interno (lectura de campos y objetos).</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Dashboard de encuestas (usuario interno)</label>
+    <tabSettings>
+        <tab>Dashboard_Encuestas</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+</PermissionSet>

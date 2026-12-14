@@ -4,6 +4,6 @@
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Texto de bienvenida</label>
     <length>1000</length>
-    <visibleLines>3</visibleLines>
     <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
 </CustomField>

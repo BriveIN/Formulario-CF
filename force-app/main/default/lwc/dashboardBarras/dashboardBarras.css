@@ -1,0 +1,9 @@
+:host { display: block; }
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.fila { display: grid; grid-template-columns: minmax(90px, 32%) 1fr 36px minmax(48px, auto); align-items: center; gap: 10px; font-size: 13px; }
+.etiqueta { color: #1d2227; overflow-wrap: anywhere; }
+.pista { height: 10px; background: #eceff1; border-radius: 999px; overflow: hidden; }
+.relleno { display: block; height: 100%; border-radius: 999px; }
+.valor { font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+.detalle { font-size: 12px; color: #6b7680; }
+.vacio { margin: 0; padding: 24px 0; text-align: center; color: #6b7680; font-size: 13px; }

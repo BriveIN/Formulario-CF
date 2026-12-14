@@ -1,0 +1,97 @@
+<template>
+    <div class="vista">
+        <header class="encabezado">
+            <p class="eyebrow">Mejora continua · aspectos y soluciones</p>
+            <h1 class="titulo">De los comentarios a los temas</h1>
+            <p class="descripcion">Identifica qué aspectos se mencionan por solución y abre cada uno para encontrar patrones concretos.</p>
+        </header>
+
+        <template lwc:if={hayRespuestas}>
+            <div class="nota-fila">
+                <span>{textoMenciones}</span>
+                <span class="sep"></span>
+                <span>Se cuentan menciones de aspectos y temas, no clientes únicos</span>
+            </div>
+
+            <template lwc:if={hayAspectos}>
+                <div class="distribucion">
+                    <section class="panel">
+                        <h2 class="panel-titulo">Soluciones × aspectos</h2>
+                        <p class="panel-sub">Más oscuro = más menciones. El punto indica la calificación promedio de quienes lo mencionaron.</p>
+                        <div class="tabla-envoltura">
+                            <table class="tabla">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Aspecto</th>
+                                        <th scope="col" class="num">Calificación</th>
+                                        <template for:each={columnas} for:item="c">
+                                            <th key={c.key} scope="col" class="num">{c.nombre}</th>
+                                        </template>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={filas} for:item="f">
+                                        <tr key={f.aspecto} class={f.clase}>
+                                            <th scope="row">
+                                                <button type="button" class="elegir" data-aspecto={f.aspecto} aria-pressed={f.presionado} onclick={manejarSeleccion}>
+                                                    <span>{f.aspecto}</span>
+                                                    <span class="total">{f.total}</span>
+                                                </button>
+                                            </th>
+                                            <td class="num">
+                                                <span class="califica" title={f.tituloEstado}>
+                                                    <span class="punto" style={f.estiloEstado}></span>{f.promedio}
+                                                </span>
+                                            </td>
+                                            <template for:each={f.celdas} for:item="celda">
+                                                <td key={celda.key} class="num">
+                                                    <button type="button" class={celda.clase} data-aspecto={f.aspecto} aria-label={celda.etiqueta} onclick={manejarSeleccion}>
+                                                        {celda.cantidad}
+                                                    </button>
+                                                </td>
+                                            </template>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                        <ul class="leyenda" aria-label="Intensidad de menciones">
+                            <li>Menos menciones</li>
+                            <template for:each={leyenda} for:item="l">
+                                <li key={l.key}><span class={l.clase}></span></li>
+                            </template>
+                            <li>Más menciones</li>
+                        </ul>
+                    </section>
+
+                    <section class="panel" aria-live="polite">
+                        <p class="panel-sub sin-margen">Aspecto seleccionado</p>
+                        <h2 class="panel-titulo">{aspectoActivo}</h2>
+                        <p class="panel-sub">Temas mencionados dentro de este aspecto, por frecuencia.</p>
+                        <c-dashboard-barras items={temas} maximo={maximoTemas} sin-datos="Sin temas elegidos para este aspecto."></c-dashboard-barras>
+                        <p class="nota">La cantidad son menciones, no respuestas únicas.</p>
+                    </section>
+                </div>
+            </template>
+            <template lwc:else>
+                <div class="vacio-grande">
+                    <strong>Nadie eligió aspectos en este periodo</strong>
+                    <span>Los aspectos son opcionales en la encuesta; por eso puede haber respuestas sin ellos.</span>
+                </div>
+            </template>
+
+            <section class="panel">
+                <h2 class="panel-titulo">Índice de satisfacción por solución</h2>
+                <p class="panel-sub">Promedio del periodo · escala de 1 a 10 · cambio frente al periodo anterior</p>
+                <c-dashboard-barras items={porSolucion} maximo="10" zonas={zonasCalificacion} sin-datos="No hay calificaciones para comparar."></c-dashboard-barras>
+                <p class="nota">Solo el índice de satisfacción del Centro de Especialidad. No se combina con el NPS de acompañamiento.</p>
+            </section>
+        </template>
+        <template lwc:else>
+            <div class="vacio-grande">
+                <strong>No hay encuestas de satisfacción contestadas con estos filtros</strong>
+                <span>Amplía el periodo o quita la solución, el especialista o la cuenta.</span>
+            </div>
+        </template>
+    </div>
+</template>
