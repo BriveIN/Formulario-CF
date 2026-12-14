@@ -1,0 +1,54 @@
+:host { display: block; color: #1d2227; }
+.vista { display: flex; flex-direction: column; gap: 16px; }
+.encabezado .eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: #5b6670; }
+.titulo { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.descripcion { margin: 4px 0 0; color: #5b6670; font-size: 14px; }
+
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.tarjeta { background: #fff; border-top: 3px solid #B2C433; border: 1px solid #e3e6e9; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px; min-height: 142px; }
+.tarjeta-aviso { border-color: #efe4d6; border-top-color: #a36d32; background: linear-gradient(155deg, #fffefa 0%, #fff 72%); }
+.tarjeta-cab { display: flex; justify-content: space-between; align-items: flex-start; color: #5b6670; }
+.etiqueta { font-size: 13px; color: #5b6670; }
+.valor { margin: 6px 0 0; font-size: 30px; font-weight: 740; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.detalle { margin: 0; font-size: 12px; color: #6b7680; }
+.muestra { margin: 0; font-size: 12px; color: #a36d32; }
+.tendencia { margin: auto 0 0; padding-top: 6px; font-size: 12px; display: flex; align-items: center; gap: 4px; color: #6b7680; }
+.tendencia.up { color: #5f6b14; }
+.tendencia.down { color: #b4532a; }
+
+.franja { border-left: 4px solid #B2C433; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: #f3f5f6; border: 1px solid #e3e6e9; border-radius: 10px; font-size: 13px; color: #3f4850; }
+.franja strong { font-size: 15px; color: #1d2227; }
+.franja-nota { color: #6b7680; }
+
+.par { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.panel { background: #fff; border: 1px solid #e3e6e9; border-radius: 12px; padding: 16px; }
+.panel-cab { display: flex; justify-content: space-between; align-items: flex-start; }
+.panel-titulo { margin: 0; font-size: 15px; font-weight: 650; }
+.panel-sub { margin: 2px 0 12px; font-size: 12px; color: #6b7680; }
+.nota { margin: 8px 0 0; font-size: 12px; color: #6b7680; }
+
+.vacio { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding: 28px 12px; color: #5b6670; font-size: 13px; }
+.vacio strong { color: #1d2227; font-size: 14px; }
+
+.contador { min-width: 32px; text-align: center; padding: 2px 10px; border-radius: 999px; background: #fbf2e6; color: #a36d32; font-weight: 650; font-variant-numeric: tabular-nums; }
+.casos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.caso { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #eceff1; border-radius: 10px; }
+.caso-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.caso-titulo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.caso-detalle { font-size: 12px; color: #6b7680; }
+.caso-puntaje { font-size: 12px; color: #b4532a; font-weight: 600; }
+.insignia { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid #dde1e4; color: #3f4850; background: #f3f5f6; }
+.boton { border: 1px solid #dde1e4; background: #fff; color: #5b6670; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.boton:hover { background: #f3f5f6; }
+.boton:focus-visible { outline: 2px solid #5b6670; outline-offset: 2px; }
+
+.tabla-envoltura { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tabla th, .tabla td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eceff1; white-space: nowrap; }
+.tabla thead th { font-size: 12px; font-weight: 600; color: #6b7680; }
+.tabla tbody th { font-weight: 600; }
+.tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.resultado { display: inline-flex; align-items: center; gap: 8px; }
+.punto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.medida { font-size: 12px; color: #6b7680; }
+.chica { font-size: 11px; color: #a36d32; }

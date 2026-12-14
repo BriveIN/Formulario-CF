@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Contestada__c</fullName>
+    <description>1 si está Contestada, 0 si no; vacío si está Reemplazada. El promedio de este campo es la tasa de respuesta.</description>
+    <externalId>false</externalId>
+    <formula>IF(Estatus__c = &quot;Reemplazada&quot;, null, IF(Estatus__c = &quot;Contestada&quot;, 1, 0))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Contestada (1/0)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

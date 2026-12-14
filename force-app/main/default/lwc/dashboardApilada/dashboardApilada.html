@@ -1,0 +1,20 @@
+<template>
+    <ul class="lista">
+        <template for:each={filas} for:item="f">
+            <li key={f.key} class="fila">
+                <span class="etiqueta">{f.label}</span>
+                <span class="barra" role="img" aria-label={f.label}>
+                    <template for:each={f.segmentos} for:item="s">
+                        <span key={s.key} class="segmento" style={s.estilo} title={s.titulo}>{s.texto}</span>
+                    </template>
+                </span>
+                <span class="detalle">{f.detalle}</span>
+            </li>
+        </template>
+    </ul>
+    <ul class="leyenda">
+        <template for:each={leyenda} for:item="l">
+            <li key={l.key}><span class="muestra" style={l.estilo}></span>{l.nombre}</li>
+        </template>
+    </ul>
+</template>

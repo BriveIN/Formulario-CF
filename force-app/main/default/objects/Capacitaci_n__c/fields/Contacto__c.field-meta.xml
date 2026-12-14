@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Contacto__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <inlineHelpText>Este es el contacto que se hará visible durante este proceso: recibe la encuesta de satisfacción. Escógelo entre los contactos registrados o dalo de alta.</inlineHelpText>
+    <label>Contacto</label>
+    <referenceTo>Contact</referenceTo>
+    <relationshipLabel>Capacitaciones</relationshipLabel>
+    <relationshipName>Capacitaciones</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

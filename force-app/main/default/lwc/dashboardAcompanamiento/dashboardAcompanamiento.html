@@ -1,0 +1,108 @@
+<template>
+    <div class="vista">
+        <header class="encabezado">
+            <p class="eyebrow">Acompañamiento · Clientes Felices</p>
+            <h1 class="titulo">El recorrido del cliente, hito a hito</h1>
+            <p class="descripcion">Sigue la experiencia en Mes 3, 6 y 9 y localiza cuentas que necesitan una conversación.</p>
+        </header>
+
+        <template lwc:if={hayRespuestas}>
+            <div class="nota-fila">
+                <span>Recomendación = promedio del puntaje (1 a 10) · solo Mes 3, 6 y 9</span>
+                <span class="sep"></span>
+                <span>La calificación del especialista no se incluye aquí</span>
+            </div>
+
+            <div class="par">
+                <section class="panel">
+                    <h2 class="panel-titulo">Recomendación por hito</h2>
+                    <p class="panel-sub">Si la experiencia mejora o cae durante el acompañamiento · escala de 1 a 10</p>
+                    <c-dashboard-line-chart
+                        puntos={puntosHitos}
+                        minimo="0"
+                        maximo="10"
+                        marcas={marcasHitos}
+                        zonas={zonasCalificacion}
+                        descripcion="Recomendación en Mes 3, Mes 6 y Mes 9"
+                    ></c-dashboard-line-chart>
+                    <p class="nota">Cada punto indica su n al pasar el cursor. Con menos de 5 respuestas es muestra pequeña.</p>
+                </section>
+
+                <section class="panel">
+                    <h2 class="panel-titulo">Experiencia por pregunta</h2>
+                    <p class="panel-sub">Promedio por hito · escala de 1 a 10</p>
+                    <h3 class="subtitulo">Sesión</h3>
+                    <c-dashboard-barras items={barrasSesion} maximo="10" zonas={zonasCalificacion} sin-datos="Sin respuestas de sesión."></c-dashboard-barras>
+                    <h3 class="subtitulo">Ejecutivo</h3>
+                    <c-dashboard-barras items={barrasEjecutivo} maximo="10" zonas={zonasCalificacion} sin-datos="Sin respuestas sobre el ejecutivo."></c-dashboard-barras>
+                    <p class="nota">El cumplimiento de objetivos se muestra aparte.</p>
+                </section>
+            </div>
+
+            <div class="par">
+                <section class="panel">
+                    <h2 class="panel-titulo">Cumplimiento de objetivos</h2>
+                    <p class="panel-sub">Distribución porcentual por hito · Mes 3 y Mes 9</p>
+                    <template lwc:if={hayObjetivos}>
+                        <c-dashboard-apilada items={objetivos}></c-dashboard-apilada>
+                    </template>
+                    <template lwc:else>
+                        <p class="vacio">Aún no hay respuestas de objetivos en este periodo.</p>
+                    </template>
+                </section>
+
+                <section class="panel">
+                    <h2 class="panel-titulo">Necesidades más solicitadas</h2>
+                    <p class="panel-sub">Mes 6 · temas prioritarios para el cliente</p>
+                    <c-dashboard-barras items={necesidades} maximo={maximoNecesidades} sin-datos="No hay necesidades registradas."></c-dashboard-barras>
+                    <h3 class="subtitulo">Lo que quieren lograr el próximo año</h3>
+                    <c-dashboard-barras items={proximosPasos} maximo={maximoProximosPasos} sin-datos="No hay respuestas de Mes 9."></c-dashboard-barras>
+                </section>
+            </div>
+
+            <section class="panel">
+                <h2 class="panel-titulo">Cuentas por hito</h2>
+                <p class="panel-sub">Recomendación de cada cuenta en Mes 3, 6 y 9 (1 a 10) · los puntos grises indican n menor que 5</p>
+                <div class="tabla-envoltura" tabindex="0" role="region" aria-label="Tabla de cuentas por hito, desplazable">
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th scope="col">Cuenta</th>
+                                <th scope="col">Mes 3</th>
+                                <th scope="col">Mes 6</th>
+                                <th scope="col">Mes 9</th>
+                                <th scope="col">Estado actual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={cuentas} for:item="c">
+                                <tr key={c.cuenta}>
+                                    <th scope="row" class="cuenta">{c.cuenta}</th>
+                                    <template for:each={c.hitos} for:item="h">
+                                        <td key={h.key}>
+                                            <span class="nps" title={h.titulo}>
+                                                <span class="punto" style={h.estilo}></span>
+                                                <strong>{h.texto}</strong>
+                                                <span class="n">{h.n}</span>
+                                            </span>
+                                        </td>
+                                    </template>
+                                    <td>
+                                        <span class="estado"><span class="punto" style={c.estiloEstado}></span>{c.estado}</span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="nota">Interpreta con cautela cualquier valor con n menor que 5.</p>
+            </section>
+        </template>
+        <template lwc:else>
+            <div class="vacio-grande">
+                <strong>No hay respuestas de acompañamiento con estos filtros</strong>
+                <span>Elige Clientes Felices o amplía el periodo, la solución o la cuenta.</span>
+            </div>
+        </template>
+    </div>
+</template>

@@ -1,0 +1,34 @@
+<template>
+    <template lwc:if={hayDatos}>
+        <svg class="chart" viewBox={viewBox} role="img" aria-label={descripcion} preserveAspectRatio="xMidYMid meet">
+            <template for:each={bandas} for:item="b">
+                <rect key={b.key} x="44" width="540" y={b.y} height={b.alto} fill={b.color} fill-opacity="0.10"></rect>
+            </template>
+            <template for:each={lineas} for:item="l">
+                <g key={l.key}>
+                    <line class="grid" x1="44" x2="584" y1={l.y} y2={l.y}></line>
+                    <text class="tick" x="36" y={l.yTexto} text-anchor="end">{l.texto}</text>
+                </g>
+            </template>
+            <template for:each={etiquetasX} for:item="e">
+                <text key={e.key} class="tick" x={e.x} y={e.y} text-anchor="middle">{e.texto}</text>
+            </template>
+            <template for:each={segmentos} for:item="s">
+                <path key={s.key} d={s.d} fill="none" stroke={color} stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>
+            </template>
+            <template for:each={circulos} for:item="c">
+                <circle key={c.key} class="punto" cx={c.x} cy={c.y} r="6" fill={c.relleno} stroke="#fff" stroke-width="2">
+                    <title>{c.titulo}</title>
+                </circle>
+            </template>
+        </svg>
+        <ul class="leyenda" if:true={zonas.length}>
+            <template for:each={leyenda} for:item="l">
+                <li key={l.key}><span class="muestra" style={l.estilo}></span>{l.etiqueta}</li>
+            </template>
+        </ul>
+    </template>
+    <template lwc:else>
+        <p class="vacio">Sin respuestas en este periodo.</p>
+    </template>
+</template>

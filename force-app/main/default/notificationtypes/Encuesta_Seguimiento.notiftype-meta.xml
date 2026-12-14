@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Seguimiento de encuestas de satisfacción</customNotifTypeName>
+    <description>Avisa al responsable de una capacitación o implementación cuando se mandó el segundo o tercer toque de la encuesta de satisfacción, o cuando caducó sin contestar.</description>
+    <desktop>true</desktop>
+    <masterLabel>Seguimiento de encuestas de satisfacción</masterLabel>
+    <mobile>true</mobile>
+    <slack>false</slack>
+</CustomNotificationType>

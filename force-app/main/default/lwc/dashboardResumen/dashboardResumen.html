@@ -1,0 +1,158 @@
+<template>
+    <div class="vista">
+        <header class="encabezado">
+            <p class="eyebrow">Resumen · lectura ejecutiva</p>
+            <h1 class="titulo">La experiencia, de un vistazo</h1>
+            <p class="descripcion">Señales de acompañamiento y especialistas, con cada métrica en su propio contexto.</p>
+        </header>
+
+        <div class="tarjetas">
+            <template for:each={tarjetas} for:item="t">
+                <article key={t.key} class={t.clase}>
+                    <div class="tarjeta-cab">
+                        <span class="etiqueta">{t.etiqueta}</span>
+                        <lightning-icon icon-name={t.iconoTarjeta} size="x-small" alternative-text=""></lightning-icon>
+                    </div>
+                    <p class="valor">{t.valor}</p>
+                    <p class="detalle">{t.detalle}</p>
+                    <p if:true={t.pequena} class="muestra">Muestra pequeña · interpretar con cuidado</p>
+                    <p class={t.claseTendencia}>
+                        <lightning-icon icon-name={t.icono} size="xx-small" alternative-text=""></lightning-icon>
+                        {t.tendencia}
+                    </p>
+                </article>
+            </template>
+        </div>
+
+        <div class="franja">
+            <lightning-icon icon-name="utility:clock" size="x-small" alternative-text=""></lightning-icon>
+            <span>Tiempo promedio de respuesta</span>
+            <strong>{tiempo}</strong>
+            <span class="franja-nota">entre encuestas contestadas</span>
+        </div>
+
+        <div class="par">
+            <section class="panel">
+                <h2 class="panel-titulo">Evolución de la recomendación</h2>
+                <p class="panel-sub">Clientes Felices · promedio del puntaje por mes · escala de 1 a 10</p>
+                <template lwc:if={mostrarRecomendacion}>
+                    <c-dashboard-line-chart
+                        puntos={puntosRecomendacion}
+                        minimo="0"
+                        maximo="10"
+                        marcas={marcasRecomendacion}
+                        zonas={zonasRecomendacion}
+                        descripcion="Evolución mensual de la recomendación"
+                    ></c-dashboard-line-chart>
+                    <p class="nota">Usa solo Mes 3, 6 y 9. El color de cada punto indica su estado; pasa el cursor para ver n.</p>
+                </template>
+                <template lwc:else>
+                    <div class="vacio">
+                        <strong>Esta métrica no aplica al filtro</strong>
+                        <span>La recomendación se calcula solo para Clientes Felices con respuestas en el periodo.</span>
+                    </div>
+                </template>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-titulo">Calificación de especialistas</h2>
+                <p class="panel-sub">Centro de Especialidad · encuestas de satisfacción. Responsable y consultor asociado de un registro comparten la misma calificación.</p>
+                <template lwc:if={mostrarCalificacion}>
+                    <c-dashboard-line-chart
+                        puntos={puntosCalificacion}
+                        minimo="0"
+                        maximo="10"
+                        marcas={marcasCalificacion}
+                        zonas={zonasCalificacion}
+                        descripcion="Evolución mensual de la calificación del especialista"
+                    ></c-dashboard-line-chart>
+                    <p class="nota">Escala de 1 a 10, igual que la recomendación de acompañamiento, pero se mide aparte: es otra pregunta.</p>
+                </template>
+                <template lwc:else>
+                    <div class="vacio">
+                        <strong>Esta métrica no aplica al filtro</strong>
+                        <span>El índice corresponde a las encuestas de satisfacción del Centro de Especialidad con respuestas.</span>
+                    </div>
+                </template>
+            </section>
+        </div>
+
+        <section class="panel">
+            <h2 class="panel-titulo">Resultados por tipo de encuesta</h2>
+            <p class="panel-sub">Todo en escala de 1 a 10: recomendación en Mes 3, 6 y 9; índice de satisfacción en las encuestas del Centro de Especialidad</p>
+            <template lwc:if={hayTipos}>
+                <div class="tabla-envoltura">
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th scope="col">Tipo de encuesta</th>
+                                <th scope="col">Área</th>
+                                <th scope="col" class="num">Enviadas</th>
+                                <th scope="col" class="num">Contestadas</th>
+                                <th scope="col" class="num">Tasa</th>
+                                <th scope="col">Resultado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={tipos} for:item="t">
+                                <tr key={t.key}>
+                                    <th scope="row">{t.tipo}</th>
+                                    <td>{t.area}</td>
+                                    <td class="num">{t.enviadas}</td>
+                                    <td class="num">{t.contestadas}</td>
+                                    <td class="num">{t.tasa}</td>
+                                    <td>
+                                        <span class="resultado">
+                                            <span class="punto" style={t.estilo}></span>
+                                            <strong>{t.valor}</strong>
+                                            <span class="medida">{t.medida} · {t.n}</span>
+                                            <span if:true={t.pequena} class="chica">Muestra pequeña</span>
+                                        </span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+            <template lwc:else>
+                <p class="nota">No hay encuestas con estos filtros.</p>
+            </template>
+        </section>
+
+        <section class="panel">
+            <div class="panel-cab">
+                <div>
+                    <h2 class="panel-titulo">Necesitan atención</h2>
+                    <p class="panel-sub">Detractores y calificaciones bajas, más recientes primero</p>
+                </div>
+                <span class="contador">{totalCasos}</span>
+            </div>
+            <template lwc:if={hayCasos}>
+                <ul class="casos">
+                    <template for:each={casos} for:item="c">
+                        <li key={c.id} class="caso">
+                            <div class="caso-texto">
+                                <div class="caso-titulo">
+                                    <strong>{c.cuenta}</strong>
+                                    <span class="insignia">{c.estatus}</span>
+                                </div>
+                                <span class="caso-detalle">{c.detalle}</span>
+                                <span class="caso-puntaje">{c.puntaje}</span>
+                            </div>
+                            <button class="boton" type="button" data-id={c.id} aria-label={c.etiquetaBoton} onclick={manejarRevisar}>
+                                Revisar
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:else>
+                <div class="vacio">
+                    <strong>Sin casos que requieran atención</strong>
+                    <span>Prueba otro periodo o solución para ampliar la búsqueda.</span>
+                </div>
+            </template>
+        </section>
+    </div>
+</template>

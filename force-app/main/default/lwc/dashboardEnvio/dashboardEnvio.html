@@ -1,0 +1,107 @@
+<template>
+    <div class="vista">
+        <header class="encabezado">
+            <p class="eyebrow">Apartado restringido · solo pruebas</p>
+            <h1 class="titulo">Enviar encuestas</h1>
+            <p class="descripcion">Elige una o varias encuestas y uno o varios correos. Cada persona recibe un enlace propio.</p>
+        </header>
+
+        <template lwc:if={cargandoConfig}>
+            <p class="apagado" role="status">Cargando…</p>
+        </template>
+        <template lwc:if={hayErrorConfig}>
+            <div class="aviso aviso-error" role="alert">
+                <strong>No se pudo abrir el apartado</strong>
+                <p>{errorConfig}</p>
+                <button type="button" class="boton" onclick={manejarReintentarConfig}>Reintentar</button>
+            </div>
+        </template>
+
+        <template lwc:if={hayConfig}>
+            <div class="aviso">
+                <strong>Solo para pruebas en sandbox.</strong>
+                <span>Solo se envía a correos {dominiosTexto}. {textoRemitente}. {textoTope}</span>
+            </div>
+
+            <section class="panel">
+                <h2 class="panel-titulo"><span class="paso">1</span>Elige las encuestas</h2>
+                <label class="todas">
+                    <input type="checkbox" checked={todasMarcadas} onchange={manejarTodas} />
+                    <span>Seleccionar todas</span>
+                </label>
+                <div class="grupos">
+                    <template for:each={grupos} for:item="g">
+                        <fieldset key={g.area} class="grupo">
+                            <legend>{g.area}</legend>
+                            <template for:each={g.opciones} for:item="o">
+                                <label key={o.valor} class={o.clase}>
+                                    <input type="checkbox" data-valor={o.valor} checked={o.marcada} onchange={manejarEncuesta} />
+                                    <span>{o.valor}</span>
+                                </label>
+                            </template>
+                        </fieldset>
+                    </template>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-titulo"><span class="paso">2</span>Escribe los correos</h2>
+                <p class="panel-sub">Uno o varios, separados por coma, espacio o salto de línea. Enter o el botón los agrega.</p>
+                <div class="captura">
+                    <label class="oculto" for="correos">Correos de destino</label>
+                    <textarea id="correos" rows="2" placeholder="nombre.apellido@brivesoluciones.com" value={texto} oninput={manejarTexto} onkeydown={manejarTecla}></textarea>
+                    <button type="button" class="boton" onclick={manejarAgregar}>Agregar</button>
+                </div>
+                <p if:true={avisoCorreos} class="error" role="alert">{avisoCorreos}</p>
+                <ul if:true={hayCorreos} class="pastillas" aria-label="Correos agregados">
+                    <template for:each={listaCorreos} for:item="c">
+                        <li key={c.correo}>
+                            <span>{c.correo}</span>
+                            <button type="button" class="quitar" data-correo={c.correo} aria-label={c.etiquetaQuitar} onclick={manejarQuitar}>×</button>
+                        </li>
+                    </template>
+                </ul>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-titulo"><span class="paso">3</span>Revisa y envía</h2>
+                <p class="resumen">{textoResumen}</p>
+                <p if:true={excedeTope} class="error" role="alert">Son más de las que se permiten por hora. Quita encuestas o personas.</p>
+                <template lwc:if={confirmando}>
+                    <div class="confirmacion" role="alertdialog" aria-label="Confirmar envío">
+                        <strong>¿Enviar {textoResumen}?</strong>
+                        <p>Se mandarán correos de prueba reales a los buzones indicados. No se puede deshacer.</p>
+                        <div class="acciones">
+                            <button type="button" class="boton principal" onclick={manejarConfirmar}>Sí, enviar</button>
+                            <button type="button" class="boton" onclick={manejarCancelar}>Cancelar</button>
+                        </div>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <button type="button" class="boton principal" disabled={botonRevisarDeshabilitado} onclick={manejarRevisar}>Revisar envío</button>
+                </template>
+                <p if:true={enviando} class="apagado" role="status" aria-live="polite">{progreso}</p>
+            </section>
+
+            <section if:true={hayResultados} class="panel" aria-live="polite">
+                <h2 class="panel-titulo">Resultado</h2>
+                <template for:each={resultadosVista} for:item="r">
+                    <div key={r.key} class="resultado">
+                        <h3>{r.correo} <span class="cuenta">{r.enviadas} de {r.total}</span></h3>
+                        <p if:true={r.hayError} class="error" role="alert">{r.error}</p>
+                        <ul class="filas">
+                            <template for:each={r.filas} for:item="f">
+                                <li key={f.key} class={f.clase}>
+                                    <strong>{f.tipo}</strong>
+                                    <span class="estado">{f.estado}</span>
+                                    <span class="mensaje">{f.mensaje}</span>
+                                    <a if:true={f.enlace} href={f.enlace} target="_blank" rel="noopener noreferrer">Abrir enlace</a>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                </template>
+            </section>
+        </template>
+    </div>
+</template>

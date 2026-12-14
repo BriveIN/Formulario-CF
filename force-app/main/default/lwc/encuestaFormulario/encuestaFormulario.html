@@ -1,0 +1,14 @@
+<template>
+    <!-- Todo (encuesta, cargando y avisos) vive en la misma tarjeta para que se vea igual. -->
+    <c-encuesta-pasos
+        definicion={definicion}
+        cliente={cliente}
+        cargando={cargando}
+        aviso={aviso}
+        enviando={enviando}
+        enviada={enviada}
+        error-envio={errorEnvio}
+        errores-servidor={erroresServidor}
+        onenviar={manejarEnvio}
+    ></c-encuesta-pasos>
+</template>

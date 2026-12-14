@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>M9 Objetivos</label>
+    <protected>false</protected>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Clave__c</field>
+        <value xsi:type="xsd:string">objetivos</value>
+    </values>
+    <values>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Objetivos&quot;,&quot;mostrarObjetivos&quot;:true,&quot;titulo&quot;:&quot;Objetivos compartidos&quot;,&quot;pregunta&quot;:&quot;¿Logramos juntos lo que nos propusimos al inicio del programa?&quot;,&quot;comentario&quot;:true,&quot;opciones&quot;:[&quot;Sí&quot;,&quot;Parcialmente&quot;,&quot;No&quot;],&quot;detalles&quot;:{&quot;Sí&quot;:&quot;Lo logramos&quot;,&quot;Parcialmente&quot;:&quot;En parte&quot;,&quot;No&quot;:&quot;Aún no&quot;},&quot;ayudaFrases&quot;:&quot;Puedes elegir más de una opción.&quot;,&quot;tituloFrases&quot;:{&quot;Sí&quot;:&quot;¿Qué salió bien?&quot;,&quot;Parcialmente&quot;:&quot;¿Qué lo dificultó?&quot;,&quot;No&quot;:&quot;¿Qué lo dificultó?&quot;},&quot;frases&quot;:{&quot;Sí&quot;:[&quot;Resolvió lo que compramos&quot;,&quot;Adopción del equipo&quot;,&quot;Resultados medibles&quot;,&quot;Resultados sostenidos&quot;,&quot;Proceso mejorado&quot;,&quot;Cumplido a tiempo&quot;,&quot;Cumplido como se acordó&quot;],&quot;Parcialmente&quot;:[&quot;Implementación incompleta&quot;,&quot;Alcance distinto al esperado&quot;,&quot;Cambios internos&quot;,&quot;No se adaptó a nuestro proceso&quot;,&quot;Faltó acompañamiento&quot;],&quot;No&quot;:[&quot;Implementación incompleta&quot;,&quot;Alcance distinto al esperado&quot;,&quot;Cambios internos&quot;,&quot;No se adaptó a nuestro proceso&quot;,&quot;Faltó acompañamiento&quot;]}}</value>
+    </values>
+    <values>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Mes_9</value>
+    </values>
+    <values>
+        <field>Entra_En_Puntaje__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Es_Nps__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">OPCIONES</value>
+    </values>
+</CustomMetadata>

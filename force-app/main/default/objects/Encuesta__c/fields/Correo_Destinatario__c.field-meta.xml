@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Correo_Destinatario__c</fullName>
+    <description>Correo al que se mandó el enlace. Identifica a los asistentes adicionales (que no son el contacto del registro) y se usa en el candado de toques.</description>
+    <externalId>false</externalId>
+    <label>Correo del destinatario</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Email</type>
+    <unique>false</unique>
+</CustomField>

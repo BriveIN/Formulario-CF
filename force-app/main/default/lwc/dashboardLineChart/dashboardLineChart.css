@@ -1,0 +1,8 @@
+:host { display: block; }
+.chart { width: 100%; height: auto; display: block; }
+.grid { stroke: #e3e6e9; stroke-width: 1; stroke-dasharray: 3 5; }
+.tick { fill: #6b7680; font-size: 12px; font-variant-numeric: tabular-nums; }
+.vacio { margin: 0; padding: 48px 0; text-align: center; color: #6b7680; font-size: 13px; }
+.leyenda { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #5b6670; }
+.leyenda li { display: flex; align-items: center; gap: 6px; }
+.muestra { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
