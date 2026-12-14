@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Encuesta de calidad</masterLabel>
+    <description>Formulario público de encuesta de calidad (Mes 3 / Mes 6). Lee el token del parámetro "t" de la URL.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+        <target>lightning__AppPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default,lightning__AppPage">
+            <property name="token" type="String" label="Token (solo para pruebas)"
+                description="Normalmente se toma de la URL (?t=...). Llenar solo para probar en una página de aplicación."/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

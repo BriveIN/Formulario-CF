@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Mes 3 - Cumple</label>
+    <protected>false</protected>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Campo_Destino__c</field>
+        <value xsi:type="xsd:string">Cumple_Objetivos__c</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">5</value>
+    </values>
+    <values>
+        <field>Solo_Lectura__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Texto__c</field>
+        <value xsi:type="xsd:string">¿Se están cumpliendo tus objetivos de compra?</value>
+    </values>
+    <values>
+        <field>Tipo_Encuesta__c</field>
+        <value xsi:type="xsd:string">Mes 3</value>
+    </values>
+    <values>
+        <field>Tipo_Respuesta__c</field>
+        <value xsi:type="xsd:string">Opcion unica</value>
+    </values>
+</CustomMetadata>

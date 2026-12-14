@@ -1,0 +1,50 @@
+{
+  "type": "sfdc_cms__view",
+  "title": "Home",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {},
+              "definition": "c:encuestaFormulario",
+              "id": "a33d6153-5ba5-4cb6-999b-a4d18a64e45a",
+              "type": "component"
+            }
+          ],
+          "id": "71533b34-ac16-4a99-b420-63a02da6138d",
+          "name": "content",
+          "title": "Contenido",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "",
+                "pageTitle": "Encuesta de calidad",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "438d4ef1-257e-42a0-ab2f-36920eb38455",
+              "type": "component"
+            }
+          ],
+          "id": "eba26d2f-c518-4692-b14a-d4a28f72a0c3",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "040ef1cc-f216-4bd5-8168-138188bf0e0c",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "Inner",
+    "viewType": "home"
+  },
+  "urlName": "home"
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Obligatoria__c</fullName>
+    <label>Obligatoria</label>
+    <description>Si el cliente debe responderla (solo si está visible).</description>
+    <type>Checkbox</type>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <defaultValue>false</defaultValue>
+</CustomField>
