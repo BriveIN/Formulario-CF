@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Recomendaciones - PRY Entregables</label>
+    <protected>false</protected>
+    <values>
+        <field>Activo__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Aspecto__c</field>
+        <value xsi:type="xsd:string">Entregables</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Solucion__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Tema__c</field>
+        <value xsi:type="xsd:string">Recomendaciones</value>
+    </values>
+    <values>
+        <field>Tipo_Encuesta__c</field>
+        <value xsi:type="xsd:string">Express Proyecto</value>
+    </values>
+</CustomMetadata>

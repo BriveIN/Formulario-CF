@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Calificacion_express_entre_1_y_10</fullName>
+    <active>true</active>
+    <description>La calificación de la encuesta express es un entero del 1 al 10.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Calificacion_Express__c)), OR(Calificacion_Express__c &lt; 1, Calificacion_Express__c &gt; 10))</errorConditionFormula>
+    <errorMessage>La calificación debe estar entre 1 y 10.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,92 @@
+<template>
+    <section class="analisis" aria-label="Análisis de las encuestas express">
+        <header class="cab">
+            <div>
+                <h2 class="titulo">Análisis de encuestas express</h2>
+                <p class="sub">Calificación del 1 al 10, aspectos y temas que eligen los clientes.</p>
+            </div>
+            <div class="filtros">
+                <label class="campo"><span>Período</span>
+                    <select onchange={cambiarPeriodo}>
+                        <template for:each={opcionesPeriodo} for:item="o"><option key={o.valor} value={o.valor} selected={o.elegida}>{o.etiqueta}</option></template>
+                    </select>
+                </label>
+                <label lwc:if={mostrarEjecucion} class="campo"><span>Tipo de ejecución</span>
+                    <select onchange={cambiarEjecucion}>
+                        <option value="">Todas</option>
+                        <template for:each={opcionesEjecucion} for:item="o"><option key={o.valor} value={o.valor} selected={o.elegida}>{o.valor}</option></template>
+                    </select>
+                </label>
+                <label class="campo"><span>Solución</span>
+                    <select onchange={cambiarSolucion}>
+                        <option value="">Todas</option>
+                        <template for:each={opcionesSolucion} for:item="o"><option key={o.valor} value={o.valor} selected={o.elegida}>{o.valor}</option></template>
+                    </select>
+                </label>
+                <label class="campo"><span>Especialista</span>
+                    <select onchange={cambiarResponsable}>
+                        <option value="">Todos</option>
+                        <template for:each={opcionesResponsable} for:item="o"><option key={o.valor} value={o.valor} selected={o.elegida}>{o.valor}</option></template>
+                    </select>
+                </label>
+            </div>
+        </header>
+
+        <p lwc:if={error} class="error" role="alert">{error}</p>
+        <p lwc:if={cargando} class="vacio">Cargando…</p>
+        <p lwc:if={sinDatos} class="vacio">Aún no hay encuestas express contestadas con estos filtros.</p>
+
+        <template lwc:if={hayDatos}>
+            <div class="cifras">
+                <div class="cifra"><span class="cifra-n">{total}</span><span class="cifra-t">Contestadas</span></div>
+                <div class="cifra"><span class="cifra-n">{promedio}</span><span class="cifra-t">Calificación promedio (de 10)</span></div>
+                <template for:each={semaforo} for:item="s">
+                    <div key={s.clave} class="cifra">
+                        <span class="cifra-n"><span class={s.clase}></span>{s.n}<small> · {s.pct}%</small></span>
+                        <span class="cifra-t">{s.etiqueta}</span>
+                    </div>
+                </template>
+            </div>
+
+            <div class="columnas">
+                <section class="col" aria-label={tituloMejorar}>
+                    <h3>{tituloMejorar}</h3>
+                    <p lwc:if={mejorar.hay} class="ayuda">Aspectos que más eligen quienes calificaron 1–8.</p>
+                    <p lwc:else class="vacio">{mejorar.vacioTexto}</p>
+                    <ul class="barras">
+                        <template for:each={mejorar.aspectos} for:item="a">
+                            <li key={a.clave}>
+                                <div class="barra-fila"><span class="barra-nombre">{a.clave}</span><span class="barra-n">{a.n}</span></div>
+                                <div class="barra"><span class="barra-relleno barra-mejorar" style={a.estilo}></span></div>
+                                <ul class="temas"><template for:each={a.temas} for:item="t"><li key={t.clave}>{t.texto}</li></template></ul>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+                <section class="col" aria-label={tituloDestacan}>
+                    <h3>{tituloDestacan}</h3>
+                    <p lwc:if={destacan.hay} class="ayuda">Aspectos que más destacan quienes calificaron 9–10.</p>
+                    <p lwc:else class="vacio">{destacan.vacioTexto}</p>
+                    <ul class="barras">
+                        <template for:each={destacan.aspectos} for:item="a">
+                            <li key={a.clave}>
+                                <div class="barra-fila"><span class="barra-nombre">{a.clave}</span><span class="barra-n">{a.n}</span></div>
+                                <div class="barra"><span class="barra-relleno barra-destaca" style={a.estilo}></span></div>
+                                <ul class="temas"><template for:each={a.temas} for:item="t"><li key={t.clave}>{t.texto}</li></template></ul>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+            </div>
+
+            <section class="palabras" aria-label="Palabras clave en los comentarios">
+                <h3>Palabras clave en los comentarios</h3>
+                <p class="ayuda">Lo que más se repite en los comentarios abiertos de todas las encuestas contestadas con estos filtros.</p>
+                <ul lwc:if={hayPalabras} class="temas temas-grandes">
+                    <template for:each={palabrasClave} for:item="p"><li key={p.palabra}>{p.texto}</li></template>
+                </ul>
+                <p lwc:else class="vacio">Sin comentarios en este período.</p>
+            </section>
+        </template>
+    </section>
+</template>

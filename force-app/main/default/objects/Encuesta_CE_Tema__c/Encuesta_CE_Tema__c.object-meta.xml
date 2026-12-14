@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionOverrides><actionName>Accept</actionName><type>Default</type></actionOverrides>
+    <allowInChatterGroups>false</allowInChatterGroups>
+    <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Un registro por cada tema que el cliente eligió en una encuesta express. Permite contar y reportar temas por aspecto, servicio, solución o especialista.</description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableFeeds>false</enableFeeds>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>false</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <label>Tema de encuesta CE</label>
+    <nameField>
+        <displayFormat>TEMA-{0000}</displayFormat>
+        <label>Folio del tema</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Temas de encuesta CE</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>

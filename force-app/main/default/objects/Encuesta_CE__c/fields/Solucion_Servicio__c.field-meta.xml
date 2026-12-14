@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Solucion_Servicio__c</fullName>
+    <description>Encuesta express: solución del servicio (Evaluatest IA, Entorno+, EVOU o Etegrity). Define los temas de Aprendizaje.</description>
+    <externalId>false</externalId>
+    <label>Solución del servicio</label>
+    <length>60</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

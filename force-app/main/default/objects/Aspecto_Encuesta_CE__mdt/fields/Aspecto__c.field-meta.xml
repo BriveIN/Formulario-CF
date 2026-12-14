@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Aspecto__c</fullName>
+    <description>Nombre del aspecto que ve el cliente; debe ser un valor de Encuesta_CE__c.Aspectos__c.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Aspecto</label>
+    <externalId>false</externalId>
+    <length>40</length>
+    <required>true</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,28 @@
+:host { display: block; color: #2b2f33; font-family: 'Circular Std', 'Avenir Next', Avenir, 'Segoe UI', Arial, sans-serif; }
+.sub { margin: 0 0 .5rem; font-size: .9375rem; color: #5b6670; }
+.interno { margin: .25rem 0 0; font-size: .75rem; color: #5b6670; }
+.margen { margin: .25rem 0 .5rem; }
+.separado { margin-top: .5rem; }
+.vacia { color: #5b6670; font-style: italic; }
+.error { padding: .6rem .8rem; color: #b3332c; background: #fbeceb; border-radius: 8px; }
+.indice { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; padding: 1rem; border: 1px solid #c3c8cd; border-radius: 10px; }
+.indice-num { font-size: 2.5rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.indice-txt { font-size: .8125rem; color: #5b6670; }
+.pill { display: inline-flex; align-items: center; padding: .125rem .625rem; border-radius: 999px; border: 1px solid; font-weight: 700; font-size: .875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill-verde { color: #4d5a14; background: #f4f7e1; border-color: #8bb04a; }
+.pill-amarillo { color: #8a5a00; background: #fdf1d6; border-color: #e0a526; }
+.pill-rojo { color: #b3332c; background: #fbeceb; border-color: #b3332c; }
+.sec { margin: 1.25rem 0 .25rem; font-size: .8125rem; font-weight: 700; color: #5b6670; letter-spacing: .02em; }
+.respuestas { margin: 0; padding: 0; list-style: none; }
+.resp { padding: .75rem 0; border-bottom: 1px solid #f0f1f2; }
+.resp-p { margin: 0 0 .25rem; font-size: .8125rem; color: #5b6670; }
+.resp-n { margin-right: .25rem; color: #8a939b; }
+.resp-v { margin: 0 0 .25rem; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; }
+.resp-vacia { margin: 0; font-style: italic; color: #5b6670; }
+.num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
+.num { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border-radius: 12px; border: 1px solid #8a939b; background: #fff; font-size: 1.125rem; font-weight: 700; }
+.num-marcado { background: #b2c433; border-color: #7e8c1f; }
+.extremos { display: flex; justify-content: space-between; margin-top: .25rem; font-size: .75rem; color: #5b6670; }
+.opts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.opt { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 .875rem; border-radius: 999px; border: 1px solid #8a939b; background: #fff; font-weight: 600; opacity: .75; }
+.opt-marcada { background: #b2c433; border-color: #7e8c1f; opacity: 1; }

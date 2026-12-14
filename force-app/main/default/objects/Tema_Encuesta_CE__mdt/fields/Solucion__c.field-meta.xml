@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Solucion__c</fullName>
+    <description>Solo para los temas que dependen de la solución (Aprendizaje). Vacío = aplica a todas.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Solución</label>
+    <externalId>false</externalId>
+    <length>60</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

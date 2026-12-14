@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tema__c</fullName>
+    <description>Texto del tema que ve el cliente.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Tema</label>
+    <externalId>false</externalId>
+    <length>80</length>
+    <required>true</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,216 @@
+<template>
+    <div class="panel" onkeydown={manejarTeclaDetalle}>
+        <header class="encabezado">
+            <div class="encabezado-titulo">
+                <img class="logo" src={urlLogo} alt="Brivé" width="100" height="36" />
+                <div>
+                    <h1 class="titulo">Detalles encuestas de satisfacción</h1>
+                </div>
+            </div>
+            <button class="boton boton-secundario" type="button" onclick={manejarActualizar}>Actualizar</button>
+        </header>
+
+        <p lwc:if={hayError} class="aviso-error" role="alert">{error}</p>
+
+        <!-- Pestañas: de dónde vienen las encuestas -->
+        <div class="pestanas" role="tablist" aria-label="Origen de las encuestas">
+            <template for:each={pestanas} for:item="p">
+                <button
+                    key={p.valor}
+                    class={p.clase}
+                    type="button"
+                    role="tab"
+                    aria-selected={p.seleccionada}
+                    data-origen={p.valor}
+                    onclick={manejarPestana}
+                >
+                    {p.etiqueta}
+                </button>
+            </template>
+        </div>
+
+        <!-- Análisis de las encuestas express (propuesta 2) -->
+        <c-encuesta-ce-express-analisis lwc:if={mostrarAnalisis} origen={origen}></c-encuesta-ce-express-analisis>
+
+        <!-- Filtros -->
+        <section class="filtros" aria-label="Filtros">
+            <label class="campo">
+                <span class="campo-etiqueta">Tipo</span>
+                <select class="control" onchange={manejarTipo}>
+                    <option value="" selected={filtroTipoVacio}>Todos</option>
+                    <template for:each={opcionesTipo} for:item="o">
+                        <option key={o.valor} value={o.valor} selected={o.elegida}>{o.etiqueta}</option>
+                    </template>
+                </select>
+            </label>
+            <label class="campo">
+                <span class="campo-etiqueta">Estatus</span>
+                <select class="control" onchange={manejarEstatus}>
+                    <option value="" selected={filtroEstatusVacio}>Todos</option>
+                    <template for:each={opcionesEstatus} for:item="o">
+                        <option key={o.valor} value={o.valor} selected={o.elegida}>{o.etiqueta}</option>
+                    </template>
+                </select>
+            </label>
+            <label class="campo campo-ancho">
+                <span class="campo-etiqueta">Buscar</span>
+                <input
+                    class="control"
+                    type="search"
+                    placeholder="Empresa, nombre o correo"
+                    value={filtroTexto}
+                    oninput={manejarTexto}
+                />
+            </label>
+            <label class="campo-check">
+                <input type="checkbox" checked={agrupar} onchange={manejarAgrupar} />
+                <span>Agrupar por registro</span>
+            </label>
+            <button lwc:if={hayFiltros} class="boton boton-secundario" type="button" onclick={limpiarFiltros}>
+                Limpiar
+            </button>
+        </section>
+
+        <!-- Listado -->
+        <section class="listado" aria-live="polite">
+            <p class="conteo">
+                <span lwc:if={cargando}>Cargando…</span>
+                <span lwc:else>{textoConteo}</span>
+                <span lwc:if={hayGrupos} class="conteo-acciones">
+                    <button class="enlace" type="button" onclick={expandirTodo}>Expandir todo</button>
+                    <button class="enlace" type="button" onclick={contraerTodo}>Contraer todo</button>
+                </span>
+            </p>
+
+            <div lwc:if={hayFilas} class="tabla-contenedor">
+                <table class="tabla">
+                    <template for:each={grupos} for:item="g">
+                        <tbody key={g.clave}>
+                            <tr lwc:if={g.mostrarEncabezado} class="grupo">
+                                <td colspan="9">
+                                    <div class="grupo-fila">
+                                        <button
+                                            class="grupo-boton grupo-boton-icono"
+                                            type="button"
+                                            data-clave={g.clave}
+                                            aria-expanded={g.abierto}
+                                            aria-label={g.etiquetaAlternar}
+                                            onclick={alternarGrupo}
+                                        >
+                                            <span class="grupo-icono" aria-hidden="true">{g.icono}</span>
+                                        </button>
+                                        <a
+                                            lwc:if={g.urlRegistro}
+                                            class="grupo-titulo grupo-enlace"
+                                            href={g.urlRegistro}
+                                            data-id={g.registroId}
+                                            data-objeto={g.objeto}
+                                            title={g.etiquetaAbrir}
+                                            onclick={abrirRegistro}
+                                            >{g.titulo}</a
+                                        >
+                                        <span lwc:else class="grupo-titulo">{g.titulo}</span>
+                                        <!-- El resto del encabezado también expande o contrae (el teclado ya tiene el botón del icono). -->
+                                        <button
+                                            class="grupo-boton grupo-boton-resto"
+                                            type="button"
+                                            tabindex="-1"
+                                            aria-hidden="true"
+                                            data-clave={g.clave}
+                                            onclick={alternarGrupo}
+                                        >
+                                            <span class="grupo-subtitulo">{g.subtitulo}</span>
+                                            <span class="grupo-resumen">{g.resumen}</span>
+                                            <span lwc:if={g.promedioTexto} class={g.clasePromedio}>{g.promedioTexto}</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <template lwc:if={g.abierto}>
+                                <!-- Los encabezados de columna salen solo cuando el grupo está expandido. -->
+                                <tr class="fila-encabezado">
+                                    <th scope="col">Folio</th>
+                                    <th scope="col">Tipo</th>
+                                    <th scope="col">Empresa</th>
+                                    <th scope="col">Contacto</th>
+                                    <th scope="col">Estatus</th>
+                                    <th scope="col">Aspectos</th>
+                                    <th scope="col">Enviada</th>
+                                    <th scope="col">Contestada</th>
+                                    <th scope="col" class="derecha">Satisfacción</th>
+                                </tr>
+                                <template for:each={g.filas} for:item="f">
+                                    <tr key={f.id} class={f.claseFila} data-id={f.id} onclick={manejarAbrir}>
+                                        <td>
+                                            <button
+                                                class="folio"
+                                                type="button"
+                                                data-id={f.id}
+                                                aria-label={f.etiquetaAbrir}
+                                            >
+                                                {f.folio}
+                                            </button>
+                                        </td>
+                                        <td>{f.tipoEtiqueta}</td>
+                                        <td>{f.empresa}</td>
+                                        <td>
+                                            <span class="contacto-nombre">{f.nombre}</span>
+                                            <span lwc:if={f.rol} class={f.claseRol}>{f.rol}</span>
+                                            <span class="contacto-correo">{f.correo}</span>
+                                        </td>
+                                        <td class="col-estatus">
+                                            <span class={f.claseEstatus}>{f.estatusEtiqueta}</span>
+                                            <span lwc:if={f.textoToque} class="toque">{f.textoToque}</span>
+                                            <span lwc:if={f.textoCaducidad} class={f.claseCaducidad}>{f.textoCaducidad}</span>
+                                            <span lwc:if={f.textoSiguiente} class={f.claseSiguiente}>{f.textoSiguiente}</span>
+                                        </td>
+                                        <td class="aspectos">{f.aspectosTexto}</td>
+                                        <td class="fecha">{f.envio}</td>
+                                        <td class="fecha">{f.respuesta}</td>
+                                        <td class="derecha"><span class={f.claseSatisfaccion}>{f.satisfaccionTexto}</span></td>
+                                    </tr>
+                                </template>
+                            </template>
+                        </tbody>
+                    </template>
+                </table>
+            </div>
+
+            <p lwc:if={sinFilas} class="vacio">No hay encuestas de {etiquetaPestana} con estos filtros.</p>
+        </section>
+
+        <!-- Detalle de una encuesta -->
+        <div lwc:if={hayDetalle} class="velo" onclick={cerrarDetalle}></div>
+        <aside lwc:if={hayDetalle} class="detalle" role="dialog" aria-modal="true" aria-label="Respuestas de la encuesta">
+            <header class="detalle-encabezado">
+                <div>
+                    <h2 class="detalle-titulo">{tituloDetalle}</h2>
+                    <p class="detalle-subtitulo">{subtituloDetalle}</p>
+                    <span class={claseEstatusDetalle}>{estatusDetalle}</span>
+                </div>
+                <button class="boton boton-secundario" type="button" onclick={cerrarDetalle}>Cerrar</button>
+            </header>
+
+            <c-encuesta-ce-respuesta-express lwc:if={esExpressDetalle} encuesta-id={seleccionada.id}></c-encuesta-ce-respuesta-express>
+
+            <p lwc:if={cargandoDetalle} class="conteo">Cargando respuestas…</p>
+            <p lwc:if={hayErrorDetalle} class="aviso-error" role="alert">{errorDetalle}</p>
+
+            <ol lwc:if={noEsExpressDetalle} class="respuestas">
+                <template for:each={respuestasDetalle} for:item="r">
+                    <li key={r.clave} class="respuesta">
+                        <p class="respuesta-pregunta">{r.texto}</p>
+                        <p lwc:if={r.vacia} class="respuesta-vacia">Sin respuesta</p>
+                        <template lwc:elseif={r.esEscala}>
+                            <p class="respuesta-valor">{r.textoEscala}</p>
+                            <div class="barra" aria-hidden="true">
+                                <div class={r.claseBarra} style={r.anchoBarra}></div>
+                            </div>
+                        </template>
+                        <p lwc:else class="respuesta-valor">{r.valor}</p>
+                    </li>
+                </template>
+            </ol>
+        </aside>
+    </div>
+</template>

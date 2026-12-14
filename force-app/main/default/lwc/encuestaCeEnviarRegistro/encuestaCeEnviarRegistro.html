@@ -1,0 +1,155 @@
+<template>
+    <lightning-card title="Enviar encuesta de satisfacción" icon-name="standard:survey">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <template lwc:if={cargando}>
+                <lightning-spinner alternative-text="Cargando" size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={errorCarga}>
+                <p class="slds-text-color_error" role="alert">{errorCarga}</p>
+            </template>
+
+            <!-- Solución sin encuesta -->
+            <template lwc:if={sinEncuesta}>
+                <p class="slds-text-color_weak">{mensajeContexto}</p>
+            </template>
+
+            <template lwc:if={hayEncuesta}>
+                <p>
+                    Encuesta: <strong>{contexto.tipoEncuesta}</strong><br />
+                    Contacto principal: <strong>{nombreContacto}</strong>
+                </p>
+                <p lwc:if={detalleRegistro} class="slds-text-body_small slds-text-color_weak">{detalleRegistro}</p>
+
+                <lightning-input
+                    class="slds-m-top_small"
+                    type="email"
+                    label="Contacto principal: enviar a"
+                    placeholder="nombre.apellido@brivesoluciones.com"
+                    value={correo}
+                    required
+                    onchange={manejarCorreo}
+                ></lightning-input>
+                <p lwc:if={hayEstadoPrincipal} class={claseEstadoPrincipal}>{textoEstadoPrincipal}</p>
+
+                <template for:each={adicionalesVista} for:item="a">
+                    <div key={a.clave} class="slds-grid slds-grid_vertical-align-end slds-m-top_x-small">
+                        <div class="slds-col slds-grow">
+                            <lightning-input
+                                type="email"
+                                label="Asistente adicional: enviar a"
+                                placeholder="nombre.apellido@brivesoluciones.com"
+                                value={a.valor}
+                                data-clave={a.clave}
+                                onchange={manejarAdicional}
+                            ></lightning-input>
+                            <p lwc:if={a.hayEstado} class={a.claseEstado}>{a.textoEstado}</p>
+                        </div>
+                        <div class="slds-col slds-no-flex slds-m-left_x-small">
+                            <lightning-button-icon
+                                icon-name="utility:close"
+                                variant="border-filled"
+                                alternative-text="Quitar asistente"
+                                title="Quitar asistente"
+                                data-clave={a.clave}
+                                onclick={quitarAsistente}
+                            ></lightning-button-icon>
+                        </div>
+                    </div>
+                </template>
+
+                <div lwc:if={puedeAgregar} class="slds-m-top_x-small">
+                    <lightning-button
+                        variant="base"
+                        label="Agregar otro asistente"
+                        icon-name="utility:add"
+                        disabled={enviando}
+                        onclick={agregarAsistente}
+                    ></lightning-button>
+                </div>
+
+                <div class="slds-m-top_small">
+                    <lightning-button
+                        variant="brand"
+                        label={textoBoton}
+                        disabled={botonDeshabilitado}
+                        onclick={enviar}
+                    ></lightning-button>
+                </div>
+
+                <p lwc:if={error} class="slds-m-top_small slds-text-color_error" role="alert">{error}</p>
+                <div lwc:if={hayResultados} class="slds-m-top_small slds-box slds-theme_success" role="status">
+                    <template for:each={resultadosVista} for:item="r">
+                        <p key={r.clave} class="slds-m-bottom_xx-small">
+                            <template lwc:if={r.enviada}>
+                                <strong>Enviada a {r.correo}{r.textoToque}.</strong>
+                                <a href={r.enlace} target="_blank" rel="noopener noreferrer" class="slds-m-left_x-small">Abrir la encuesta</a>
+                            </template>
+                            <template lwc:else>
+                                <strong>No se envió a {r.correo}.</strong> {r.motivo}
+                            </template>
+                        </p>
+                    </template>
+                </div>
+                <p lwc:if={hayOmitidos} class="slds-m-top_small slds-text-color_warning" role="status">{textoOmitidos}</p>
+                <p class="slds-m-top_small slds-text-body_small slds-text-color_weak">
+                    Solo sandbox y solo a correos @brivesoluciones.com. A cada persona se le manda hasta 3 veces si no contesta: el toque 2 a partir de los 5 días del primer envío y el toque 3 a partir de los 10.
+                </p>
+            </template>
+
+            <template lwc:if={hayEnviadas}>
+                <h3 class="slds-text-title_caps slds-m-top_medium slds-m-bottom_x-small">Encuestas enviadas de este registro</h3>
+                <template for:each={grupos} for:item="g">
+                    <section key={g.valor} class="slds-m-bottom_small">
+                        <button
+                            type="button"
+                            class="grupo-boton slds-button slds-grid slds-grid_vertical-align-center"
+                            data-valor={g.valor}
+                            aria-expanded={g.abierto}
+                            aria-label={g.etiquetaAlternar}
+                            onclick={alternarGrupo}
+                        >
+                            <lightning-icon icon-name={g.icono} size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                            <lightning-badge label={g.etiqueta} class={g.claseEstatus}></lightning-badge>
+                        </button>
+                        <ul lwc:if={g.abierto} class="slds-has-dividers_bottom-space">
+                            <template for:each={g.items} for:item="e">
+                                <li key={e.clave} class="slds-item">
+                                    <p>
+                                        <strong>{e.titulo}</strong>
+                                        <span class={e.claseRol}>{e.rol}</span>
+                                        <span lwc:if={e.toqueTexto} class="slds-badge slds-m-left_x-small">{e.toqueTexto}</span>
+                                    </p>
+                                    <p class="slds-text-body_small slds-text-color_weak">{e.detalle}</p>
+                                    <template lwc:if={e.hayRespuestas}>
+                                        <button type="button" class="slds-button slds-m-top_x-small" data-id={e.idEncuesta} data-titulo={e.titulo} aria-haspopup="dialog" onclick={abrirRespuestas}>Ver respuestas</button>
+                                    </template>
+                                    <p lwc:if={e.caducidad} class={e.claseCaducidad}>{e.caducidad}</p>
+                                    <p lwc:if={e.siguiente} class={e.claseSiguiente}>{e.siguiente}</p>
+                                </li>
+                            </template>
+                        </ul>
+                    </section>
+                </template>
+            </template>
+        </div>
+
+        <template lwc:if={hayRespuestaModal}>
+            <section role="dialog" tabindex="-1" aria-modal="true" aria-label={respuestaModalTitulo} class="slds-modal slds-fade-in-open slds-modal_medium" onkeydown={manejarTecla}>
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <lightning-button-icon class="slds-modal__close" icon-name="utility:close" variant="bare-inverse" size="large" alternative-text="Cerrar" title="Cerrar" onclick={cerrarRespuestas}></lightning-button-icon>
+                        <h2 class="slds-modal__title slds-hyphenate">{respuestaModalTitulo}</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <c-encuesta-ce-respuesta-express encuesta-id={respuestaModalId}></c-encuesta-ce-respuesta-express>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cerrar" onclick={cerrarRespuestas}></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open" onclick={cerrarRespuestas}></div>
+        </template>
+    </lightning-card>
+</template>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tipo_Encuesta__c</fullName>
+    <description>Valor de Encuesta_CE__c.Tipo__c (Express Capacitación, Express Implementación o Express Proyecto).</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Tipo de encuesta</label>
+    <externalId>false</externalId>
+    <length>60</length>
+    <required>true</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

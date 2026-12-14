@@ -1,0 +1,206 @@
+<template>
+    <div class="cf-root">
+        <div class="cf-pagina">
+            <header class="cf-cabecera">
+                <img class="cf-logo" src={logo} alt="Brivé" width="125" height="45" />
+                <p class="cf-contexto"><span class="cf-punto" aria-hidden="true"></span><span>{contexto}</span></p>
+            </header>
+
+            <main class="cf-tarjeta">
+                <aside class="cf-lateral">
+                    <p class="cf-lateral-kicker"><span class="cf-punto" aria-hidden="true"></span>Hablemos de lo que sigue</p>
+                    <div class="cf-lateral-mensaje">
+                        <span class="cf-lateral-marca" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"></path></svg>
+                        </span>
+                        <h2 class="cf-lateral-titulo">Tu voz nos ayuda a avanzar.</h2>
+                        <p class="cf-lateral-texto">Queremos acompañarte mejor, y todo empieza por escucharte.</p>
+                    </div>
+                    <p class="cf-lateral-pie">Una encuesta breve, una conversación valiosa.</p>
+                </aside>
+
+                <section class="cf-panel" aria-label="Encuesta de satisfacción">
+                    <!-- Bienvenida -->
+                    <div lwc:if={esBienvenida} class="cf-panel-scroll">
+                        <div class="cf-portada">
+                            <p class="cf-eyebrow">Una invitación para escucharte</p>
+                            <h1 class="cf-titulo cf-grande" tabindex="-1">{saludo}</h1>
+                            <p class="cf-texto">{textoInvitacion}</p>
+                            <dl class="cf-datos">
+                                <template for:each={datos} for:item="d">
+                                    <div key={d.clave}><dt>{d.etiqueta}</dt><dd>{d.valor}</dd></div>
+                                </template>
+                            </dl>
+                            <p lwc:if={vence} class="cf-vence">Puedes responder hasta el <strong>{vence}.</strong></p>
+                            <div lwc:if={esAdicional} class="cf-adicional">
+                                <p class="cf-texto cf-texto-completo">{textoAdicional}</p>
+                                <div class="cf-campo">
+                                    <label class="cf-etiqueta" for="cf-nombre-adicional">Nombre completo</label>
+                                    <input type="text" id="cf-nombre-adicional" autocomplete="off" value={nombreCompleto} oninput={alCambiarNombreAdicional} />
+                                </div>
+                                <div class="cf-campo">
+                                    <label class="cf-etiqueta" for="cf-cargo-adicional">Cargo o puesto</label>
+                                    <input type="text" id="cf-cargo-adicional" autocomplete="off" value={cargoCompleto} oninput={alCambiarCargo} />
+                                </div>
+                            </div>
+                            <div lwc:else>
+                                <template lwc:if={editandoNombre}>
+                                    <label class="cf-etiqueta" for="cf-campo-nombre" style="margin-top:.5rem">Tu nombre</label>
+                                    <input type="text" id="cf-campo-nombre" class="cf-campo-nombre" autocomplete="off" value={nombreCompleto} onchange={alCambiarNombre} />
+                                </template>
+                                <template lwc:else>
+                                    <button type="button" class="cf-enlace" onclick={editarNombre}>Corregir mi nombre</button>
+                                </template>
+                            </div>
+                            <div class="cf-acciones">
+                                <button type="button" class="cf-boton" disabled={comenzarDeshabilitado} onclick={comenzar}>
+                                    Comenzar encuesta
+                                    <svg class="cf-flecha" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                                </button>
+                                <span class="cf-duracion">{textoDuracion}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Una pregunta por pantalla -->
+                    <template lwc:if={esPregunta}>
+                        <div class="cf-panel-scroll">
+                            <div class="cf-progreso">
+                                <div class="cf-progreso-meta"><span>{textoPaso}</span><span>{porcentaje}%</span></div>
+                                <div class="cf-pista" role="progressbar" aria-label="Progreso de la encuesta" aria-valuemin="0" aria-valuemax="100" aria-valuenow={porcentaje}>
+                                    <span class="cf-relleno" style={estiloAvance}></span>
+                                </div>
+                                <div class="cf-etapas" aria-hidden="true">
+                                    <template for:each={etapas} for:item="e">
+                                        <span key={e.etiqueta} class={e.clase}>{e.etiqueta}</span>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <section class="cf-pantalla" aria-label={titulo}>
+                                <header class="cf-encabezado-pregunta">
+                                    <h1 class="cf-titulo" tabindex="-1">{titulo}</h1>
+                                    <p lwc:if={descripcion} class="cf-descripcion">{descripcion}</p>
+                                </header>
+
+                                <!-- Calificación: estrellas de media en media -->
+                                <div lwc:if={esCal} class="cf-control">
+                                    <div class="cf-estrellas">
+                                        <div class="cf-fila" role="slider" tabindex="0" aria-label="Calificación del 1 al 10" aria-valuemin="1" aria-valuemax="10" aria-valuenow={cal} aria-valuetext={valorTexto}
+                                            onpointerdown={alPresionar} onpointermove={alMover} onpointerup={alSoltar} onpointercancel={alSalir} onpointerleave={alSalir} onkeydown={alTeclear}>
+                                            <template for:each={estrellas} for:item="s">
+                                                <span key={s.pos} class="cf-estrella">
+                                                    <svg class="cf-forma cf-vacia" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"></path></svg>
+                                                    <span class="cf-mitad" style={s.estilo}>
+                                                        <svg class="cf-forma cf-llena" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"></path></svg>
+                                                    </span>
+                                                </span>
+                                            </template>
+                                        </div>
+                                        <div class="cf-pie-estrellas" aria-hidden="true">
+                                            <span class="cf-extremo">1 · Nada satisfecho</span>
+                                            <span class="cf-extremo">10 · Muy satisfecho</span>
+                                            <span class="cf-lectura">
+                                                <template lwc:if={sinLectura}><span class="cf-pista-texto">Toca o desliza para calificar</span></template>
+                                                <template lwc:else>{lecturaEstrellas}</template>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Aspectos -->
+                                <div lwc:if={esAsp} class="cf-control">
+                                    <fieldset>
+                                        <legend class="cf-solo-lectores">{preguntaAspectos}</legend>
+                                        <div class="cf-burbujas">
+                                            <template for:each={burbujasAspectos} for:item="b">
+                                                <label key={b.clave} class={b.clase}>
+                                                    <input class="cf-oculto-input" type="checkbox" checked={b.on} data-f={b.clave} onchange={alternarAspecto} />
+                                                    <svg class="cf-palomita" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                                                    <span class="cf-t">{b.texto}</span>
+                                                </label>
+                                            </template>
+                                        </div>
+                                    </fieldset>
+                                </div>
+
+                                <!-- Temas -->
+                                <div lwc:if={esTemas} class="cf-control">
+                                    <template for:each={bloquesTemas} for:item="bloque">
+                                        <fieldset key={bloque.nombre} class="cf-bloque">
+                                            <legend class="cf-titulo-frases">{bloque.nombre}<span class="cf-contador">{bloque.contador}</span></legend>
+                                            <div class="cf-burbujas">
+                                                <template for:each={bloque.burbujas} for:item="b">
+                                                    <label key={b.clave} class={b.clase}>
+                                                        <input class="cf-oculto-input" type="checkbox" checked={b.on} disabled={b.bloq} data-aspecto={b.aspecto} data-tema={b.texto} onchange={alternarTema} />
+                                                        <svg class="cf-palomita" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                                                        <span class="cf-t">{b.texto}</span>
+                                                    </label>
+                                                </template>
+                                            </div>
+                                        </fieldset>
+                                    </template>
+                                </div>
+
+                                <!-- Comentario plegable -->
+                                <div lwc:if={esCom} class="cf-control cf-seguimiento">
+                                    <div class="cf-comentario" data-abierto={comentarioAbierto}>
+                                        <div class="cf-comentario-cabecera">
+                                            <span class="cf-comentario-icono" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5c-4.7 0-8.5 3.3-8.5 7.4 0 1.9.8 3.6 2.2 4.9L5 20l4.1-1.7c.9.2 1.9.3 2.9.3 4.7 0 8.5-3.3 8.5-7.4S16.7 3.5 12 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+                                            </span>
+                                            <div class="cf-comentario-textos">
+                                                <p class="cf-comentario-titulo">Cuéntanos más</p>
+                                                <p class="cf-comentario-sub">{subComentario}</p>
+                                            </div>
+                                            <button type="button" class="cf-comentario-boton" aria-expanded={ariaAbierto} onclick={alternarComentario}>
+                                                <span>{textoBotonComentario}</span>
+                                                <svg lwc:if={mostrarLapiz} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 012.8 0l.2.2a2 2 0 010 2.8L8 19l-4 1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+                                            </button>
+                                        </div>
+                                        <div lwc:if={comentarioAbierto} class="cf-comentario-cuerpo">
+                                            <label class="cf-etiqueta-comentario" for="cf-com-texto">Cuéntanos más <span class="cf-opcional">Opcional</span></label>
+                                            <textarea id="cf-com-texto" rows="3" maxlength="3000" placeholder="Comparte cualquier detalle que quieras agregar…" onchange={alEscribir} oninput={alEscribir}>{comentario}</textarea>
+                                            <div class="cf-comentario-pie">
+                                                <span>Tu comentario es opcional.</span>
+                                                <button type="button" class="cf-comentario-boton" onclick={cerrarComentario}>Listo</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p lwc:if={error} class="cf-error" role="alert">{error}</p>
+                            </section>
+                        </div>
+
+                        <div class="cf-navegacion">
+                            <button type="button" class="cf-volver" onclick={atras}>
+                                <svg class="cf-flecha" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                                {textoAtras}
+                            </button>
+                            <button type="button" class="cf-boton" disabled={siguienteDeshabilitado} onclick={siguiente}>
+                                {textoSiguiente}
+                                <svg class="cf-flecha" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                            </button>
+                        </div>
+                    </template>
+
+                    <!-- Gracias -->
+                    <div lwc:if={esGracias} class="cf-panel-scroll">
+                        <div class="cf-portada" role="status">
+                            <span class="cf-icono-ok" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2b2f33" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                            </span>
+                            <p class="cf-eyebrow">Encuesta completada</p>
+                            <h1 class="cf-titulo cf-grande" tabindex="-1">{gracias}</h1>
+                            <p class="cf-texto">Apreciamos que te hayas tomado el tiempo de compartir tu experiencia. Lo que nos cuentas nos ayuda a acompañarte mejor.</p>
+                            <p class="cf-nota">Tu respuesta ya llegó a nuestro equipo del Centro de Especialidad.</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="cf-pie-pagina"><span>Brivé · {servicioTexto}</span><span>Gracias por ayudarnos a mejorar.</span></footer>
+        </div>
+    </div>
+</template>

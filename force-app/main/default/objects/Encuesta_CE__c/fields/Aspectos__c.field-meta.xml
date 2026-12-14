@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Aspectos__c</fullName>
+    <description>Encuesta express: aspectos que eligió el cliente (qué mejorar, qué faltó para el 10 o qué fue lo mejor, según su calificación).</description>
+    <label>Aspectos elegidos (express)</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Especialista</fullName>
+                <default>false</default>
+                <label>Especialista</label>
+            </value>
+            <value>
+                <fullName>Contenido</fullName>
+                <default>false</default>
+                <label>Contenido</label>
+            </value>
+            <value>
+                <fullName>Aprendizaje</fullName>
+                <default>false</default>
+                <label>Aprendizaje</label>
+            </value>
+            <value>
+                <fullName>Tiempos</fullName>
+                <default>false</default>
+                <label>Tiempos</label>
+            </value>
+            <value>
+                <fullName>Objetivos</fullName>
+                <default>false</default>
+                <label>Objetivos</label>
+            </value>
+            <value>
+                <fullName>Asesoría</fullName>
+                <default>false</default>
+                <label>Asesoría</label>
+            </value>
+            <value>
+                <fullName>Seguimiento</fullName>
+                <default>false</default>
+                <label>Seguimiento</label>
+            </value>
+            <value>
+                <fullName>Entregables</fullName>
+                <default>false</default>
+                <label>Entregables</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>8</visibleLines>
+</CustomField>

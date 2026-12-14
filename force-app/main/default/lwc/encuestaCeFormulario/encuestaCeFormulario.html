@@ -1,0 +1,23 @@
+<template>
+    <c-encuesta-ce-express lwc:if={mostrarExpress} token={tokenCargado} vista={vista} logo={urlLogo}></c-encuesta-ce-express>
+    <c-encuesta-ce-aviso lwc:elseif={mostrarAviso} logo={urlLogo} eyebrow={aviso.eyebrow} titulo={aviso.titulo} detalle={aviso.detalle} confirmacion={aviso.confirmacion}></c-encuesta-ce-aviso>
+    <div lwc:else class="pagina">
+        <header class="encabezado">
+            <div class="encabezado-interior">
+                <img class="logo" src={urlLogo} alt="Brivé" width="125" height="45" />
+                <h1 class="titulo">Encuesta de satisfacción</h1>
+            </div>
+        </header>
+
+        <main class="contenido">
+            <!-- Cargando: esqueleto con la forma del formulario -->
+            <div lwc:if={cargando} class="esqueleto" role="status" aria-label="Cargando tu encuesta">
+                <div class="esqueleto-linea esqueleto-linea-corta"></div>
+                <div class="esqueleto-linea"></div>
+                <div class="esqueleto-linea esqueleto-linea-corta"></div>
+                <div class="esqueleto-linea"></div>
+                <div class="esqueleto-linea"></div>
+            </div>
+        </main>
+    </div>
+</template>

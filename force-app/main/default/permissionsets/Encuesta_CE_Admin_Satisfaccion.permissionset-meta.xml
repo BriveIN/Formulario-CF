@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Encuesta CE - Admin satisfacción</label>
+    <description>Solo para administradores: permite modificar la calificación de satisfacción (Calificacion_Express__c) de una encuesta. Encuesta_CE_Interno la deja en solo lectura. Asignar junto con Encuesta_CE_Interno.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Encuesta_CE__c.Calificacion_Express__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+</PermissionSet>

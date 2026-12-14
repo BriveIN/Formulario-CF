@@ -1,0 +1,110 @@
+<template>
+    <div class="tarjeta" onkeydown={manejarTeclaDetalle}>
+        <header class="cabecera">
+            <span class="cabecera-titulo">Encuestas de satisfacción</span>
+            <button class="enlace" type="button" onclick={manejarActualizar}>Actualizar</button>
+        </header>
+
+        <div class="cuerpo" aria-live="polite">
+            <p lwc:if={cargando} class="nota">Cargando…</p>
+            <p lwc:if={hayError} class="aviso-error" role="alert">{error}</p>
+            <p lwc:if={sinFilas} class="nota">Esta cuenta todavía no tiene encuestas.</p>
+
+            <template lwc:if={hayFilas}>
+                <dl class="cifras">
+                    <div class="cifra"><dt>Encuestas</dt><dd>{totalEncuestas}</dd></div>
+                    <div class="cifra"><dt>Contestadas</dt><dd>{totalContestadas}</dd></div>
+                    <div class="cifra"><dt>Sin contestar</dt><dd>{totalSinContestar}</dd></div>
+                    <div class="cifra"><dt>Promedio</dt><dd>{satisfaccionPromedio}</dd></div>
+                </dl>
+
+                <h3 class="subtitulo">Por tipo de encuesta</h3>
+                <ul class="tipos">
+                    <template for:each={porTipo} for:item="t">
+                        <li key={t.tipo}>
+                            <button
+                                class={t.claseTipo}
+                                type="button"
+                                data-tipo={t.tipo}
+                                aria-pressed={t.elegido}
+                                aria-label={t.etiquetaVer}
+                                onclick={manejarTipo}
+                            >
+                                <span class="tipo-nombre">{t.etiqueta}</span>
+                                <span class="tipo-detalle">{t.detalle}</span>
+                                <span class={t.claseSatisfaccion}>{t.promedioTexto}</span>
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+
+                <button class="alternar" type="button" aria-expanded={abierto} onclick={manejarAlternar}>
+                    <span class={claseIcono} aria-hidden="true"></span>
+                    <span>{textoAlternar}</span>
+                </button>
+
+                <ul lwc:if={abierto} class="lista">
+                    <template for:each={filasLista} for:item="f">
+                        <li key={f.id}>
+                            <button
+                                class={f.claseFila}
+                                type="button"
+                                data-id={f.id}
+                                aria-label={f.etiquetaAbrir}
+                                onclick={manejarAbrir}
+                            >
+                                <span class="item-linea">
+                                    <span class="folio">{f.folio}</span>
+                                    <span class={f.claseSatisfaccion}>{f.satisfaccionTexto}</span>
+                                </span>
+                                <span class="item-texto">{f.etiquetaTipo}</span>
+                                <span class="item-texto">{f.nombre}</span>
+                                <span class="item-linea">
+                                    <span class={f.claseEstatus}>{f.estatusEtiqueta}</span>
+                                    <span class="item-fecha">{f.fecha}</span>
+                                </span>
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+                <button lwc:if={mostrarBotonMas} class="enlace enlace-mas" type="button" onclick={manejarVerMas}>
+                    {textoVerMas}
+                </button>
+            </template>
+        </div>
+
+        <!-- Detalle de una encuesta -->
+        <div lwc:if={hayDetalle} class="velo" onclick={cerrarDetalle}></div>
+        <aside lwc:if={hayDetalle} class="detalle" role="dialog" aria-modal="true" aria-label="Respuestas de la encuesta">
+            <header class="detalle-encabezado">
+                <div>
+                    <h2 class="detalle-titulo">{tituloDetalle}</h2>
+                    <p class="detalle-subtitulo">{subtituloDetalle}</p>
+                    <span class={claseEstatusDetalle}>{estatusDetalle}</span>
+                </div>
+                <button class="boton" type="button" onclick={cerrarDetalle}>Cerrar</button>
+            </header>
+
+            <c-encuesta-ce-respuesta-express lwc:if={esExpressDetalle} encuesta-id={seleccionada.id}></c-encuesta-ce-respuesta-express>
+
+            <p lwc:if={cargandoDetalle} class="nota">Cargando respuestas…</p>
+            <p lwc:if={hayErrorDetalle} class="aviso-error" role="alert">{errorDetalle}</p>
+
+            <ol lwc:if={noEsExpressDetalle} class="respuestas">
+                <template for:each={respuestasDetalle} for:item="r">
+                    <li key={r.clave} class="respuesta">
+                        <p class="respuesta-pregunta">{r.texto}</p>
+                        <p lwc:if={r.vacia} class="respuesta-vacia">Sin respuesta</p>
+                        <template lwc:elseif={r.esEscala}>
+                            <p class="respuesta-valor">{r.textoEscala}</p>
+                            <div class="barra" aria-hidden="true">
+                                <div class={r.claseBarra} style={r.anchoBarra}></div>
+                            </div>
+                        </template>
+                        <p lwc:else class="respuesta-valor">{r.valor}</p>
+                    </li>
+                </template>
+            </ol>
+        </aside>
+    </div>
+</template>

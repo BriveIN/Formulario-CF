@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Responsable__c</fullName>
+    <description>Encuesta express: responsable evaluado (especialista que impartió la sesión o está a cargo de la implementación o proyecto).</description>
+    <externalId>false</externalId>
+    <label>Responsable (express)</label>
+    <length>100</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

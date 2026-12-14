@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Activo__c</fullName>
+    <description>Si está apagado, el cliente ya no lo ve.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Activo</label>
+    <defaultValue>true</defaultValue>
+    <type>Checkbox</type>
+</CustomField>

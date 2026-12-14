@@ -1,0 +1,67 @@
+<template>
+    <p lwc:if={cargando} class="vacia">Cargando respuestas…</p>
+    <p lwc:if={error} class="error" role="alert">{error}</p>
+
+    <template lwc:if={hayDatos}>
+        <p class="sub">{cabecera}</p>
+
+        <p lwc:if={sinRespuesta} class="vacia">Aún no hay respuestas.</p>
+
+        <template lwc:if={contestada}>
+            <p class="interno">Datos prellenados desde el registro: {prellenado}</p>
+
+            <div class="indice">
+                <div>
+                    <div class="indice-num">{calificacion}</div>
+                    <div class="indice-txt">Calificación (1 a 10)</div>
+                </div>
+                <div>
+                    <span class={clasePill}>{calificacion} · {etiqueta}</span>
+                    <div class="indice-txt separado">«{preguntaCalificacion}»</div>
+                </div>
+            </div>
+
+            <div class="sec">RESPUESTA TAL COMO SE CONTESTÓ</div>
+            <p class="interno margen">Así quedó la encuesta del cliente: lo que eligió aparece marcado y lo demás, tal como lo vio.</p>
+
+            <ol class="respuestas">
+                <li class="resp">
+                    <p class="resp-p"><span class="resp-n">1.</span>{preguntaCalificacion} *</p>
+                    <div class="num-grid" role="group" aria-label="Calificación elegida">
+                        <template for:each={numeros} for:item="n"><span key={n.n} class={n.clase}>{n.n}</span></template>
+                    </div>
+                    <div class="extremos"><span>1 · Nada satisfecho</span><span>10 · Muy satisfecho</span></div>
+                </li>
+
+                <li class="resp">
+                    <p class="resp-p"><span class="resp-n">2.</span>{preguntaAspectos} (opcional, puede elegir varios)</p>
+                    <div class="opts">
+                        <template for:each={opcionesAspectos} for:item="o"><span key={o.clave} class={o.clase}>{o.texto}</span></template>
+                    </div>
+                    <p lwc:if={ningunAspecto} class="resp-vacia separado">No eligió aspectos.</p>
+                </li>
+
+                <template for:each={bloquesTemas} for:item="b">
+                    <li key={b.clave} class="resp">
+                        <p class="resp-p"><span class="resp-n">{b.numero}</span>{b.titulo}</p>
+                        <p lwc:if={b.sinCatalogo} class="resp-vacia">Este aspecto no tiene temas específicos.</p>
+                        <template lwc:else>
+                            <div class="opts">
+                                <template for:each={b.temas} for:item="t"><span key={t.clave} class={t.clase}>{t.texto}</span></template>
+                            </div>
+                            <p lwc:if={b.sinElegir} class="resp-vacia separado">No eligió temas.</p>
+                        </template>
+                    </li>
+                </template>
+
+                <li class="resp">
+                    <p class="resp-p"><span class="resp-n">4.</span>Cuéntanos más (opcional)</p>
+                    <p lwc:if={comentario} class="resp-v">{comentario}</p>
+                    <p lwc:else class="resp-vacia">Sin respuesta</p>
+                </li>
+            </ol>
+
+            <p class="interno">La calificación es el indicador y se puede comparar entre servicios. Los aspectos y temas no llevan puntaje: se cuentan.</p>
+        </template>
+    </template>
+</template>
