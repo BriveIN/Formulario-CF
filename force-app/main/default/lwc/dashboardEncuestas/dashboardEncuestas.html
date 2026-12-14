@@ -1,0 +1,152 @@
+<template>
+    <div class={claseShell}>
+        <aside class="lateral" aria-label="Navegación del panel">
+            <div class="marca">
+                <div class="marca-fila">
+                    <template lwc:if={menuContraido}>
+                        <button type="button" class="logo-boton" aria-expanded="false" aria-label={etiquetaAlternar} title={etiquetaAlternar} onclick={manejarAlternarMenu}>
+                            <img class="logo" src={logo} alt="" />
+                        </button>
+                    </template>
+                    <template lwc:else>
+                        <img class="logo" src={logo} alt="Brivé" />
+                        <button type="button" class="alternar-chico" aria-expanded="true" aria-label={etiquetaAlternar} title={etiquetaAlternar} onclick={manejarAlternarMenu}>
+                            <lightning-icon icon-name="utility:left" size="xx-small" alternative-text=""></lightning-icon>
+                        </button>
+                    </template>
+                </div>
+                <span class="producto">Encuestas · uso interno</span>
+            </div>
+            <div class="lateral-etiqueta">Análisis</div>
+            <nav class="nav" aria-label="Secciones del dashboard">
+                <template for:each={secciones} for:item="s">
+                    <button key={s.id} type="button" class={s.clase} data-id={s.id} aria-current={s.actual} aria-label={s.etiqueta} title={s.titulo} onclick={manejarNavegacion}>
+                        <lightning-icon icon-name={s.icono} size="x-small" alternative-text=""></lightning-icon>
+                        <span class="nav-etiqueta">{s.etiqueta}</span>
+                    </button>
+                </template>
+            </nav>
+        </aside>
+
+        <div class="espacio">
+            <header class="barra">
+                <div class="migas">
+                    <span>Encuestas</span><span aria-hidden="true">/</span><strong>{migaja}</strong>
+                </div>
+            </header>
+
+            <section if:true={noEsEnvio} class="filtros" aria-label="Filtros globales">
+                <div class="filtros-cab">
+                    <strong>Filtros globales</strong>
+                    <span>{notaArea}</span>
+                </div>
+                <div class="filtros-fila">
+                    <label class="filtro">
+                        <span>Área</span>
+                        <select data-campo="area" onchange={manejarFiltro} disabled={areaBloqueada}>
+                            <template for:each={opcionesArea} for:item="o">
+                                <option key={o.value} value={o.value} selected={o.seleccionado}>{o.label}</option>
+                            </template>
+                        </select>
+                    </label>
+                    <label class="filtro">
+                        <span>Tipo de encuesta</span>
+                        <select data-campo="tipo" onchange={manejarFiltro}>
+                            <template for:each={opcionesTipo} for:item="o">
+                                <option key={o.value} value={o.value} selected={o.seleccionado}>{o.label}</option>
+                            </template>
+                        </select>
+                    </label>
+                    <label class="filtro">
+                        <span>Periodo</span>
+                        <select data-campo="periodo" onchange={manejarFiltro}>
+                            <template for:each={opcionesPeriodo} for:item="o">
+                                <option key={o.value} value={o.value} selected={o.seleccionado}>{o.label}</option>
+                            </template>
+                        </select>
+                    </label>
+                    <label class="filtro">
+                        <span>Solución</span>
+                        <select data-campo="solucion" onchange={manejarFiltro}>
+                            <template for:each={opcionesSolucion} for:item="o">
+                                <option key={o.value} value={o.value} selected={o.seleccionado}>{o.label}</option>
+                            </template>
+                        </select>
+                    </label>
+                    <label class="filtro">
+                        <span>Especialista</span>
+                        <select data-campo="especialista" onchange={manejarFiltro}>
+                            <template for:each={opcionesEspecialista} for:item="o">
+                                <option key={o.value} value={o.value} selected={o.seleccionado}>{o.label}</option>
+                            </template>
+                        </select>
+                    </label>
+                    <label class="filtro filtro-texto">
+                        <span>Cuenta o contacto</span>
+                        <input type="search" data-campo="cuenta" placeholder="Todas las cuentas" onchange={manejarFiltro} onkeyup={manejarFiltro} />
+                    </label>
+                </div>
+            </section>
+
+            <main class="contenido" tabindex="-1">
+                <template lwc:if={esEnvio}>
+                    <c-dashboard-envio></c-dashboard-envio>
+                </template>
+                <template lwc:else>
+                <div class="resumen-linea">
+                    <span>Periodo: {textoPeriodo}</span>
+                    <span class="sep"></span>
+                    <span>{textoVisibles}</span>
+                </div>
+
+                <template lwc:if={cargando}>
+                    <div class="estado" role="status" aria-live="polite">
+                        <lightning-spinner alternative-text="Cargando encuestas" size="medium"></lightning-spinner>
+                        <p>Cargando encuestas…</p>
+                    </div>
+                </template>
+
+                <template lwc:if={hayError}>
+                    <div class="estado estado-error" role="alert">
+                        <strong>No se pudieron cargar las encuestas</strong>
+                        <p>{error}</p>
+                        <button type="button" class="boton" onclick={manejarReintentar}>Reintentar</button>
+                    </div>
+                </template>
+
+                <template lwc:if={mostrarContenido}>
+                    <template lwc:if={sinDatos}>
+                        <div class="estado" role="status">
+                            <strong>No hay encuestas con estos filtros</strong>
+                            <p>Amplía el periodo o quita algún filtro para ver resultados.</p>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <template lwc:if={esResumen}>
+                            <c-dashboard-resumen
+                                registros={actuales}
+                                anteriores={anteriores}
+                                meses={meses}
+                                area={areaEfectiva}
+                                onabrirencuesta={manejarAbrirEncuesta}
+                            ></c-dashboard-resumen>
+                        </template>
+                        <template lwc:if={esAcompanamiento}>
+                            <c-dashboard-acompanamiento registros={actuales}></c-dashboard-acompanamiento>
+                        </template>
+                        <template lwc:if={esAsesores}>
+                            <c-dashboard-asesores registros={actuales} anteriores={anteriores}></c-dashboard-asesores>
+                        </template>
+                        <template lwc:if={esTemas}>
+                            <c-dashboard-temas registros={actuales} anteriores={anteriores}></c-dashboard-temas>
+                        </template>
+                        <template lwc:if={esExplorador}>
+                            <c-dashboard-explorador registros={actuales} encuesta-inicial={encuestaSeleccionada}></c-dashboard-explorador>
+                        </template>
+                    </template>
+                </template>
+            </template>
+            </main>
+        </div>
+    </div>
+</template>

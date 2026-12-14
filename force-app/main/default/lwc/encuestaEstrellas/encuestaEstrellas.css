@@ -1,0 +1,102 @@
+/* Los tokens (--enc-*) se definen en encuestaFormulario.css y se heredan por el shadow DOM. */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box; /* min-height y padding no se suman: las medidas de toque (44 px) son las reales */
+}
+
+.campo {
+    --est-tam: clamp(2.5rem, calc((100vw - 5rem) / 5), 4rem); /* llena el ancho en celulares, tope en escritorio */
+}
+
+.fila {
+    display: flex;
+    gap: 0.25rem;
+    width: fit-content;
+    padding: 0.25rem;
+    margin-inline: -0.25rem;
+    cursor: pointer;
+    border-radius: var(--enc-radio);
+    /* El scroll vertical sigue siendo del navegador; el gesto horizontal es nuestro (ver manejarPuntero). */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.fila:focus-visible {
+    outline: 3px solid var(--enc-azul);
+    outline-offset: 2px;
+}
+
+.estrella {
+    position: relative;
+    display: block;
+    width: var(--est-tam);
+    height: var(--est-tam);
+}
+.forma {
+    display: block;
+    width: var(--est-tam);
+    height: var(--est-tam);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+}
+.forma-vacia {
+    fill: #fff;
+    stroke: var(--enc-borde-control);
+}
+/* El relleno es la misma estrella recortada al ancho que toque (0, 50 o 100 %): así se ve la media estrella. */
+.relleno {
+    position: absolute;
+    inset: 0 auto 0 0;
+    overflow: hidden;
+}
+.forma-llena {
+    fill: var(--enc-lima);
+    stroke: var(--enc-lima-oscuro);
+}
+
+.pie {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: calc(var(--est-tam) * 5 + 1.25rem);
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--enc-gris);
+}
+.lectura {
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--enc-texto);
+}
+.pista {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--enc-gris);
+}
+.extremo-derecho {
+    text-align: right;
+}
+/* Con textos en los extremos, la lectura baja a su propia línea para que nada se apriete en 320 px. */
+.pie:has(.extremo) {
+    flex-wrap: wrap;
+}
+.pie:has(.extremo) .lectura {
+    order: 3;
+    flex-basis: 100%;
+}
+
+.campo-error .fila {
+    outline: 2px solid var(--enc-error);
+    outline-offset: 2px;
+}
+.mensaje-error {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--enc-error);
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Nombre_Comercial_de_la_Cuenta__c</fullName>
+    <externalId>false</externalId>
+    <formula>Cuenta__r.Name</formula>
+    <label>Nombre Comercial de la Cuenta</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

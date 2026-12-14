@@ -1,0 +1,264 @@
+<template>
+    <div class="pagina">
+        <header class="cabecera">
+            <img class="logo" src={urlLogo} alt="Brivé" width="125" height="45" />
+            <p class="contexto"><span class="punto" aria-hidden="true"></span>{tituloGeneral}</p>
+        </header>
+
+        <main class="tarjeta">
+            <!-- Panel lateral: da contexto y tono; en celular se reduce a una franja -->
+            <aside class="lateral">
+                <p class="lateral-kicker"><span class="punto punto-lima" aria-hidden="true"></span>{lateral.kicker}</p>
+                <div class="lateral-mensaje">
+                    <span class="lateral-marca" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"></path></svg>
+                    </span>
+                    <h2 class="lateral-titulo">{lateral.titulo}</h2>
+                    <p class="lateral-texto">{lateral.descripcion}</p>
+                </div>
+                <p class="lateral-pie">{lateral.pie}</p>
+            </aside>
+
+            <section class="panel" aria-label={tituloGeneral}>
+                <!-- Cargando -->
+                <div lwc:if={cargando} class="portada panel-scroll" role="status" aria-label="Cargando tu encuesta">
+                    <div class="esqueleto esqueleto-corta"></div>
+                    <div class="esqueleto"></div>
+                    <div class="esqueleto esqueleto-corta"></div>
+                </div>
+
+                <!-- Aviso: enlace ya contestado, vencido, reemplazado, no encontrado o con error -->
+                <div lwc:elseif={hayAviso} class="portada panel-scroll" role="status">
+                    <span class="portada-icono" aria-hidden="true">
+                        <svg lwc:if={avisoOk} viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        <svg lwc:else viewBox="0 0 24 24" fill="none"><path d="M12 7v6m0 4h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </span>
+                    <p class="eyebrow">{avisoEtiqueta}</p>
+                    <h1 class="titulo-pantalla titulo-grande" tabindex="-1">{aviso.titulo}</h1>
+                    <p class="texto">{aviso.detalle}</p>
+                </div>
+
+                <!-- Gracias -->
+                <div lwc:elseif={enviada} class="portada panel-scroll" role="status">
+                    <span class="portada-icono" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </span>
+                    <p class="eyebrow">Encuesta completada</p>
+                    <h1 class="titulo-pantalla titulo-grande" tabindex="-1">{gracias}</h1>
+                    <p class="texto">Apreciamos que te hayas tomado el tiempo de compartir tu experiencia. Lo que nos cuentas nos ayuda a acompañarte mejor.</p>
+                    <p class="nota">Tu opinión es parte de lo que construiremos juntos.</p>
+                </div>
+
+                <!-- Bienvenida: lo que el servidor ya sabe del cliente -->
+                <div lwc:elseif={mostrarBienvenida} class="portada panel-scroll">
+                    <p class="eyebrow">Una invitación para escucharte</p>
+                    <h1 class="titulo-pantalla titulo-grande" tabindex="-1">{saludo}</h1>
+                    <p class="texto">{bienvenida}</p>
+                    <dl class="datos">
+                        <template for:each={datosCliente} for:item="dato">
+                            <div key={dato.etiqueta}>
+                                <dt>{dato.etiqueta}</dt>
+                                <dd>{dato.valor}</dd>
+                            </div>
+                        </template>
+                    </dl>
+                    <p lwc:if={hayVence} class="vence">Puedes responder hasta el <strong>{vence}.</strong></p>
+
+                    <div class="nombre">
+                        <template lwc:if={editandoNombre}>
+                            <label class="etiqueta-campo">
+                                Tu nombre
+                                <input class="entrada" type="text" value={nombre} autocomplete="off" onchange={manejarNombre} />
+                            </label>
+                        </template>
+                        <button lwc:else type="button" class="enlace" onclick={editarNombre}>Corregir mi nombre</button>
+                    </div>
+
+                    <div class="acciones">
+                        <button type="button" class="boton" onclick={comenzar}>
+                            Comenzar encuesta
+                            <svg class="flecha" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        </button>
+                        <span class="duracion">{textoDuracion}</span>
+                    </div>
+                </div>
+
+                <!-- Preguntas -->
+                <template lwc:elseif={mostrarPreguntas}>
+                    <div class="panel-scroll">
+                    <div class="progreso">
+                        <div class="progreso-meta">
+                            <span>{textoPaso}</span>
+                            <span class="progreso-porcentaje">{textoPorcentaje}</span>
+                        </div>
+                        <div class="progreso-pista" role="progressbar" aria-label="Progreso de la encuesta" aria-valuemin="0" aria-valuemax="100" aria-valuenow={porcentaje}>
+                            <span class="progreso-relleno" style={estiloRelleno}></span>
+                        </div>
+                        <div class="etapas" aria-hidden="true">
+                            <template for:each={etiquetasPaso} for:item="etapa">
+                                <span key={etapa.codigo} class={etapa.clase}>{etapa.texto}</span>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Va en una lista de un elemento para que se vuelva a crear en cada paso. -->
+                    <template for:each={vista} for:item="item">
+                        <section key={item.codigo} class="pantalla" aria-label={item.titulo}>
+                            <header class="encabezado-pregunta">
+                                <p class="eyebrow">{item.eyebrow} <span class={item.claseObligatoria}>{item.textoObligatoria}</span></p>
+                                <h1 class="titulo-pantalla" tabindex="-1">{item.titulo}</h1>
+                                <div lwc:if={item.hayObjetivos} class="objetivo">
+                                    <p class="objetivo-titulo">{item.tituloObjetivos}</p>
+                                    <ul class="objetivo-lista">
+                                        <template for:each={item.objetivos} for:item="objetivo">
+                                            <li key={objetivo.texto}>{objetivo.texto}</li>
+                                        </template>
+                                    </ul>
+                                </div>
+                                <p lwc:if={item.descripcion} class="descripcion">{item.descripcion}</p>
+                            </header>
+
+                            <p lwc:if={item.hayError} class="error-pantalla" role="alert">{item.mensajeError}</p>
+
+                            <!-- Estrellas -->
+                            <div lwc:if={item.esEstrellas} class="control">
+                                <c-encuesta-estrellas
+                                    puntaje={item.puntaje}
+                                    etiqueta={item.pregunta}
+                                    extremo-min={item.extremoMin}
+                                    extremo-max={item.extremoMax}
+                                    oncambio={manejarEstrellas}
+                                ></c-encuesta-estrellas>
+                            </div>
+
+                            <!-- Opción única -->
+                            <fieldset lwc:if={item.esOpciones} class="control grupo">
+                                <legend class="etiqueta-campo">Elige la respuesta que mejor lo resume</legend>
+                                <div class="opciones">
+                                    <template for:each={item.opciones} for:item="opcion">
+                                        <label key={opcion.texto} class={opcion.clase}>
+                                            <input
+                                                class="opcion-radio"
+                                                type="radio"
+                                                name="opcion"
+                                                value={opcion.texto}
+                                                checked={opcion.marcada}
+                                                onchange={manejarOpcion}
+                                            />
+                                            <span class="opcion-punto" aria-hidden="true"></span>
+                                            <span class="opcion-texto">
+                                                <strong>{opcion.texto}</strong>
+                                                <span>{opcion.detalle}</span>
+                                            </span>
+                                        </label>
+                                    </template>
+                                </div>
+                            </fieldset>
+
+                            <!-- Frases según la respuesta, o lista de temas -->
+                            <div class="control seguimiento">
+                                <c-encuesta-frases
+                                    titulo={item.tituloFrases}
+                                    etiqueta-aria={item.etiquetaFrases}
+                                    ayuda={item.ayudaFrases}
+                                    frases={item.frases}
+                                    elegidas={item.elegidas}
+                                    inicial={item.inicial}
+                                    paso={item.pasoFrases}
+                                    excluyente={item.excluyente}
+                                    columnas={item.columnas}
+                                    oncambio={manejarFrases}
+                                ></c-encuesta-frases>
+                            </div>
+
+                            <!-- Aspectos y, de cada aspecto elegido, sus temas -->
+                            <template lwc:if={item.esTemas}>
+                                <div class="control seguimiento">
+                                    <c-encuesta-frases
+                                        titulo={item.tituloAspectos}
+                                        etiqueta-aria="Aspectos"
+                                        ayuda={item.ayudaAspectos}
+                                        frases={item.aspectosOpciones}
+                                        elegidas={item.aspectosElegidos}
+                                        columnas="2"
+                                        oncambio={manejarAspectos}
+                                    ></c-encuesta-frases>
+                                </div>
+                                <template for:each={item.gruposTemas} for:item="grupo">
+                                    <div key={grupo.nombre} class="control seguimiento">
+                                        <c-encuesta-frases
+                                            data-aspecto={grupo.nombre}
+                                            titulo={grupo.titulo}
+                                            etiqueta-aria={grupo.titulo}
+                                            ayuda={grupo.ayuda}
+                                            frases={grupo.temas}
+                                            elegidas={grupo.elegidas}
+                                            maximo={grupo.maximo}
+                                            oncambio={manejarTemasDeAspecto}
+                                        ></c-encuesta-frases>
+                                    </div>
+                                </template>
+                            </template>
+
+                            <!-- Comentario opcional: tarjeta plegable (cerrada ocupa una franja; "Escribir" la abre) -->
+                            <div lwc:if={item.hayComentario} class="control seguimiento">
+                                <div class="comentario" data-abierto={item.ariaExpandido}>
+                                    <div class="comentario-cabecera">
+                                        <span class="comentario-icono" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5c-4.7 0-8.5 3.3-8.5 7.4 0 1.9.8 3.6 2.2 4.9L5 20l4.1-1.7c.9.2 1.9.3 2.9.3 4.7 0 8.5-3.3 8.5-7.4S16.7 3.5 12 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+                                        </span>
+                                        <div class="comentario-textos">
+                                            <p class="comentario-titulo">{item.tituloComentario}</p>
+                                            <p class="comentario-sub">{item.subComentario}</p>
+                                        </div>
+                                        <button type="button" class="comentario-boton" aria-expanded={item.ariaExpandido} onclick={alternarComentario}>
+                                            <span>{item.textoBotonComentario}</span>
+                                            <svg lwc:if={item.comentarioCerrado} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 012.8 0l.2.2a2 2 0 010 2.8L8 19l-4 1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+                                        </button>
+                                    </div>
+                                    <div lwc:if={item.comentarioAbierto} class="comentario-cuerpo">
+                                        <label class="etiqueta-comentario">
+                                            <span>{item.etiquetaComentario} <span class="opcional">Opcional</span></span>
+                                            <textarea
+                                                class="entrada entrada-larga"
+                                                rows="3"
+                                                maxlength={maxComentario}
+                                                placeholder={item.placeholderComentario}
+                                                oninput={manejarComentario}
+                                            ></textarea>
+                                        </label>
+                                        <div class="comentario-pie">
+                                            <span>Tu comentario es opcional.</span>
+                                            <button type="button" class="comentario-boton" onclick={cerrarComentario}>Listo</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p lwc:if={item.hayNota} class="nota">{item.nota}</p>
+                        </section>
+                    </template>
+
+                    <p lwc:if={tieneErrorEnvio} class="mensaje-general" role="alert">{errorEnvio}</p>
+                    </div>
+
+                    <div class="navegacion">
+                        <button type="button" class="volver" onclick={atras}>
+                            <svg class="flecha" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                            {textoVolver}
+                        </button>
+                        <button type="button" class="boton" disabled={botonDeshabilitado} onclick={continuar}>
+                            {textoBoton}
+                            <svg class="flecha" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        </button>
+                    </div>
+                </template>
+            </section>
+        </main>
+
+        <footer class="pie-pagina">
+            <span>Brivé · {tituloGeneral}</span>
+            <span>Gracias por ayudarnos a mejorar.</span>
+        </footer>
+    </div>
+</template>

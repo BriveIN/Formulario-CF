@@ -1,0 +1,27 @@
+<template>
+    <fieldset lwc:if={hayFrases} class="grupo" aria-label={etiquetaAria}>
+        <legend lwc:if={hayTitulo} class="titulo">{titulo}</legend>
+        <p lwc:if={hayAyuda} class="ayuda">{ayuda}</p>
+        <div class={claseLista}>
+            <template for:each={chips} for:item="chip">
+                <label key={chip.texto} class={chip.clase}>
+                    <input
+                        class="chip-entrada"
+                        type="checkbox"
+                        value={chip.texto}
+                        checked={chip.marcada}
+                        disabled={chip.bloqueada}
+                        onchange={manejarCambio}
+                    />
+                    <span class="chip-marca" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" fill="none">
+                            <path d="M3 8.5l3.2 3.2L13 4.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                    </span>
+                    <span class="chip-texto">{chip.texto}</span>
+                </label>
+            </template>
+        </div>
+        <p class="solo-lectores" role="status" aria-live="polite">{avisoNuevas}</p>
+    </fieldset>
+</template>

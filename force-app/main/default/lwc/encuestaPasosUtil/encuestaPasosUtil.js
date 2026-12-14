@@ -1,0 +1,208 @@
+/**
+ * Lógica pura del rediseño de la encuesta por pantallas (sin DOM ni Apex), para poder probarla aparte.
+ *
+ * Una "pantalla" (ver preview/mocks/rediseno.js para un ejemplo completo) tiene la forma:
+ *   { codigo, tipo, titulo, ayuda?, obligatoria?, comentario?,
+ *     opciones?,            // OPCIONES (Sí / Parcialmente / No) y MULTIPLE (lista de temas)
+ *     excluyente?,          // MULTIPLE: opción que se elige sola ("Aún no lo hemos definido")
+ *     frases?, tituloFrases?, // frases que se ofrecen según la respuesta (ver `claveDeFrases`)
+ *     inicial?, paso?,      // cuántas frases se ven al inicio y cuántas aparecen por cada una elegida
+ *     extremos? }           // ESTRELLAS: textos bajo el primer y el último extremo
+ *
+ * La respuesta de cada pantalla es un objeto { valor, puntaje, frases, comentario } con solo lo que aplica a su tipo.
+ *
+ * ESCALA (la misma que el resto del proyecto, ver EncuestaService.cls):
+ *   5 estrellas con medias estrellas = puntaje de 1 a 10 (cada media estrella vale 1 punto, cada estrella 2).
+ *   Promotor 9-10 (4,5 a 5 estrellas) · pasivo 7-8 (3,5 a 4) · detractor 1-6 (hasta 3).
+ *   Para las frases se usa un solo corte: de 8 en adelante (4 estrellas o más) se ofrecen frases positivas; de 7
+ *   hacia abajo, frases de mejora (el mismo corte del glosario en analisis_encuestas).
+ */
+
+export const TIPO = {
+    OPCIONES: 'OPCIONES',
+    ESTRELLAS: 'ESTRELLAS',
+    MULTIPLE: 'MULTIPLE',
+    /** Aspectos (opción múltiple) y, de cada aspecto elegido, sus temas (hasta `maxTemas`). */
+    TEMAS: 'TEMAS'
+};
+
+export const RANGO = {
+    POSITIVO: 'POSITIVO',
+    MEJORA: 'MEJORA'
+};
+
+export const PUNTAJE_MIN = 1;
+export const PUNTAJE_MAX = 10;
+export const NUM_ESTRELLAS = 5;
+/** Desde este puntaje (4 estrellas) se muestran frases positivas; por debajo, de mejora. */
+export const CORTE_POSITIVO = 8;
+/** Largo máximo del comentario abierto (igual al de los campos de texto largo del proyecto). */
+export const MAX_COMENTARIO = 3000;
+
+// ---- Estrellas ----------------------------------------------------------------------
+
+/** Rango de frases que corresponde a un puntaje (null si todavía no se ha calificado). */
+export function rangoDe(puntaje) {
+    if (!puntaje) {
+        return null;
+    }
+    return puntaje >= CORTE_POSITIVO ? RANGO.POSITIVO : RANGO.MEJORA;
+}
+
+/** Cuánto está llena la estrella `posicion` (1 a 5) para un puntaje: 0, 0.5 o 1. */
+export function llenadoDeEstrella(puntaje, posicion) {
+    const llena = (puntaje - (posicion - 1) * 2) / 2;
+    return Math.min(1, Math.max(0, llena));
+}
+
+/**
+ * Puntaje que corresponde a una posición horizontal sobre la fila de estrellas.
+ * @param {number} fraccion 0 (borde izquierdo) a 1 (borde derecho)
+ */
+export function puntajeDesdeFraccion(fraccion) {
+    const puntaje = Math.ceil(fraccion * PUNTAJE_MAX);
+    return Math.min(PUNTAJE_MAX, Math.max(PUNTAJE_MIN, puntaje));
+}
+
+/** "4,5 de 5" (coma decimal, como se escribe en español). */
+export function textoEstrellas(puntaje) {
+    if (!puntaje) {
+        return '';
+    }
+    return `${String(puntaje / 2).replace('.', ',')} de ${NUM_ESTRELLAS}`;
+}
+
+// ---- Frases -------------------------------------------------------------------------
+
+/**
+ * Llave del grupo de frases que corresponde a la respuesta actual:
+ *  - OPCIONES: la opción elegida ("Sí", "Parcialmente", "No")
+ *  - ESTRELLAS: POSITIVO o MEJORA según el puntaje
+ * Devuelve null mientras no haya respuesta.
+ */
+export function claveDeFrases(pantalla, respuesta) {
+    if (pantalla.tipo === TIPO.OPCIONES) {
+        return respuesta.valor || null;
+    }
+    if (pantalla.tipo === TIPO.ESTRELLAS) {
+        return rangoDe(respuesta.puntaje);
+    }
+    return null;
+}
+
+/** Frases que se ofrecen para la respuesta actual (vacío si la pantalla no tiene o aún no hay respuesta). */
+export function frasesDe(pantalla, respuesta) {
+    const clave = claveDeFrases(pantalla, respuesta);
+    return (clave && pantalla.frases && pantalla.frases[clave]) || [];
+}
+
+/**
+ * Frases que se ven ahora. Empiezan `inicial` y aparecen `paso` más por cada una que el cliente elige, para que
+ * al principio no haya un muro de opciones. Una frase elegida nunca se esconde, aunque se quite otra anterior.
+ */
+export function frasesVisibles(frases, elegidas, inicial = frases.length, paso = 0) {
+    const porElegidas = inicial + paso * elegidas.length;
+    const ultimaElegida = Math.max(-1, ...elegidas.map((f) => frases.indexOf(f)));
+    return frases.slice(0, Math.min(frases.length, Math.max(porElegidas, ultimaElegida + 1)));
+}
+
+/** Agrega o quita `valor` de una lista, respetando la opción excluyente (se elige sola). */
+export function alternar(lista, valor, excluyente) {
+    if (lista.includes(valor)) {
+        return lista.filter((v) => v !== valor);
+    }
+    if (valor === excluyente) {
+        return [valor];
+    }
+    return [...lista.filter((v) => v !== excluyente), valor];
+}
+
+// ---- Respuestas ---------------------------------------------------------------------
+
+/** Respuesta vacía de una pantalla. */
+export function respuestaInicial(pantalla) {
+    switch (pantalla.tipo) {
+        case TIPO.OPCIONES:
+            return { valor: '', frases: [], comentario: '' };
+        case TIPO.ESTRELLAS:
+            return { puntaje: 0, frases: [], comentario: '' };
+        case TIPO.TEMAS:
+            return { valores: [], temas: {}, comentario: '' };
+        default:
+            return { valores: [], comentario: '' };
+    }
+}
+
+/**
+ * Aplica un cambio a la respuesta de una pantalla. Si el cambio mueve al cliente a otro grupo de frases
+ * (de "Sí" a "No", o de 5 a 3 estrellas), las frases elegidas se descartan porque ya no se le están ofreciendo.
+ */
+export function aplicarCambio(pantalla, respuesta, cambio) {
+    const nueva = { ...respuesta, ...cambio };
+    if (claveDeFrases(pantalla, nueva) !== claveDeFrases(pantalla, respuesta)) {
+        nueva.frases = [];
+    }
+    if (pantalla.tipo === TIPO.TEMAS) {
+        nueva.temas = temasDeAspectosElegidos(nueva.temas, nueva.valores);
+    }
+    return nueva;
+}
+
+/** Temas elegidos que siguen colgando de un aspecto elegido (si se quita un aspecto, sus temas se descartan). */
+export function temasDeAspectosElegidos(temas = {}, aspectos = []) {
+    const vigentes = {};
+    aspectos.forEach((aspecto) => {
+        if (temas[aspecto] && temas[aspecto].length) {
+            vigentes[aspecto] = temas[aspecto];
+        }
+    });
+    return vigentes;
+}
+
+/** Mensaje de error de una pantalla ('' si está bien). Las frases y el comentario son siempre opcionales. */
+export function validarPantalla(pantalla, respuesta) {
+    if (!pantalla.obligatoria) {
+        return '';
+    }
+    if (pantalla.tipo === TIPO.OPCIONES && !respuesta.valor) {
+        return 'Elige una opción para continuar.';
+    }
+    if (pantalla.tipo === TIPO.ESTRELLAS && !respuesta.puntaje) {
+        return 'Toca las estrellas para calificar.';
+    }
+    if ((pantalla.tipo === TIPO.MULTIPLE || pantalla.tipo === TIPO.TEMAS) && !respuesta.valores.length) {
+        return 'Elige al menos una opción.';
+    }
+    return '';
+}
+
+/**
+ * Lo que se manda al servidor: un objeto plano por pantalla, sin textos vacíos.
+ * (El servidor vuelve a validar todo; esto solo da forma al envío.)
+ */
+export function armarEnvio(pantallas, respuestas) {
+    const envio = {};
+    pantallas.forEach((p) => {
+        const r = respuestas[p.codigo];
+        const salida = {};
+        if (p.tipo === TIPO.OPCIONES) {
+            salida.valor = r.valor;
+        } else if (p.tipo === TIPO.ESTRELLAS) {
+            salida.puntaje = r.puntaje;
+        } else {
+            salida.valores = r.valores;
+            if (p.tipo === TIPO.TEMAS) {
+                salida.temas = temasDeAspectosElegidos(r.temas, r.valores);
+            }
+        }
+        if (r.frases && r.frases.length) {
+            salida.frases = r.frases;
+        }
+        const comentario = (r.comentario || '').trim();
+        if (comentario) {
+            salida.comentario = comentario;
+        }
+        envio[p.codigo] = salida;
+    });
+    return envio;
+}

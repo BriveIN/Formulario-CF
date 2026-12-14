@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>EC Detalles</label>
+    <protected>false</protected>
+    <values>
+        <field>Activa__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Clave__c</field>
+        <value xsi:type="xsd:string">detalles</value>
+    </values>
+    <values>
+        <field>Config__c</field>
+        <value xsi:type="xsd:string">{&quot;etiqueta&quot;:&quot;Detalles&quot;,&quot;titulo&quot;:&quot;Cuéntanos más&quot;,&quot;pregunta&quot;:&quot;¿Sobre qué aspectos quieres opinar?&quot;,&quot;ayudaAspectos&quot;:&quot;Elige los aspectos que quieras destacar. Es opcional.&quot;,&quot;maxTemas&quot;:2,&quot;aspectos&quot;:[{&quot;nombre&quot;:&quot;Especialista&quot;,&quot;temas&quot;:[&quot;Dominio del tema&quot;,&quot;Amabilidad&quot;,&quot;Resolver dudas&quot;,&quot;Claridad&quot;,&quot;Tono de voz&quot;]},{&quot;nombre&quot;:&quot;Contenido&quot;,&quot;temas&quot;:[&quot;Temario&quot;,&quot;Estructura&quot;,&quot;Ejemplos prácticos&quot;,&quot;Material visual&quot;,&quot;Información suficiente&quot;,&quot;Lenguaje claro&quot;]},{&quot;nombre&quot;:&quot;Aprendizaje&quot;,&quot;temas&quot;:[&quot;Comprender el tema&quot;,&quot;Aplicarlo&quot;],&quot;porSolucion&quot;:{&quot;Evaluatest&quot;:[&quot;Cargar perfiles&quot;,&quot;Catálogo de perfiles&quot;,&quot;Metodología ESIC&quot;,&quot;Técnica STAR&quot;,&quot;Afinidad y psicometría&quot;,&quot;Data explorer&quot;,&quot;Usar Etegrity&quot;,&quot;Resolver dudas&quot;,&quot;Aplicarlo&quot;],&quot;Evou&quot;:[&quot;Diseñar perfiles&quot;,&quot;Cargar biblioteca&quot;,&quot;Relaciones de evaluación&quot;,&quot;Cargar colaboradores&quot;,&quot;Campaña de comunicación&quot;,&quot;Agendar comunicados&quot;,&quot;Retroalimentación&quot;,&quot;Analizar resultados&quot;]}},{&quot;nombre&quot;:&quot;Tiempos&quot;,&quot;temas&quot;:[&quot;Duración&quot;,&quot;Puntualidad&quot;]}],&quot;comentario&quot;:true,&quot;comentarioEtiqueta&quot;:&quot;¿Algo más que quieras contarnos?&quot;}</value>
+    </values>
+    <values>
+        <field>Definicion__c</field>
+        <value xsi:type="xsd:string">Express_Capacitacion</value>
+    </values>
+    <values>
+        <field>Entra_En_Puntaje__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Es_Nps__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Obligatoria__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Tipo__c</field>
+        <value xsi:type="xsd:string">TEMAS</value>
+    </values>
+</CustomMetadata>
