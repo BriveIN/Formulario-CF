@@ -1,5 +1,6 @@
 /**
- * @description Correo de los VIERNES a las 9:00 a cada líder con las encuestas de sus soluciones: las contestadas en los últimos 7 días,
+ * @description Correo de los VIERNES a las 9:00 a cada líder con las encuestas del Centro de Especialidad de sus soluciones (no las de
+ * Clientes Felices): las contestadas en los últimos 7 días,
  * las que siguen sin contestar y vigentes, y las enviadas esta semana que ya no se pueden contestar.
  *
  * Quién recibe qué sale de la etiqueta Encuesta_Lideres_Resumen: `correo|nombre|soluciones`, un líder por `;`. Cada solución es un texto
@@ -12,6 +13,8 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
     /** Viernes a las 9:00 (hora del usuario que lo programa). */
     public static final String CRON_VIERNES_9AM = '0 0 9 ? * FRI';
     @TestVisible private static final Integer DIAS = 7;
+    /** Solo las encuestas del Centro de Especialidad: las de Clientes Felices (Mes 3, 6 y 9) no entran. */
+    private static final String AREA = 'Centro de Especialidad';
 
     /** Solo pruebas: los correos que se armaron. */
     @TestVisible private static final List<Messaging.SingleEmailMessage> correosArmados = new List<Messaging.SingleEmailMessage>();
@@ -75,7 +78,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
             SELECT Solucion__c, Definicion__c, Referencia__c, Capacitacion__c, Implementacion__c, Programa__c, Cuenta__r.Name, Contacto_Nombre__c, Contacto_Correo__c, Correo_Destinatario__c,
                    Especialista__c, Estatus__c, Puntaje__c, Nivel_Satisfaccion__c, Fecha_Envio__c, Fecha_Respuesta__c, Fecha_Expiracion__c, Numero_Toque__c, Es_Adicional__c
             FROM Encuesta__c
-            WHERE Solucion__c != NULL AND (Fecha_Envio__c >= :desde OR Fecha_Respuesta__c >= :desde
+            WHERE Area_Proceso__c = :AREA AND Solucion__c != NULL AND (Fecha_Envio__c >= :desde OR Fecha_Respuesta__c >= :desde
                 OR (Estatus__c = :EncuestaService.ESTATUS_ENVIADA AND (Fecha_Expiracion__c = NULL OR Fecha_Expiracion__c >= :ahora)))
             WITH SYSTEM_MODE
             ORDER BY Fecha_Expiracion__c NULLS LAST, Cuenta__r.Name

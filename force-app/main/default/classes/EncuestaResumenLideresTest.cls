@@ -4,7 +4,7 @@ private class EncuestaResumenLideresTest {
 
     private static Encuesta__c encuesta(String token, String solucion, Id cuentaId, String estatus, Integer diasEnvio, Integer diasVence) {
         return new Encuesta__c(
-            Token__c = token, Definicion__c = 'Mes 3', Area_Proceso__c = 'Clientes Felices', Cuenta__c = cuentaId, Solucion__c = solucion,
+            Token__c = token, Definicion__c = 'Satisfacción Implementación', Area_Proceso__c = 'Centro de Especialidad', Cuenta__c = cuentaId, Solucion__c = solucion,
             Estatus__c = estatus, Fecha_Envio__c = Datetime.now().addDays(diasEnvio), Fecha_Expiracion__c = Datetime.now().addDays(diasVence),
             Fecha_Respuesta__c = estatus == 'Contestada' ? Datetime.now().addDays(-1) : null, Puntaje__c = estatus == 'Contestada' ? 9 : null
         );
@@ -15,6 +15,10 @@ private class EncuestaResumenLideresTest {
         Account cuenta = new Account(Name = 'Cuenta Resumen');
         Account patito = new Account(Name = 'Patito Pruebas');
         insert new List<Account>{ cuenta, patito };
+        Encuesta__c felices = encuesta('r-6', 'Entorno+ Felices', cuenta.Id, 'Enviada', -1, 5);
+        felices.Definicion__c = 'Mes 3';
+        felices.Area_Proceso__c = 'Clientes Felices';
+        insert felices;
         insert new List<Encuesta__c>{
             encuesta('r-1', 'Entorno+ NOM035', cuenta.Id, 'Contestada', -3, 10),
             encuesta('r-2', 'Nuevo Evaluatest', cuenta.Id, 'Enviada', -30, 5),
@@ -41,6 +45,7 @@ private class EncuestaResumenLideresTest {
         Assert.isTrue(liz.getHtmlBody().contains('/lightning/r/Encuesta__c/' + una.Id + '/view'), 'Cada fila enlaza a su encuesta');
         Assert.isFalse(liz.getHtmlBody().contains('Patito'), 'Las cuentas de prueba no entran');
         Assert.isFalse(liz.getHtmlBody().contains('Evou'));
+        Assert.isFalse(liz.getHtmlBody().contains('Entorno+ Felices'), 'Las de Clientes Felices no entran');
         Assert.isTrue(pao.getHtmlBody().contains('Nuevo Evaluatest'), 'La pendiente vigente entra aunque sea vieja');
         Assert.isTrue(pao.getSubject().contains('0 contestadas esta semana · 1 sin contestar'), pao.getSubject());
         Assert.isTrue(pao.getHtmlBody().contains('Ya no se pueden contestar (1)'), 'Solo la caducada de esta semana');
