@@ -1,0 +1,85 @@
+@IsTest
+private class EncuestaResumenLideresTest {
+    private static final String CONFIG = 'liz@brivesoluciones.com|Liz|entorno; pao@brivesoluciones.com|Paola|evou,evaluatest';
+
+    private static Encuesta__c encuesta(String token, String solucion, Id cuentaId, String estatus, Integer diasEnvio, Integer diasVence) {
+        return new Encuesta__c(
+            Token__c = token, Definicion__c = 'Mes 3', Area_Proceso__c = 'Clientes Felices', Cuenta__c = cuentaId, Solucion__c = solucion,
+            Estatus__c = estatus, Fecha_Envio__c = Datetime.now().addDays(diasEnvio), Fecha_Expiracion__c = Datetime.now().addDays(diasVence),
+            Fecha_Respuesta__c = estatus == 'Contestada' ? Datetime.now().addDays(-1) : null, Puntaje__c = estatus == 'Contestada' ? 9 : null
+        );
+    }
+
+    @TestSetup
+    static void datos() {
+        Account cuenta = new Account(Name = 'Cuenta Resumen');
+        Account patito = new Account(Name = 'Patito Pruebas');
+        insert new List<Account>{ cuenta, patito };
+        insert new List<Encuesta__c>{
+            encuesta('r-1', 'Entorno+ NOM035', cuenta.Id, 'Contestada', -3, 10),
+            encuesta('r-2', 'Nuevo Evaluatest', cuenta.Id, 'Enviada', -30, 5),
+            encuesta('r-3', 'Evou', cuenta.Id, 'Enviada', -2, -1),
+            encuesta('r-4', 'Evou', cuenta.Id, 'Enviada', -40, -20),
+            encuesta('r-5', 'Entorno+', patito.Id, 'Enviada', -1, 5)
+        };
+    }
+
+    @IsTest
+    static void cadaLiderRecibeSoloSusSoluciones() {
+        EncuestaResumenLideres.configuracionDePrueba = CONFIG;
+        EncuestaResumenLideres.simularSandbox = false;
+        Test.startTest();
+        new EncuestaResumenLideres().execute(null);
+        Test.stopTest();
+
+        Assert.areEqual(2, EncuestaResumenLideres.correosArmados.size());
+        Messaging.SingleEmailMessage liz = EncuestaResumenLideres.correosArmados[0];
+        Messaging.SingleEmailMessage pao = EncuestaResumenLideres.correosArmados[1];
+        Assert.areEqual('liz@brivesoluciones.com', liz.getToAddresses()[0]);
+        Assert.isTrue(liz.getHtmlBody().contains('Entorno+ NOM035'));
+        Assert.isFalse(liz.getHtmlBody().contains('Patito'), 'Las cuentas de prueba no entran');
+        Assert.isFalse(liz.getHtmlBody().contains('Evou'));
+        Assert.isTrue(pao.getHtmlBody().contains('Nuevo Evaluatest'), 'La pendiente vigente entra aunque sea vieja');
+        Assert.isTrue(pao.getSubject().contains('0 contestadas esta semana · 1 sin contestar'), pao.getSubject());
+        Assert.isTrue(pao.getHtmlBody().contains('ya no se pueden contestar (1)'), 'Solo la caducada de esta semana');
+    }
+
+    @IsTest
+    static void enSandboxNoLlegaALosLideres() {
+        EncuestaResumenLideres.configuracionDePrueba = CONFIG;
+        EncuestaResumenLideres.simularSandbox = true;
+        Test.startTest();
+        new EncuestaResumenLideres().execute(null);
+        Test.stopTest();
+        for (Messaging.SingleEmailMessage m : EncuestaResumenLideres.correosArmados) {
+            Assert.isFalse(m.getToAddresses()[0].startsWith('liz@') || m.getToAddresses()[0].startsWith('pao@'));
+        }
+    }
+
+    @IsTest
+    static void laPruebaVaSoloAUnaDireccionDeBrive() {
+        EncuestaResumenLideres.configuracionDePrueba = CONFIG;
+        EncuestaResumenLideres.enviarPrueba('revisa@brivesoluciones.com');
+        Assert.areEqual('revisa@brivesoluciones.com', EncuestaResumenLideres.correosArmados[1].getToAddresses()[0]);
+        try {
+            EncuestaResumenLideres.enviarPrueba('alguien@cliente.com');
+            Assert.fail('Debió rechazar la dirección externa');
+        } catch (IllegalArgumentException e) {
+            Assert.isTrue(e.getMessage().contains('brivesoluciones'));
+        }
+    }
+
+    @IsTest
+    static void seProgramaUnaSolaVezLosViernes() {
+        Test.startTest();
+        Id uno = EncuestaResumenLideres.programar();
+        Assert.areEqual(uno, EncuestaResumenLideres.programar());
+        Assert.areEqual(EncuestaResumenLideres.CRON_VIERNES_9AM, [SELECT CronExpression FROM CronTrigger WHERE Id = :uno].CronExpression);
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void laEtiquetaTraeALosTresLideres() {
+        Assert.areEqual(3, EncuestaResumenLideres.lideres().size());
+    }
+}
