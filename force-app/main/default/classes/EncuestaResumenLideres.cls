@@ -250,6 +250,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         String resumen = contestadas.size() + ' contestadas esta semana · ' + pendientes.size() + ' sin contestar' +
             (conPuntaje > 0 ? ' · promedio ' + promedio : '');
         String hola = String.isBlank(nombre) ? 'Hola' : 'Hola ' + nombre;
+        String semana = 'Semana del ' + desde.format('dd/MM') + ' al ' + ahora.format('dd/MM/yyyy');
 
         List<String> h = new List<String>();
         h.add('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">');
@@ -257,11 +258,11 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         h.add('<table width="100%" role="presentation"><tr><td align="center" style="padding:24px 8px"><table class="card" width="760" role="presentation">');
         h.add('<tr><td class="head" bgcolor="#4b555e"><img src="' + EncuestaCorreo.LOGO_URL + '" alt="Brivé" width="101" height="40" style="display:block;margin:0 0 16px">');
         h.add('<b style="color:#b2c433">&#9679;</b> <b style="color:#ffffff">Encuestas de satisfacción</b>');
-        h.add('<h1>' + hola.escapeHtml4() + ', este es tu resumen.</h1><p>Semana al ' + ahora.format('dd/MM/yyyy') + '</p></td></tr>');
+        h.add('<h1>' + hola.escapeHtml4() + ', este es tu resumen.</h1><p>' + semana + '</p></td></tr>');
         h.add('<tr><td style="padding:18px 27px 0"><table width="100%" role="presentation"><tr>' + indicador(String.valueOf(contestadas.size()), 'contestadas esta semana', '#2e844a') +
             indicador(String.valueOf(pendientes.size()), 'sin contestar', '#8c4b02') + indicador(promedio, 'calificación promedio', '#2b2f33') + '</tr></table></td></tr>');
 
-        List<String> plano = new List<String>{ hola + ',', '', 'Resumen: ' + resumen, '' };
+        List<String> plano = new List<String>{ hola + ',', '', semana, 'Resumen: ' + resumen, '' };
         seccion(h, plano, 'Contestadas esta semana', contestadas, 'contestadas', toques);
         seccion(h, plano, 'Sin contestar y vigentes', pendientes, 'vigentes', toques);
         seccion(h, plano, 'Ya no se pueden contestar', cerradas, 'cerradas', toques);

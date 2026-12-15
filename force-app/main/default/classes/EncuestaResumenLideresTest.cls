@@ -41,6 +41,7 @@ private class EncuestaResumenLideresTest {
         Messaging.SingleEmailMessage pao = EncuestaResumenLideres.correosArmados[1];
         Assert.areEqual('liz@brivesoluciones.com', liz.getToAddresses()[0]);
         Assert.isTrue(liz.getHtmlBody().contains('Entorno+ NOM035'));
+        Assert.isTrue(liz.getHtmlBody().contains('Semana del ' + Datetime.now().addDays(-7).format('dd/MM') + ' al ' + Datetime.now().format('dd/MM/yyyy')), 'Dice de qué día a qué día es');
         Encuesta__c una = [SELECT Id FROM Encuesta__c WHERE Token__c = 'r-1'];
         Assert.isTrue(liz.getHtmlBody().contains('/lightning/r/Encuesta__c/' + una.Id + '/view'), 'Cada fila enlaza a su encuesta');
         Assert.isFalse(liz.getHtmlBody().contains('Patito'), 'Las cuentas de prueba no entran');
