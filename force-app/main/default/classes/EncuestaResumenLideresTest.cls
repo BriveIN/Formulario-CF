@@ -43,8 +43,8 @@ private class EncuestaResumenLideresTest {
         Assert.isFalse(liz.getHtmlBody().contains('Evou'));
         Assert.isTrue(pao.getHtmlBody().contains('Nuevo Evaluatest'), 'La pendiente vigente entra aunque sea vieja');
         Assert.isTrue(pao.getSubject().contains('0 contestadas esta semana · 1 sin contestar'), pao.getSubject());
-        Assert.isTrue(pao.getHtmlBody().contains('ya no se pueden contestar (1)'), 'Solo la caducada de esta semana');
-        Assert.isTrue(pao.getHtmlBody().contains('<th>Toque</th>') && pao.getPlainTextBody().contains('toque 1 de ' + EncuestaToques.MAX_TOQUES), 'Las vigentes dicen en qué toque van');
+        Assert.isTrue(pao.getHtmlBody().contains('Ya no se pueden contestar (1)'), 'Solo la caducada de esta semana');
+        Assert.isTrue(pao.getHtmlBody().contains('Toque 1/' + EncuestaToques.MAX_TOQUES), 'Las vigentes dicen en qué toque van');
     }
 
     @IsTest

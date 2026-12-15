@@ -78,7 +78,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
             WHERE Solucion__c != NULL AND (Fecha_Envio__c >= :desde OR Fecha_Respuesta__c >= :desde
                 OR (Estatus__c = :EncuestaService.ESTATUS_ENVIADA AND (Fecha_Expiracion__c = NULL OR Fecha_Expiracion__c >= :ahora)))
             WITH SYSTEM_MODE
-            ORDER BY Solucion__c, Cuenta__r.Name, Fecha_Envio__c
+            ORDER BY Fecha_Expiracion__c NULLS LAST, Cuenta__r.Name
             LIMIT 5000
         ];
     }
@@ -152,7 +152,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
     }
 
     private static String vinculo(Id registroId, String etiqueta) {
-        return '<a href="' + enlace(registroId).escapeHtml4() + '" style="color:#2b2f33;text-decoration:underline;">' + etiqueta + '</a>';
+        return '<a href="' + enlace(registroId).escapeHtml4() + '">' + etiqueta + '</a>';
     }
 
     private static String contactoDe(Encuesta__c e) {
@@ -161,6 +161,17 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         }
         return String.isNotBlank(e.Correo_Destinatario__c) ? e.Correo_Destinatario__c : e.Contacto_Correo__c;
     }
+
+    /** Estilos en el encabezado (con clases) para que el correo no crezca demasiado con muchas encuestas. */
+    private static final String CSS =
+        'body{margin:0;padding:0;background:#f2f3f4;font-family:\'Circular Std\',\'Avenir Next\',\'Segoe UI\',Arial,sans-serif;color:#2b2f33}table{border-collapse:collapse}a{color:#2b2f33}' +
+        '.card{width:100%;max-width:760px;background:#ffffff;border-radius:16px}.head{background:#4b555e;padding:28px 32px;border-radius:16px 16px 0 0}.head h1{margin:14px 0 4px;font-size:24px;color:#ffffff}.head p{margin:0;font-size:14px;color:#d5d9dd}' +
+        '.kpi{background:#f6f7f8;border-radius:12px;padding:14px 8px;text-align:center}.kpi b{display:block;font-size:28px;line-height:1.1}.kpi span{font-size:12px;color:#5b6670}' +
+        '.sec{padding:26px 32px 0}.sec h2{margin:0;font-size:16px;padding:0 0 8px;border-bottom:3px solid #b2c433}' +
+        '.row td{padding:12px 8px 12px 0;border-bottom:1px solid #eceef0;vertical-align:top;font-size:13px;line-height:1.55}.n{font-weight:700;font-size:14px}.s{font-size:12px;color:#6b747d}.s a{color:#6b747d}' +
+        '.p{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap;margin:0 0 4px}.env{background:#e5f0fb;color:#0b4f8a}.cad{background:#fdefd0;color:#8c4b02}.ven{background:#feded8;color:#ba0517}' +
+        '.badge{display:inline-block;min-width:44px;padding:6px 8px;border-radius:10px;text-align:center;font-weight:700;font-size:13px;white-space:nowrap}.ok{background:#e3f3e7;color:#2e844a}.mid{background:#fdefd0;color:#8c4b02}.low{background:#feded8;color:#ba0517}.t1{background:#eef0f2;color:#4b555e}' +
+        '@media only screen and (max-width:620px){.sec,.head{padding-left:16px!important;padding-right:16px!important}}';
 
     private static Messaging.SingleEmailMessage armar(String nombre, String destino, List<Encuesta__c> encuestas, Id remitenteId) {
         Datetime ahora = Datetime.now();
@@ -183,32 +194,29 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
                 cerradas.add(e);
             }
         }
+        String promedio = conPuntaje > 0 ? String.valueOf((suma / conPuntaje).setScale(1, System.RoundingMode.HALF_UP)) : '—';
         String resumen = contestadas.size() + ' contestadas esta semana · ' + pendientes.size() + ' sin contestar' +
-            (conPuntaje > 0 ? ' · promedio ' + (suma / conPuntaje).setScale(1, System.RoundingMode.HALF_UP) : '');
-        String fuente = EncuestaCorreo.FUENTE;
+            (conPuntaje > 0 ? ' · promedio ' + promedio : '');
         String hola = String.isBlank(nombre) ? 'Hola' : 'Hola ' + nombre;
 
         List<String> h = new List<String>();
         h.add('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">');
-        h.add('<meta name="color-scheme" content="light only"><title>Resumen semanal de encuestas</title></head>');
-        h.add('<body bgcolor="#f7f7f7" style="margin:0;padding:0;background-color:#f7f7f7;' + fuente + 'color:#2b2f33;">');
-        h.add('<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f7f7f7"><tr><td align="center" style="padding:24px 8px;">');
-        h.add('<table role="presentation" width="1000" cellspacing="0" cellpadding="0" style="width:100%;max-width:1000px;background-color:#ffffff;border:1px solid #e3e5e7;border-radius:20px;">');
-        h.add('<tr><td bgcolor="#5b6670" style="background-color:#5b6670;padding:28px 32px;border-radius:20px 20px 0 0;">');
-        h.add('<img src="' + EncuestaCorreo.LOGO_URL + '" alt="Brivé" width="101" height="40" style="display:block;width:101px;height:40px;margin:0 0 18px;">');
-        h.add('<h1 style="margin:0;font-size:24px;line-height:1.2;font-weight:700;color:#ffffff;">Encuestas de tus soluciones.</h1></td></tr>');
-        h.add('<tr><td style="padding:24px 32px 8px;font-size:16px;line-height:1.6;">');
-        h.add('<p style="margin:0 0 8px;font-size:18px;font-weight:700;">' + hola.escapeHtml4() + ',</p>');
-        h.add('<p style="margin:0;">Resumen al ' + ahora.format('dd/MM/yyyy') + ': <b>' + resumen.escapeHtml4() + '</b></p></td></tr>');
+        h.add('<meta name="color-scheme" content="light only"><title>Resumen semanal de encuestas</title><style>' + CSS + '</style></head><body>');
+        h.add('<table width="100%" role="presentation"><tr><td align="center" style="padding:24px 8px"><table class="card" width="760" role="presentation">');
+        h.add('<tr><td class="head" bgcolor="#4b555e"><img src="' + EncuestaCorreo.LOGO_URL + '" alt="Brivé" width="101" height="40" style="display:block;margin:0 0 16px">');
+        h.add('<b style="color:#b2c433">&#9679;</b> <b style="color:#ffffff">Encuestas de satisfacción</b>');
+        h.add('<h1>' + hola.escapeHtml4() + ', este es tu resumen.</h1><p>Semana al ' + ahora.format('dd/MM/yyyy') + '</p></td></tr>');
+        h.add('<tr><td style="padding:18px 27px 0"><table width="100%" role="presentation"><tr>' + indicador(String.valueOf(contestadas.size()), 'contestadas esta semana', '#2e844a') +
+            indicador(String.valueOf(pendientes.size()), 'sin contestar', '#8c4b02') + indicador(promedio, 'calificación promedio', '#2b2f33') + '</tr></table></td></tr>');
 
         List<String> plano = new List<String>{ hola + ',', '', 'Resumen: ' + resumen, '' };
         seccion(h, plano, 'Contestadas esta semana', contestadas, 'contestadas');
         seccion(h, plano, 'Sin contestar y vigentes', pendientes, 'vigentes');
-        seccion(h, plano, 'Enviadas esta semana que ya no se pueden contestar', cerradas, 'cerradas');
+        seccion(h, plano, 'Ya no se pueden contestar', cerradas, 'cerradas');
 
         String dashboard = URL.getOrgDomainUrl().toExternalForm() + '/lightning/n/Dashboard_Encuestas';
-        h.add('<tr><td style="padding:20px 32px 28px;"><a href="' + dashboard.escapeHtml4() + '" style="display:inline-block;padding:14px 28px;background-color:#b2c433;border-radius:10px;font-size:16px;font-weight:700;color:#2b2f33;text-decoration:none;">Ver el dashboard de encuestas &rarr;</a></td></tr>');
-        h.add('</table><p style="margin:16px 0 0;font-size:12px;color:#5b6670;">Brivé · Se envía cada viernes</p></td></tr></table></body></html>');
+        h.add('<tr><td align="center" style="padding:28px 32px 32px"><a href="' + dashboard.escapeHtml4() + '" style="display:inline-block;background:#b2c433;border-radius:10px;padding:14px 28px;font-weight:700;text-decoration:none">Ver el dashboard de encuestas &rarr;</a></td></tr>');
+        h.add('</table></td></tr></table></body></html>');
         plano.add('Dashboard de encuestas: ' + dashboard);
 
         Messaging.SingleEmailMessage m = new Messaging.SingleEmailMessage();
@@ -223,19 +231,14 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         return m;
     }
 
-    /** Fecha con fondo de color para que salte a la vista. */
-    private static String resaltada(Datetime d, String fondo, String color) {
-        if (d == null) {
-            return '—';
-        }
-        return '<span style="display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;white-space:nowrap;background:' + fondo +
-            ';color:' + color + ';">' + fecha(d) + '</span>';
+    private static String indicador(String valor, String etiqueta, String color) {
+        return '<td width="33%" style="padding:0 5px"><div class="kpi"><b style="color:' + color + '">' + valor + '</b><span>' + etiqueta + '</span></div></td>';
     }
 
     /** El envío inicial es el toque 1 (también cuando el campo viene vacío). */
     private static String toqueDe(Encuesta__c e) {
         Integer toque = e.Numero_Toque__c == null ? 1 : e.Numero_Toque__c.intValue();
-        return toque + ' de ' + EncuestaToques.MAX_TOQUES;
+        return toque + '/' + EncuestaToques.MAX_TOQUES;
     }
 
     private static void seccion(List<String> h, List<String> plano, String titulo, List<Encuesta__c> filas, String clase) {
@@ -244,23 +247,22 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         }
         String encabezado = titulo + ' (' + filas.size() + ')';
         plano.add(encabezado);
-        h.add('<tr><td style="padding:16px 32px 0;"><h2 style="margin:0 0 8px;font-size:17px;">' + encabezado.escapeHtml4() + '</h2>');
-        h.add('<table width="100%" cellspacing="0" cellpadding="5" style="border-collapse:collapse;font-size:12px;line-height:1.4;">');
-        String extra = clase == 'contestadas' ? '<th>Contestada</th><th>Calificación</th>' : (clase == 'vigentes' ? '<th>Toque</th>' : '');
-        h.add('<tr style="background:#f4f7e1;text-align:left;"><th>Cuenta</th><th>Registro</th><th>Solución</th><th>Encuesta</th><th>Contacto</th><th>Especialista</th><th>Enviada</th><th>Caduca</th>' + extra + '</tr>');
+        h.add('<tr><td class="sec"><h2>' + encabezado.escapeHtml4() + '</h2><table width="100%">');
         for (Encuesta__c e : filas) {
             Id origen = origenDe(e);
-            String registro = origen == null ? '—' : vinculo(origen, String.isBlank(e.Referencia__c) ? 'Ver registro' : e.Referencia__c.escapeHtml4());
-            String celdas = '<td>' + resaltada(e.Fecha_Envio__c, '#e5f0fb', '#0b4f8a') + '</td><td>' +
-                (clase == 'cerradas' ? resaltada(e.Fecha_Expiracion__c, '#feded8', '#ba0517') : resaltada(e.Fecha_Expiracion__c, '#fdefd0', '#8c4b02')) + '</td>';
+            String registro = origen == null ? '' : '<div>' + vinculo(origen, String.isBlank(e.Referencia__c) ? 'Ver registro' : e.Referencia__c.escapeHtml4()) + '</div>';
+            String derecha = '';
             if (clase == 'contestadas') {
-                String color = e.Nivel_Satisfaccion__c == 'Baja' ? '#ba0517' : (e.Nivel_Satisfaccion__c == 'Media' ? '#8c4b02' : '#2e844a');
-                celdas += '<td>' + fecha(e.Fecha_Respuesta__c) + '</td><td>' + (e.Puntaje__c == null ? '—' : '<b style="color:' + color + ';">' + e.Puntaje__c + '</b>') + '</td>';
+                String nivel = e.Nivel_Satisfaccion__c == 'Baja' ? 'low' : (e.Nivel_Satisfaccion__c == 'Media' ? 'mid' : 'ok');
+                derecha = '<span class="badge ' + nivel + '">&#9733; ' + (e.Puntaje__c == null ? '—' : String.valueOf(e.Puntaje__c)) + '</span><div class="s">' + fecha(e.Fecha_Respuesta__c) + '</div>';
             } else if (clase == 'vigentes') {
-                celdas += '<td style="font-weight:700;white-space:nowrap;">' + toqueDe(e) + '</td>';
+                derecha = '<span class="badge t1">Toque ' + toqueDe(e) + '</span>';
             }
-            h.add('<tr style="border-top:1px solid #e3e5e7;"><td>' + texto(e.Cuenta__r?.Name) + '</td><td>' + registro + '</td><td>' +
-                texto(e.Solucion__c) + '</td><td>' + vinculo(e.Id, texto(e.Definicion__c)) + '</td><td>' + texto(contactoDe(e)) + '</td><td>' + texto(e.Especialista__c) + '</td>' + celdas + '</tr>');
+            String envio = e.Fecha_Envio__c == null ? '<span class="p t1">Sin fecha de envío</span>' : '<span class="p env">Enviada ' + fecha(e.Fecha_Envio__c) + '</span>';
+            String caduca = '<span class="p ' + (clase == 'cerradas' ? 'ven">Caducó ' : 'cad">Caduca ') + fecha(e.Fecha_Expiracion__c) + '</span>';
+            h.add('<tr class="row"><td width="40%"><div class="n">' + texto(e.Cuenta__r?.Name) + '</div>' + registro + '<div class="s">' + texto(contactoDe(e)) + '</div></td>' +
+                '<td width="28%"><div>' + vinculo(e.Id, texto(e.Definicion__c)) + '</div><div class="s">' + texto(e.Solucion__c) + '</div><div class="s">' + texto(e.Especialista__c) + '</div></td>' +
+                '<td width="19%">' + envio + '<br>' + caduca + '</td><td width="13%" align="right">' + derecha + '</td></tr>');
             plano.add('- ' + (e.Cuenta__r?.Name == null ? 'Sin cuenta' : e.Cuenta__r.Name) + ' · ' + e.Solucion__c + ' · ' + e.Definicion__c +
                 ' · enviada ' + fecha(e.Fecha_Envio__c) + ' · caduca ' + fecha(e.Fecha_Expiracion__c) +
                 (clase == 'vigentes' ? ' · toque ' + toqueDe(e) : '') +
