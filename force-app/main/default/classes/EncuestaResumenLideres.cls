@@ -220,7 +220,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         '.row td{padding:12px 8px 12px 0;border-bottom:1px solid #eceef0;vertical-align:top;font-size:13px;line-height:1.55}.n{font-weight:700;font-size:14px}.s{font-size:12px;color:#6b747d}.s a{color:#6b747d}' +
         '.p{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap;margin:0 0 4px}.env{background:#e5f0fb;color:#0b4f8a}.cad{background:#fdefd0;color:#8c4b02}.ven{background:#feded8;color:#ba0517}' +
         '.badge{display:inline-block;min-width:44px;padding:6px 8px;border-radius:10px;text-align:center;font-weight:700;font-size:13px;white-space:nowrap}.ok{background:#e3f3e7;color:#2e844a}.mid{background:#fdefd0;color:#8c4b02}.low{background:#feded8;color:#ba0517}.t1{background:#eef0f2;color:#4b555e}' +
-        '@media only screen and (max-width:620px){.sec,.head{padding-left:16px!important;padding-right:16px!important}}';
+        '@media only screen and (max-width:620px){.sec,.head{padding-left:16px!important;padding-right:16px!important}.row td{display:block;width:100%!important;text-align:left!important;border-bottom:0!important;padding:2px 0!important}.row{display:block;padding:10px 0;border-bottom:1px solid #eceef0}}';
 
     private static Messaging.SingleEmailMessage armar(String nombre, String destino, List<Encuesta__c> encuestas, Id remitenteId, Map<String, Map<Integer, Datetime>> toques) {
         Datetime ahora = Datetime.now();
