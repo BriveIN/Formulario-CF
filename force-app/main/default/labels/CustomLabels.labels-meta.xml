@@ -72,4 +72,12 @@
         <shortDescription>true = el campo de satisfaccion se puede capturar a mano</shortDescription>
         <value>false</value>
     </labels>
+    <labels>
+        <fullName>Encuesta_Lideres_Resumen</fullName>
+        <categories>Encuestas de calidad</categories>
+        <language>es</language>
+        <protected>false</protected>
+        <shortDescription>Resumen de los viernes: correo|nombre|soluciones; ...</shortDescription>
+        <value>lizbeth.hernandez@brivesoluciones.com|Lizbeth|entorno; paola.morales@brivesoluciones.com|Paola|evou,evaluatest; alejandro.dejesus@brivesoluciones.com|Alejandro|evou,evaluatest</value>
+    </labels>
 </CustomLabels>
