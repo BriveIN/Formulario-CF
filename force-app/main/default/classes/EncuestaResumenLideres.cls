@@ -72,7 +72,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         Datetime ahora = Datetime.now();
         Datetime desde = ahora.addDays(-DIAS);
         return [
-            SELECT Solucion__c, Definicion__c, Referencia__c, Cuenta__r.Name, Contacto_Nombre__c, Contacto_Correo__c, Correo_Destinatario__c,
+            SELECT Solucion__c, Definicion__c, Referencia__c, Capacitacion__c, Implementacion__c, Programa__c, Cuenta__r.Name, Contacto_Nombre__c, Contacto_Correo__c, Correo_Destinatario__c,
                    Especialista__c, Estatus__c, Puntaje__c, Nivel_Satisfaccion__c, Fecha_Envio__c, Fecha_Respuesta__c, Fecha_Expiracion__c
             FROM Encuesta__c
             WHERE Solucion__c != NULL AND (Fecha_Envio__c >= :desde OR Fecha_Respuesta__c >= :desde
@@ -137,6 +137,22 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
 
     private static String texto(String s) {
         return String.isBlank(s) ? '—' : s.escapeHtml4();
+    }
+
+    private static String enlace(Id registroId) {
+        return URL.getOrgDomainUrl().toExternalForm() + '/lightning/r/' + registroId.getSObjectType().getDescribe().getName() + '/' + registroId + '/view';
+    }
+
+    /** El registro del que salió la encuesta: capacitación, implementación / proyecto o programa de acompañamiento. */
+    private static Id origenDe(Encuesta__c e) {
+        if (e.Capacitacion__c != null) {
+            return e.Capacitacion__c;
+        }
+        return e.Implementacion__c != null ? e.Implementacion__c : e.Programa__c;
+    }
+
+    private static String vinculo(Id registroId, String etiqueta) {
+        return '<a href="' + enlace(registroId).escapeHtml4() + '" style="color:#2b2f33;text-decoration:underline;">' + etiqueta + '</a>';
     }
 
     private static String contactoDe(Encuesta__c e) {
@@ -215,7 +231,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         plano.add(encabezado);
         h.add('<tr><td style="padding:16px 32px 0;"><h2 style="margin:0 0 8px;font-size:17px;">' + encabezado.escapeHtml4() + '</h2>');
         h.add('<table width="100%" cellspacing="0" cellpadding="5" style="border-collapse:collapse;font-size:12px;line-height:1.4;">');
-        h.add('<tr style="background:#f4f7e1;text-align:left;"><th>Cuenta</th><th>Solución</th><th>Encuesta</th><th>Contacto</th><th>Especialista</th><th>' +
+        h.add('<tr style="background:#f4f7e1;text-align:left;"><th>Cuenta</th><th>Registro</th><th>Solución</th><th>Encuesta</th><th>Contacto</th><th>Especialista</th><th>' +
             (conCalificacion ? 'Contestada' : 'Enviada') + '</th><th>' + (conCalificacion ? 'Calificación' : 'Caduca') + '</th></tr>');
         for (Encuesta__c e : filas) {
             String ultima;
@@ -225,12 +241,14 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
             } else {
                 ultima = fecha(e.Fecha_Expiracion__c);
             }
-            String enlace = URL.getOrgDomainUrl().toExternalForm() + '/lightning/r/Encuesta__c/' + e.Id + '/view';
-            h.add('<tr style="border-top:1px solid #e3e5e7;"><td><a href="' + enlace.escapeHtml4() + '" style="color:#2b2f33;">' + texto(e.Cuenta__r?.Name) + '</a></td><td>' +
-                texto(e.Solucion__c) + '</td><td>' + texto(e.Definicion__c) + '</td><td>' + texto(contactoDe(e)) + '</td><td>' + texto(e.Especialista__c) + '</td><td>' +
+            Id origen = origenDe(e);
+            String registro = origen == null ? '—' : vinculo(origen, String.isBlank(e.Referencia__c) ? 'Ver registro' : e.Referencia__c.escapeHtml4());
+            h.add('<tr style="border-top:1px solid #e3e5e7;"><td>' + texto(e.Cuenta__r?.Name) + '</td><td>' + registro + '</td><td>' +
+                texto(e.Solucion__c) + '</td><td>' + vinculo(e.Id, texto(e.Definicion__c)) + '</td><td>' + texto(contactoDe(e)) + '</td><td>' + texto(e.Especialista__c) + '</td><td>' +
                 fecha(conCalificacion ? e.Fecha_Respuesta__c : e.Fecha_Envio__c) + '</td><td>' + ultima + '</td></tr>');
             plano.add('- ' + (e.Cuenta__r?.Name == null ? 'Sin cuenta' : e.Cuenta__r.Name) + ' · ' + e.Solucion__c + ' · ' + e.Definicion__c +
                 (conCalificacion && e.Puntaje__c != null ? ' · ' + e.Puntaje__c : ''));
+            plano.add('  Encuesta: ' + enlace(e.Id) + (origen == null ? '' : ' · Registro: ' + enlace(origen)));
         }
         h.add('</table></td></tr>');
         plano.add('');

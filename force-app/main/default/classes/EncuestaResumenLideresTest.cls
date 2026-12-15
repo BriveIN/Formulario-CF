@@ -37,6 +37,8 @@ private class EncuestaResumenLideresTest {
         Messaging.SingleEmailMessage pao = EncuestaResumenLideres.correosArmados[1];
         Assert.areEqual('liz@brivesoluciones.com', liz.getToAddresses()[0]);
         Assert.isTrue(liz.getHtmlBody().contains('Entorno+ NOM035'));
+        Encuesta__c una = [SELECT Id FROM Encuesta__c WHERE Token__c = 'r-1'];
+        Assert.isTrue(liz.getHtmlBody().contains('/lightning/r/Encuesta__c/' + una.Id + '/view'), 'Cada fila enlaza a su encuesta');
         Assert.isFalse(liz.getHtmlBody().contains('Patito'), 'Las cuentas de prueba no entran');
         Assert.isFalse(liz.getHtmlBody().contains('Evou'));
         Assert.isTrue(pao.getHtmlBody().contains('Nuevo Evaluatest'), 'La pendiente vigente entra aunque sea vieja');
