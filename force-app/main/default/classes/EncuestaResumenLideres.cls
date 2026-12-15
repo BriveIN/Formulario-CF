@@ -73,7 +73,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         Datetime desde = ahora.addDays(-DIAS);
         return [
             SELECT Solucion__c, Definicion__c, Referencia__c, Capacitacion__c, Implementacion__c, Programa__c, Cuenta__r.Name, Contacto_Nombre__c, Contacto_Correo__c, Correo_Destinatario__c,
-                   Especialista__c, Estatus__c, Puntaje__c, Nivel_Satisfaccion__c, Fecha_Envio__c, Fecha_Respuesta__c, Fecha_Expiracion__c, Numero_Toque__c
+                   Especialista__c, Estatus__c, Puntaje__c, Nivel_Satisfaccion__c, Fecha_Envio__c, Fecha_Respuesta__c, Fecha_Expiracion__c, Numero_Toque__c, Es_Adicional__c
             FROM Encuesta__c
             WHERE Solucion__c != NULL AND (Fecha_Envio__c >= :desde OR Fecha_Respuesta__c >= :desde
                 OR (Estatus__c = :EncuestaService.ESTATUS_ENVIADA AND (Fecha_Expiracion__c = NULL OR Fecha_Expiracion__c >= :ahora)))
@@ -81,6 +81,54 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
             ORDER BY Fecha_Expiracion__c NULLS LAST, Cuenta__r.Name
             LIMIT 5000
         ];
+    }
+
+    /** La misma persona, para la misma encuesta del mismo registro: así se juntan sus toques. */
+    private static String llaveDe(Encuesta__c e) {
+        return origenDe(e) + '|' + e.Definicion__c + '|' + EncuestaToques.llavePersona(e);
+    }
+
+    /**
+     * Cuándo salió cada toque. Cada toque es una encuesta nueva y la anterior queda "Reemplazada", así que se buscan las del mismo
+     * registro y persona.
+     */
+    private static Map<String, Map<Integer, Datetime>> fechasDeToques(List<Encuesta__c> encuestas) {
+        Set<Id> origenes = new Set<Id>();
+        for (Encuesta__c e : encuestas) {
+            if (origenDe(e) != null) {
+                origenes.add(origenDe(e));
+            }
+        }
+        Map<String, Map<Integer, Datetime>> resultado = new Map<String, Map<Integer, Datetime>>();
+        for (Encuesta__c e : [
+            SELECT Definicion__c, Capacitacion__c, Implementacion__c, Programa__c, Correo_Destinatario__c, Es_Adicional__c, Numero_Toque__c, Fecha_Envio__c
+            FROM Encuesta__c
+            WHERE Fecha_Envio__c != NULL AND (Capacitacion__c IN :origenes OR Implementacion__c IN :origenes OR Programa__c IN :origenes)
+            WITH SYSTEM_MODE
+            ORDER BY Fecha_Envio__c
+        ]) {
+            String llave = llaveDe(e);
+            if (!resultado.containsKey(llave)) {
+                resultado.put(llave, new Map<Integer, Datetime>());
+            }
+            resultado.get(llave).put(e.Numero_Toque__c == null ? 1 : e.Numero_Toque__c.intValue(), e.Fecha_Envio__c);
+        }
+        return resultado;
+    }
+
+    /** "Toque 1 · 05/12", uno por línea. Sin registro de origen, solo el envío de la propia encuesta. */
+    private static List<String> toquesDe(Encuesta__c e, Map<String, Map<Integer, Datetime>> toques) {
+        Map<Integer, Datetime> fechas = origenDe(e) == null ? null : toques.get(llaveDe(e));
+        if (fechas == null) {
+            fechas = new Map<Integer, Datetime>{ (e.Numero_Toque__c == null ? 1 : e.Numero_Toque__c.intValue()) => e.Fecha_Envio__c };
+        }
+        List<Integer> numeros = new List<Integer>(fechas.keySet());
+        numeros.sort();
+        List<String> lineas = new List<String>();
+        for (Integer n : numeros) {
+            lineas.add('Toque ' + n + ' · ' + fecha(fechas.get(n)));
+        }
+        return lineas;
     }
 
     private static Boolean esDe(Encuesta__c e, Lider l) {
@@ -101,6 +149,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         List<String> permitidos = EncuestaCorreo.correosPermitidosEnSandbox();
         Map<String, String> redirecciones = EncuestaCorreo.redireccionesSandbox();
         Id remitente = Test.isRunningTest() ? null : EncuestaCorreo.remitenteId();
+        Map<String, Map<Integer, Datetime>> toques = fechasDeToques(encuestas);
 
         for (Lider l : lideres()) {
             List<Encuesta__c> suyas = new List<Encuesta__c>();
@@ -117,7 +166,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
                 destino = redirecciones.containsKey(l.correo) ? redirecciones.get(l.correo) : (permitidos.isEmpty() ? null : permitidos[0]);
             }
             if (destino != null) {
-                correosArmados.add(armar(l.nombre, destino, suyas, remitente));
+                correosArmados.add(armar(l.nombre, destino, suyas, remitente, toques));
             }
         }
         if (!correosArmados.isEmpty() && !Test.isRunningTest()) {
@@ -173,7 +222,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         '.badge{display:inline-block;min-width:44px;padding:6px 8px;border-radius:10px;text-align:center;font-weight:700;font-size:13px;white-space:nowrap}.ok{background:#e3f3e7;color:#2e844a}.mid{background:#fdefd0;color:#8c4b02}.low{background:#feded8;color:#ba0517}.t1{background:#eef0f2;color:#4b555e}' +
         '@media only screen and (max-width:620px){.sec,.head{padding-left:16px!important;padding-right:16px!important}}';
 
-    private static Messaging.SingleEmailMessage armar(String nombre, String destino, List<Encuesta__c> encuestas, Id remitenteId) {
+    private static Messaging.SingleEmailMessage armar(String nombre, String destino, List<Encuesta__c> encuestas, Id remitenteId, Map<String, Map<Integer, Datetime>> toques) {
         Datetime ahora = Datetime.now();
         Datetime desde = ahora.addDays(-DIAS);
         List<Encuesta__c> contestadas = new List<Encuesta__c>();
@@ -210,9 +259,9 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
             indicador(String.valueOf(pendientes.size()), 'sin contestar', '#8c4b02') + indicador(promedio, 'calificación promedio', '#2b2f33') + '</tr></table></td></tr>');
 
         List<String> plano = new List<String>{ hola + ',', '', 'Resumen: ' + resumen, '' };
-        seccion(h, plano, 'Contestadas esta semana', contestadas, 'contestadas');
-        seccion(h, plano, 'Sin contestar y vigentes', pendientes, 'vigentes');
-        seccion(h, plano, 'Ya no se pueden contestar', cerradas, 'cerradas');
+        seccion(h, plano, 'Contestadas esta semana', contestadas, 'contestadas', toques);
+        seccion(h, plano, 'Sin contestar y vigentes', pendientes, 'vigentes', toques);
+        seccion(h, plano, 'Ya no se pueden contestar', cerradas, 'cerradas', toques);
 
         String dashboard = URL.getOrgDomainUrl().toExternalForm() + '/lightning/n/Dashboard_Encuestas';
         h.add('<tr><td align="center" style="padding:28px 32px 32px"><a href="' + dashboard.escapeHtml4() + '" style="display:inline-block;background:#b2c433;border-radius:10px;padding:14px 28px;font-weight:700;text-decoration:none">Ver el dashboard de encuestas &rarr;</a></td></tr>');
@@ -241,7 +290,7 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
         return toque + '/' + EncuestaToques.MAX_TOQUES;
     }
 
-    private static void seccion(List<String> h, List<String> plano, String titulo, List<Encuesta__c> filas, String clase) {
+    private static void seccion(List<String> h, List<String> plano, String titulo, List<Encuesta__c> filas, String clase, Map<String, Map<Integer, Datetime>> toques) {
         if (filas.isEmpty()) {
             return;
         }
@@ -259,13 +308,19 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
                 derecha = '<span class="badge t1">Toque ' + toqueDe(e) + '</span>';
             }
             String envio = e.Fecha_Envio__c == null ? '<span class="p t1">Sin fecha de envío</span>' : '<span class="p env">Enviada ' + fecha(e.Fecha_Envio__c) + '</span>';
+            if (clase == 'vigentes') {
+                envio = '';
+                for (String linea : toquesDe(e, toques)) {
+                    envio += (envio == '' ? '' : '<br>') + '<span class="p env">' + linea + '</span>';
+                }
+            }
             String caduca = '<span class="p ' + (clase == 'cerradas' ? 'ven">Caducó ' : 'cad">Caduca ') + fecha(e.Fecha_Expiracion__c) + '</span>';
             h.add('<tr class="row"><td width="40%"><div class="n">' + texto(e.Cuenta__r?.Name) + '</div>' + registro + '<div class="s">' + texto(contactoDe(e)) + '</div></td>' +
                 '<td width="28%"><div>' + vinculo(e.Id, texto(e.Definicion__c)) + '</div><div class="s">' + texto(e.Solucion__c) + '</div><div class="s">' + texto(e.Especialista__c) + '</div></td>' +
                 '<td width="19%">' + envio + '<br>' + caduca + '</td><td width="13%" align="right">' + derecha + '</td></tr>');
             plano.add('- ' + (e.Cuenta__r?.Name == null ? 'Sin cuenta' : e.Cuenta__r.Name) + ' · ' + e.Solucion__c + ' · ' + e.Definicion__c +
                 ' · enviada ' + fecha(e.Fecha_Envio__c) + ' · caduca ' + fecha(e.Fecha_Expiracion__c) +
-                (clase == 'vigentes' ? ' · toque ' + toqueDe(e) : '') +
+                (clase == 'vigentes' ? ' · ' + String.join(toquesDe(e, toques), ', ') : '') +
                 (clase == 'contestadas' && e.Puntaje__c != null ? ' · ' + e.Puntaje__c : ''));
             plano.add('  Encuesta: ' + enlace(e.Id) + (origen == null ? '' : ' · Registro: ' + enlace(origen)));
         }

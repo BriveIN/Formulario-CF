@@ -48,6 +48,31 @@ private class EncuestaResumenLideresTest {
     }
 
     @IsTest
+    static void lasPendientesDicenCuandoSalioCadaToque() {
+        Account cuenta = [SELECT Id FROM Account WHERE Name = 'Cuenta Resumen'];
+        Opportunity op = new Opportunity(Name = 'Op resumen', AccountId = cuenta.Id, StageName = 'Prospecting', CloseDate = Date.today());
+        insert op;
+        Capacitaci_n__c cap = new Capacitaci_n__c(Name = 'Cap resumen', Oportunidad__c = op.Id, Cuenta_Comercial__c = cuenta.Id);
+        insert cap;
+        Encuesta__c primera = encuesta('t-1', 'Evou', cuenta.Id, 'Reemplazada', -6, 1);
+        Encuesta__c segunda = encuesta('t-2', 'Evou', cuenta.Id, 'Enviada', -2, 9);
+        primera.Numero_Toque__c = 1;
+        segunda.Numero_Toque__c = 2;
+        for (Encuesta__c e : new List<Encuesta__c>{ primera, segunda }) {
+            e.Capacitacion__c = cap.Id;
+            e.Correo_Destinatario__c = 'cliente@empresa.test';
+        }
+        insert new List<Encuesta__c>{ primera, segunda };
+
+        EncuestaResumenLideres.configuracionDePrueba = CONFIG;
+        EncuestaResumenLideres.simularSandbox = false;
+        new EncuestaResumenLideres().execute(null);
+
+        String plano = EncuestaResumenLideres.correosArmados[1].getPlainTextBody();
+        Assert.isTrue(plano.contains('Toque 1 · ' + primera.Fecha_Envio__c.format('dd/MM') + ', Toque 2 · ' + segunda.Fecha_Envio__c.format('dd/MM')), plano);
+    }
+
+    @IsTest
     static void enSandboxNoLlegaALosLideres() {
         EncuestaResumenLideres.configuracionDePrueba = CONFIG;
         EncuestaResumenLideres.simularSandbox = true;
