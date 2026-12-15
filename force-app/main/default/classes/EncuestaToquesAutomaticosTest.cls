@@ -461,4 +461,85 @@ private class EncuestaToquesAutomaticosTest {
         Assert.areEqual(1, resumenes.size(), 'Solo el responsable');
     }
 
+    @IsTest
+    static void elDuenoDeLaOportunidadRecibeElAvisoDelToque3PeroNoElDelToque2() {
+        User vendedor = [
+            SELECT Id, Email FROM User
+            WHERE IsActive = true AND Profile.Name = 'Venta a Negocios & Clientes Felices' ORDER BY CreatedDate LIMIT 1
+        ];
+        String correoVendedor = vendedor.Email.toLowerCase();
+        System.runAs(EncuestaTestAcceso.actual()) {
+            EncuestaAutoEnvio.simularAutomatico = true;
+            EncuestaAutoEnvio.simularSandbox = true;
+            Capacitaci_n__c c = conToque1('Entorno+ Clima');
+            update new Opportunity(Id = c.Oportunidad__c, OwnerId = vendedor.Id);
+
+            retrasar(c.Id, 3);
+            Map<String, EncuestaToquesAutomaticos.Resumen> delToque2 = new Map<String, EncuestaToquesAutomaticos.Resumen>();
+            Assert.areEqual(3, EncuestaToquesAutomaticos.procesar(c.Id, delToque2));
+            Assert.isFalse(delToque2.containsKey(correoVendedor), 'en el toque 2 el dueño no recibe aviso');
+
+            retrasar(c.Id, 6);
+            Map<String, EncuestaToquesAutomaticos.Resumen> delToque3 = new Map<String, EncuestaToquesAutomaticos.Resumen>();
+            Assert.areEqual(3, EncuestaToquesAutomaticos.procesar(c.Id, delToque3));
+            Assert.isTrue(delToque3.containsKey(correoVendedor), 'en el toque 3 el dueño sí recibe aviso');
+            EncuestaCorreoResumen.Detalle d = delToque3.get(correoVendedor).detalles.get(c.Id);
+            Assert.areEqual(3, d.personasToque3);
+            Assert.isTrue(d.comoDueno, 'su aviso es el del dueño, no el del responsable');
+            Messaging.SingleEmailMessage m = EncuestaCorreoResumen.armarParaDueno('Vero', correoVendedor, new List<EncuestaCorreoResumen.Detalle>{ d }, null);
+            Assert.isTrue(m.getSubject().startsWith('Apoya a conseguir la encuesta de satisfacción: Cuenta toques auto (caduca '), m.getSubject());
+            Assert.isTrue(m.getPlainTextBody().contains('ya va el tercer intento'));
+            Assert.isTrue(m.getPlainTextBody().contains('coordínate con tu especialista'));
+            Assert.isTrue(m.getPlainTextBody().contains('Tu especialista: Alin Reyes'));
+            Assert.isTrue(m.getPlainTextBody().contains('Sin contestar: '));
+            Assert.isTrue(EncuestaCorreoResumen.avisoParaDueno(d).startsWith('Cuenta: Cuenta toques auto · Oportunidad: Op toques. Tercer intento: Alin Reyes'));
+            Assert.isTrue(m.getPlainTextBody().contains('Cuenta: Cuenta toques auto'));
+            Assert.isTrue(m.getPlainTextBody().contains('Oportunidad: Op toques'));
+
+            // al despachar, la campanita del dueño lleva su propio mensaje
+            EncuestaToquesAutomaticos.soloRegistrarAvisos = true;
+            EncuestaToquesAutomaticos.despachar(new Map<String, EncuestaToquesAutomaticos.Resumen>{ correoVendedor => delToque3.get(correoVendedor) });
+            Assert.areEqual(1, EncuestaToquesAutomaticos.avisosDePrueba.size());
+            Assert.isTrue(EncuestaToquesAutomaticos.avisosDePrueba[0].contains('Apoya a conseguir la encuesta de tu cliente'));
+            Assert.isTrue(EncuestaToquesAutomaticos.avisosDePrueba[0].endsWith('|registro'), 'la campanita abre el registro');
+
+            // con dos registros el mismo día: una campanita por cada uno, y cada una abre el suyo
+            EncuestaCorreoResumen.Detalle otro = new EncuestaCorreoResumen.Detalle(c.Oportunidad__c, 'Otro registro', 'Capacitación', 'Otra cuenta', null);
+            otro.comoDueno = true;
+            delToque3.get(correoVendedor).registros.add(otro.id);
+            delToque3.get(correoVendedor).detalles.put(otro.id, otro);
+            EncuestaToquesAutomaticos.avisosDePrueba.clear();
+            EncuestaToquesAutomaticos.despachar(new Map<String, EncuestaToquesAutomaticos.Resumen>{ correoVendedor => delToque3.get(correoVendedor) });
+            Assert.areEqual(2, EncuestaToquesAutomaticos.avisosDePrueba.size());
+            for (String aviso : EncuestaToquesAutomaticos.avisosDePrueba) {
+                Assert.isTrue(aviso.endsWith('|registro'), aviso);
+            }
+        }
+    }
+
+    @IsTest
+    static void unDuenoInactivoOInexistenteNoRecibeElAviso() {
+        Assert.isNull(EncuestaToquesAutomaticos.correoDelDueno(null));
+        for (User u : [SELECT Id FROM User WHERE IsActive = false LIMIT 1]) {
+            Assert.isNull(EncuestaToquesAutomaticos.correoDelDueno(u.Id));
+        }
+    }
+
+    @IsTest
+    static void conUnaCuentaDePruebaElDuenoNoRecibeElAviso() {
+        User vendedor = [SELECT Id, Email FROM User WHERE IsActive = true AND Profile.Name = 'Venta a Negocios & Clientes Felices' ORDER BY CreatedDate LIMIT 1];
+        System.runAs(EncuestaTestAcceso.actual()) {
+            EncuestaAutoEnvio.simularAutomatico = true;
+            EncuestaAutoEnvio.simularSandbox = true;
+            Capacitaci_n__c c = conToque1('Entorno+ Clima');
+            update new Account(Id = [SELECT Cuenta_Comercial__c FROM Capacitaci_n__c WHERE Id = :c.Id].Cuenta_Comercial__c, Name = 'Patito Sa de CV');
+            update new Opportunity(Id = c.Oportunidad__c, OwnerId = vendedor.Id);
+            retrasar(c.Id, 3);
+            EncuestaToquesAutomaticos.procesar(c.Id);
+            retrasar(c.Id, 6);
+            Map<String, EncuestaToquesAutomaticos.Resumen> delToque3 = new Map<String, EncuestaToquesAutomaticos.Resumen>();
+            Assert.areEqual(3, EncuestaToquesAutomaticos.procesar(c.Id, delToque3));
+            Assert.isFalse(delToque3.containsKey(vendedor.Email.toLowerCase()), 'Patito es de prueba: no se avisa al dueño');
+        }
+    }
 }

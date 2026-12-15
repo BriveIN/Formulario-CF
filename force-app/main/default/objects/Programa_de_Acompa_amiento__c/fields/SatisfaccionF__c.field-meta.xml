@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SatisfaccionF__c</fullName>
+    <description>promedio de la satisfacción de los meses 3, 6 y 9</description>
+    <formula>IF(AND(Satisfacci_n_mes_3__c &lt; 0.001, Satisfacci_n_mes_6__c &gt; 0.001, Satisfacci_n_mes_9__c &gt; 0.001),
+((Satisfacci_n_mes_6__c + Satisfacci_n_mes_9__c) / 2),
+
+IF(AND(Satisfacci_n_mes_3__c &gt; 0.001, Satisfacci_n_mes_6__c &lt; 0.001, Satisfacci_n_mes_9__c &gt; 0.001),
+((Satisfacci_n_mes_3__c + Satisfacci_n_mes_9__c) / 2),
+
+IF(AND(Satisfacci_n_mes_3__c &gt; 0.001, Satisfacci_n_mes_6__c &gt; 0.001, Satisfacci_n_mes_9__c &lt; 0.001),
+((Satisfacci_n_mes_3__c + Satisfacci_n_mes_6__c) / 2),
+
+IF(AND(Satisfacci_n_mes_3__c &gt; 0.001, Satisfacci_n_mes_6__c &lt; 0.001, Satisfacci_n_mes_9__c &lt; 0.001),
+Satisfacci_n_mes_3__c,
+
+IF(AND(Satisfacci_n_mes_3__c &lt; 0.001, Satisfacci_n_mes_6__c &gt; 0.001, Satisfacci_n_mes_9__c &lt; 0.001),
+Satisfacci_n_mes_6__c,
+
+IF(AND(Satisfacci_n_mes_3__c &lt; 0.001, Satisfacci_n_mes_6__c &lt; 0.001, Satisfacci_n_mes_9__c &gt; 0.001),
+Satisfacci_n_mes_9__c,
+
+IF(AND(Satisfacci_n_mes_3__c &gt; 0.001, Satisfacci_n_mes_6__c &gt; 0.001, Satisfacci_n_mes_9__c &gt; 0.001),
+((Satisfacci_n_mes_3__c + Satisfacci_n_mes_6__c + Satisfacci_n_mes_9__c) / 3), 0)))))))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>promedio de la satisfacción de los meses 3, 6 y 9</inlineHelpText>
+    <label>Satisfacción Acompañamiento</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>1</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

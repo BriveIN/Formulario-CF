@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Editar_Satisfaccion_Manual</name>
+    </customPermissions>
+    <description>Deja editar a mano la satisfacción de Capacitación e Implementación (bloqueada para todos los demás). Asignar solo al administrador.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Encuesta - Editar satisfacción a mano</label>
+</PermissionSet>

@@ -1,0 +1,49 @@
+<template>
+    <lightning-card title="Calificación de encuestas" icon-name="standard:feedback">
+        <div class="cuerpo slds-p-horizontal_medium slds-p-bottom_small">
+            <template lwc:if={cargando}>
+                <lightning-spinner alternative-text="Cargando" size="small"></lightning-spinner>
+                <p class="pista">Cargando…</p>
+            </template>
+
+            <template lwc:elseif={hayError}>
+                <p class="pista pista-error" role="alert">{error}</p>
+            </template>
+
+            <template lwc:elseif={hayDatos}>
+                <div class="principal">
+                    <p class="valor"><span class="numero">{promedio}</span><span class="escala">/10</span></p>
+                    <span class={claseNivel}>{textoNivel}</span>
+                </div>
+                <p class="detalle">{estrellas} de 5 estrellas · {textoTotal}</p>
+
+                <ul lwc:if={variasAreas} class="areas">
+                    <template for:each={areas} for:item="area">
+                        <li key={area.clave} class="area">
+                            <span class="area-nombre">{area.nombre}<span class="area-detalle"> · {area.detalle}</span></span>
+                            <span class="area-valor">{area.promedio}</span>
+                        </li>
+                    </template>
+                </ul>
+
+                <div class="recientes">
+                    <p class="recientes-titulo">Encuestas</p>
+                    <ul class="lista">
+                        <template for:each={recientes} for:item="enc">
+                            <li key={enc.id} class="fila">
+                                <a href="#" data-id={enc.id} onclick={abrirEncuesta}>{enc.texto}</a>
+                                <span class="fila-meta">{enc.puntaje}/10 · {enc.fecha}</span>
+                            </li>
+                        </template>
+                    </ul>
+                    <a lwc:if={hayMas} href="#" class="ver-todas" onclick={alternarLista}>{textoVerTodas}</a>
+                    <p lwc:if={hayRecorte} class="pista recorte">{textoRecorte}</p>
+                </div>
+            </template>
+
+            <template lwc:elseif={sinDatos}>
+                <p class="pista">Esta cuenta aún no tiene encuestas contestadas.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

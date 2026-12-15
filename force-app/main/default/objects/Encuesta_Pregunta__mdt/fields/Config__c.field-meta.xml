@@ -5,6 +5,6 @@
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Configuración (JSON)</label>
     <length>32768</length>
-    <visibleLines>10</visibleLines>
     <type>LongTextArea</type>
+    <visibleLines>10</visibleLines>
 </CustomField>

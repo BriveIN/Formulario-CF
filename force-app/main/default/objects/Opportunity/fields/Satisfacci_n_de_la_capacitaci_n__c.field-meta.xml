@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Satisfacci_n_de_la_capacitaci_n__c</fullName>
+    <inlineHelpText>Registra la satisfacción que proviene de la encuesta de satisfacción del habilitamiento de la demo</inlineHelpText>
+    <label>Satisfacción del habilitamiento</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Percent</type>
+</CustomField>

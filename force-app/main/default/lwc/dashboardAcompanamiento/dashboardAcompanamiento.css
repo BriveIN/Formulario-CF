@@ -1,0 +1,26 @@
+:host { display: block; color: #1d2227; }
+.vista { display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: #5b6670; }
+.titulo { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.descripcion { margin: 4px 0 0; color: #5b6670; font-size: 14px; }
+.nota-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; background: #f3f5f6; border: 1px solid #e3e6e9; border-left: 4px solid #B2C433; border-radius: 10px; font-size: 13px; color: #3f4850; }
+.sep { width: 1px; height: 12px; background: #dde1e4; }
+.par { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.panel { background: #fff; border: 1px solid #e3e6e9; border-radius: 12px; padding: 16px; }
+.panel-titulo { margin: 0; font-size: 15px; font-weight: 650; }
+.panel-sub { margin: 2px 0 12px; font-size: 12px; color: #6b7680; }
+.subtitulo { margin: 14px 0 8px; font-size: 13px; font-weight: 650; color: #3f4850; }
+.nota { margin: 10px 0 0; font-size: 12px; color: #6b7680; }
+.vacio { margin: 0; padding: 24px 0; text-align: center; color: #6b7680; font-size: 13px; }
+.vacio-grande { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 56px 16px; background: #fff; border: 1px dashed #dde1e4; border-radius: 12px; color: #5b6670; font-size: 13px; }
+.vacio-grande strong { color: #1d2227; font-size: 15px; }
+
+.tabla-envoltura { overflow: auto; max-height: 440px; border: 1px solid #eceff1; border-radius: 10px; }
+.tabla-envoltura:focus-visible { outline: 2px solid #5b6670; outline-offset: 2px; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tabla th, .tabla td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eceff1; white-space: nowrap; }
+.tabla thead th { font-size: 12px; font-weight: 600; color: #6b7680; position: sticky; top: 0; z-index: 1; background: #fff; box-shadow: 0 1px 0 #eceff1; }
+.cuenta { font-weight: 600; }
+.nps, .estado { display: inline-flex; align-items: center; gap: 8px; }
+.punto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.n { font-size: 11px; color: #6b7680; }

@@ -1,0 +1,200 @@
+<template>
+    <div class="vista">
+        <header class="encabezado">
+            <p class="eyebrow">{textosRol.eyebrow}</p>
+            <h1 class="titulo">{textosRol.titulo}</h1>
+            <p class="descripcion">{textosRol.descripcion}</p>
+            <div class="roles" role="group" aria-label="Tipo de asesor">
+                <template for:each={opcionesRol} for:item="o">
+                    <button key={o.valor} type="button" class={o.clase} data-rol={o.valor} aria-pressed={o.presionado} onclick={manejarRol}>{o.etiqueta}</button>
+                </template>
+            </div>
+        </header>
+
+        <template lwc:if={hayAsesores}>
+            <div class="nota-fila">
+                <span>{textosRol.escala}</span>
+                <span class="sep"></span>
+                <span>Cada promedio va con su n; menos de 5 respuestas es muestra pequeña</span>
+            </div>
+
+            <div class="resumen">
+                <article class="tarjeta">
+                    <span class="etiqueta">Promedio del equipo</span>
+                    <p class="valor">{promedioEquipo}</p>
+                    <p class="detalle">{textoEquipo}</p>
+                </article>
+                <article class="tarjeta tarjeta-nota">
+                    <span class="etiqueta">Lectura del ranking</span>
+                    <p class="llamado">El promedio no cuenta toda la historia</p>
+                    <p class="detalle">Revisa también los temas y comentarios antes de sacar conclusiones sobre una persona.</p>
+                </article>
+            </div>
+
+            <div class="distribucion">
+                <section class="panel">
+                    <h2 class="panel-titulo">Ranking de {textosRol.plural}</h2>
+                    <p class="panel-sub">Selecciona una fila para ver el detalle y los comentarios</p>
+                    <div class="tabla-envoltura">
+                        <table class="tabla">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{textosRol.columna}</th>
+                                    <th scope="col">Promedio</th>
+                                    <th scope="col">Respuestas</th>
+                                    <th scope="col">Tendencia</th>
+                                    <th scope="col">{textosRol.columnaSolucion}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={filas} for:item="f">
+                                    <tr key={f.nombre} class={f.clase} data-nombre={f.nombre} onclick={manejarSeleccion}>
+                                        <th scope="row">
+                                            <button type="button" class="elegir" aria-pressed={f.presionado}>
+                                                <span class="posicion">{f.posicion}</span>
+                                                <span>{f.nombre}</span>
+                                            </button>
+                                        </th>
+                                        <td>
+                                            <span class="puntaje">
+                                                <span class="punto" style={f.estiloEstado}></span>
+                                                <strong>{f.promedio}</strong>
+                                                <span class="estado">{f.estado}</span>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span>{f.n}</span>
+                                            <span if:true={f.pequena} class="pequena">Muestra pequeña</span>
+                                        </td>
+                                        <td><span class={f.claseTendencia}>{f.tendencia}</span></td>
+                                        <td>{f.solucion}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="nota">{textosRol.nota}</p>
+                </section>
+
+                <section class="panel perfil" aria-live="polite">
+                    <div class="perfil-cab">
+                        <span class="avatar" aria-hidden="true">{perfil.iniciales}</span>
+                        <div>
+                            <p class="panel-sub sin-margen">{textosRol.perfil}</p>
+                            <h2 class="panel-titulo">{perfil.nombre}</h2>
+                            <p class="comparacion">{perfil.comparacion}</p>
+                        </div>
+                    </div>
+
+                    <div class="stat">
+                        <span class="etiqueta">Calificación promedio</span>
+                        <p class="valor">
+                            <span class="punto grande" style={perfil.estiloEstado}></span>{perfil.promedio}
+                        </p>
+                        <span class="detalle">{perfil.estado} · n={perfil.n} {textosRol.origenRespuestas}</span>
+                        <span if:true={perfil.pequena} class="pequena">Muestra pequeña · interpretar con cuidado</span>
+                    </div>
+
+                    <div class="bloque">
+                        <h3>{textosRol.atendidas}</h3>
+                        <ul class="etiquetas">
+                            <template for:each={perfil.soluciones} for:item="s">
+                                <li key={s.key}>{s.nombre}</li>
+                            </template>
+                        </ul>
+                    </div>
+
+                    <div class="bloque">
+                        <h3>{textosRol.temas}</h3>
+                        <template lwc:if={hayTemas}>
+                            <ul class="temas">
+                                <template for:each={perfil.temas} for:item="t">
+                                    <li key={t.key}><span>{t.etiqueta}</span><strong>{t.cantidad}</strong></li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template lwc:else>
+                            <p class="apagado">No hay temas con los filtros actuales.</p>
+                        </template>
+                    </div>
+
+                    <div class="bloque">
+                        <h3>Comentarios recientes</h3>
+                        <template lwc:if={hayComentarios}>
+                            <template for:each={perfil.comentarios} for:item="c">
+                                <blockquote key={c.id}>
+                                    <span>{c.texto}</span>
+                                    <cite>{c.origen}</cite>
+                                </blockquote>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <p class="apagado">No hay comentarios disponibles.</p>
+                        </template>
+                    </div>
+                </section>
+            </div>
+
+            <section class="panel" aria-labelledby="titulo-encuestas" onkeydown={manejarTeclaModal}>
+                <h2 class="panel-titulo" id="titulo-encuestas">{tituloEncuestas}</h2>
+                <p class="panel-sub">{subtituloEncuestas}</p>
+                <ul class="encuestas">
+                    <template for:each={recientes} for:item="e">
+                        <li key={e.id}>
+                            <button type="button" class="encuesta" data-id={e.id} aria-label={e.etiquetaAbrir} onclick={manejarAbrirEncuesta}>
+                                <span class="encuesta-cab">
+                                    <span class="encuesta-cuenta">{e.cuenta}</span>
+                                    <span class="puntaje">
+                                        <span class="punto" style={e.estiloEstado}></span>
+                                        <strong>{e.calificacion}</strong>
+                                        <span class="estado">{e.estado}</span>
+                                    </span>
+                                </span>
+                                <span class="encuesta-meta">{e.contexto} · {e.fechaTexto}</span>
+                                <span lwc:if={e.comentario} class="encuesta-comentario">{e.comentario}</span>
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+                <button lwc:if={hayMasEncuestas} type="button" class="ver-mas" onclick={manejarVerTodas}>{textoVerMas}</button>
+            </section>
+
+            <template lwc:if={verTodas}>
+                <div class="velo" onclick={cerrarTodas}></div>
+                <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal" onkeydown={manejarTeclaModal}>
+                    <header class="modal-cab">
+                        <div>
+                            <h2 class="panel-titulo" id="titulo-modal">{tituloEncuestas}</h2>
+                            <p class="panel-sub sin-margen">{subtituloEncuestas}</p>
+                        </div>
+                        <button type="button" class="boton-cerrar" onclick={cerrarTodas}>Cerrar</button>
+                    </header>
+                    <ul class="encuestas modal-lista">
+                        <template for:each={encuestasPersona} for:item="e">
+                            <li key={e.id}>
+                                <button type="button" class="encuesta" data-id={e.id} aria-label={e.etiquetaAbrir} onclick={manejarAbrirEncuesta}>
+                                    <span class="encuesta-cab">
+                                        <span class="encuesta-cuenta">{e.cuenta}</span>
+                                        <span class="puntaje">
+                                            <span class="punto" style={e.estiloEstado}></span>
+                                            <strong>{e.calificacion}</strong>
+                                            <span class="estado">{e.estado}</span>
+                                        </span>
+                                    </span>
+                                    <span class="encuesta-meta">{e.contexto} · {e.fechaTexto}</span>
+                                    <span lwc:if={e.comentario} class="encuesta-comentario">{e.comentario}</span>
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </template>
+        </template>
+        <template lwc:else>
+            <div class="vacio-grande">
+                <strong>{textosRol.vacioTitulo}</strong>
+                <span>{textosRol.vacioTexto}</span>
+            </div>
+        </template>
+    </div>
+</template>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Satisfaccion__c</fullName>
+    <description>promedio de la satisfacción de implementación, capacitación y/o proyectos en caso de existir.</description>
+    <formula>IF(AND(SatisfaccionCap__c &lt; 0.001, SatisfaccionImp__c &gt; 0.001, SatisfaccionPro__c &gt; 0.001),
+((SatisfaccionImp__c + SatisfaccionPro__c) / 2),
+
+IF(AND(SatisfaccionCap__c &gt; 0.001, SatisfaccionImp__c &lt; 0.001, SatisfaccionPro__c &gt; 0.001),
+((SatisfaccionCap__c + SatisfaccionPro__c) / 2),
+
+IF(AND(SatisfaccionCap__c &gt; 0.001, SatisfaccionImp__c &gt; 0.001, SatisfaccionPro__c &lt; 0.001),
+((SatisfaccionCap__c + SatisfaccionImp__c) / 2),
+
+IF(AND(SatisfaccionCap__c &gt; 0.001, SatisfaccionImp__c &lt; 0.001, SatisfaccionPro__c &lt; 0.001),
+SatisfaccionCap__c,
+
+IF(AND(SatisfaccionCap__c &lt; 0.001, SatisfaccionImp__c &gt; 0.001, SatisfaccionPro__c &lt; 0.001),
+SatisfaccionImp__c,
+
+IF(AND(SatisfaccionCap__c &lt; 0.001, SatisfaccionImp__c &lt; 0.001, SatisfaccionPro__c &gt; 0.001),
+SatisfaccionPro__c,
+
+IF(AND(SatisfaccionCap__c &gt; 0.001, SatisfaccionImp__c &gt; 0.001, SatisfaccionPro__c &gt; 0.001),
+((SatisfaccionCap__c + SatisfaccionImp__c + SatisfaccionPro__c) / 3), 0)))))))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Satisfacción delivery</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>1</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

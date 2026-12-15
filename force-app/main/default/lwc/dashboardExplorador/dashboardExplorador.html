@@ -1,0 +1,181 @@
+<template>
+    <div class="vista">
+        <header class="encabezado">
+            <p class="eyebrow">Explorador · respuestas individuales</p>
+            <h1 class="titulo">Encuestas y comentarios</h1>
+            <p class="descripcion">Busca por cuenta o texto y abre un registro para revisar sus respuestas, contexto y señales de seguimiento.</p>
+        </header>
+
+        <section class="panel">
+            <div class="barra">
+                <div>
+                    <h2 class="panel-titulo">Encuestas</h2>
+                    <p class="panel-sub sin-margen">{textoConteo}</p>
+                </div>
+                <div class="controles">
+                    <label class="buscar">
+                        <span class="oculto">Buscar cuenta, contacto o comentario</span>
+                        <input type="search" placeholder="Buscar cuenta o comentario" value={texto} onkeyup={manejarBusqueda} onchange={manejarBusqueda} />
+                    </label>
+                    <label class="interruptor">
+                        <input type="checkbox" checked={soloSeguimiento} onchange={manejarSeguimiento} />
+                        <span>Solo por dar seguimiento</span>
+                    </label>
+                    <button type="button" class={claseSoloContestadas} aria-pressed={presionadoContestadas} onclick={manejarContestadas}>Solo contestadas</button>
+                    <button type="button" class="boton" onclick={manejarExportar} disabled={sinVisibles}>Exportar CSV</button>
+                </div>
+            </div>
+
+            <template lwc:if={hayVisibles}>
+                <div class="distribucion">
+                    <div class="lista-envoltura" tabindex="0" role="region" aria-label="Lista de encuestas, desplazable">
+                        <table class="tabla">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Cuenta / contacto</th>
+                                    <th scope="col">Encuesta</th>
+                                    <th scope="col">Estatus</th>
+                                    <th scope="col">Puntaje</th>
+                                    <th scope="col">Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={filas} for:item="f">
+                                    <template lwc:if={f.esGrupo}>
+                                        <tr key={f.key} class={f.clase} data-llave={f.llave} onclick={manejarAlternar}>
+                                            <td>
+                                                <div class="grupo-celda">
+                                                    <button type="button" class="flecha-boton" data-llave={f.llave} aria-expanded={f.expandido} aria-label={f.etiquetaAlternar}>{f.simbolo}</button>
+                                                    <span class="texto-grupo">
+                                                        <strong>{f.cuenta}</strong>
+                                                        <span>
+                                                            <button type="button" class="enlace-registro" data-id={f.origenId} data-objeto={f.origenObjeto} aria-label={f.etiquetaRegistro} onclick={manejarAbrirRegistro}>{f.registro}</button>
+                                                            · {f.personasTexto}
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="linea">{f.titulo}</span>
+                                                <span class="meta">{f.area}</span>
+                                            </td>
+                                            <td>
+                                                <span class="estatus"><span class="punto" style={f.estiloEstatus}></span>{f.estatus}</span>
+                                            </td>
+                                            <td>
+                                                <strong class="puntaje">{f.puntaje}</strong>
+                                                <span class="meta">{f.tipoPuntaje}</span>
+                                            </td>
+                                            <td>{f.fecha}</td>
+                                        </tr>
+                                    </template>
+                                    <template lwc:else>
+                                        <tr key={f.key} class={f.clase} data-id={f.id} onclick={manejarSeleccion}>
+                                            <td>
+                                                <button type="button" class="elegir" aria-pressed={f.presionado}>
+                                                    <strong>{f.cuenta}</strong>
+                                                    <span>{f.contacto}</span>
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <span class="linea">{f.titulo}</span>
+                                                <span class="meta">{f.area}</span>
+                                            </td>
+                                            <td>
+                                                <span class="estatus"><span class="punto" style={f.estiloEstatus}></span>{f.estatus}</span>
+                                            </td>
+                                            <td>
+                                                <strong class="puntaje">{f.puntaje}</strong>
+                                                <span class="meta">{f.tipoPuntaje}</span>
+                                            </td>
+                                            <td>{f.fecha}</td>
+                                        </tr>
+                                    </template>
+                                </template>
+                            </tbody>
+                        </table>
+                        <template lwc:if={hayMas}>
+                            <button type="button" class="boton mas" onclick={manejarMas}>Mostrar más</button>
+                        </template>
+                        <p class="nota">La recomendación (Clientes Felices) y la calificación del especialista usan la misma escala de 1 a 10, pero son preguntas distintas.</p>
+                    </div>
+
+                    <aside class="detalle" tabindex="0" aria-label="Detalle de la encuesta seleccionada, desplazable" aria-live="polite">
+                        <div class="detalle-linea">
+                            <span class="codigo">{ficha.nombre}</span>
+                            <span class="estatus"><span class="punto" style={ficha.estiloEstatus}></span>{ficha.estatus}</span>
+                        </div>
+                        <h2 class="detalle-titulo">{ficha.cuenta}</h2>
+                        <p class="detalle-sub">{ficha.titulo}</p>
+
+                        <dl class="datos">
+                            <div><dt>Contacto</dt><dd>{ficha.contacto}</dd></div>
+                            <div><dt>Solución</dt><dd>{ficha.solucion}</dd></div>
+                            <div><dt>Especialista o ejecutivo</dt><dd>{ficha.especialista}</dd></div>
+                            <div><dt>Fecha</dt><dd>{ficha.fecha}</dd></div>
+                        </dl>
+
+                        <div class="resumen-puntaje">
+                            <div>
+                                <span class="etiqueta">{ficha.etiquetaPuntaje}</span>
+                                <strong class="valor">{ficha.puntaje}</strong>
+                            </div>
+                            <span if:true={ficha.tieneZona} class="chip">
+                                <span class="punto" style={ficha.estiloZona}></span>{ficha.etiquetaZona}
+                            </span>
+                        </div>
+
+                        <div class="bloque">
+                            <h3>Respuestas</h3>
+                            <template lwc:if={cargandoDetalle}>
+                                <p class="apagado" role="status">Cargando respuestas…</p>
+                            </template>
+                            <template lwc:if={hayErrorDetalle}>
+                                <p class="error" role="alert">No se pudieron cargar las respuestas: {errorDetalle}</p>
+                                <button type="button" class="boton" onclick={manejarReintentar}>Reintentar</button>
+                            </template>
+                            <template lwc:if={sinRespuestas}>
+                                <p class="apagado">Esta encuesta no tiene respuestas registradas.</p>
+                            </template>
+                            <template lwc:if={hayItems}>
+                                <dl class="respuestas">
+                                    <template for:each={items} for:item="i">
+                                        <div key={i.key} class="respuesta">
+                                            <dt>{i.pregunta}</dt>
+                                            <dd if:true={i.valor}><strong>{i.valor}</strong></dd>
+                                            <dd if:true={i.frases} class="secundario">{i.frases}</dd>
+                                            <dd if:true={i.comentario}><blockquote>{i.comentario}</blockquote></dd>
+                                        </div>
+                                    </template>
+                                </dl>
+                            </template>
+                            <template lwc:if={hayTemas}>
+                                <h4>Aspectos y temas elegidos</h4>
+                                <ul class="temas">
+                                    <template for:each={temas} for:item="t">
+                                        <li key={t.key}><strong>{t.aspecto}</strong><span>{t.temas}</span></li>
+                                    </template>
+                                </ul>
+                            </template>
+                        </div>
+
+                        <div if:true={ficha.seguimiento} class="seguimiento">
+                            <strong>Señal para dar seguimiento</strong>
+                            <p>La respuesta está en la zona baja. Revisa el comentario antes de contactar a la cuenta.</p>
+                            <span class="aviso">Aún no se registra el seguimiento en Salesforce; esta marca solo es una alerta.</span>
+                        </div>
+
+                        <button type="button" class="boton" onclick={manejarAbrirEnSalesforce}>Abrir en Salesforce</button>
+                        <button if:true={ficha.hayOrigen} type="button" class="boton" onclick={manejarAbrirOrigen}>{ficha.etiquetaOrigen}</button>
+                    </aside>
+                </div>
+            </template>
+            <template lwc:else>
+                <div class="vacio-grande">
+                    <strong>No encontramos encuestas</strong>
+                    <span>Prueba otra palabra o modifica los filtros globales de área, periodo, solución o cuenta.</span>
+                </div>
+            </template>
+        </section>
+    </div>
+</template>

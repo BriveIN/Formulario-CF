@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Satisfacci_n</fullName>
+    <columns>NAME</columns>
+    <columns>CuentaAsociada__c</columns>
+    <columns>Etapa_del_programa__c</columns>
+    <columns>Satisfaccion__c</columns>
+    <columns>SatisfaccionF__c</columns>
+    <columns>SatisfaccionCap__c</columns>
+    <columns>SatisfaccionImp__c</columns>
+    <columns>SatisfaccionPro__c</columns>
+    <columns>Satisfacci_n_mes_3__c</columns>
+    <columns>Satisfacci_n_mes_6__c</columns>
+    <columns>Satisfacci_n_mes_9__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>NAME</field>
+        <operation>notContain</operation>
+        <value>prueba</value>
+    </filters>
+    <filters>
+        <field>CREATED_DATE</field>
+        <operation>greaterOrEqual</operation>
+        <value>1/1/2025 12:00 AM</value>
+    </filters>
+    <label>Satisfacción</label>
+</ListView>

@@ -14,6 +14,8 @@ public with sharing class EncuestaCorreoResumen {
         public Integer personasToque2 = 0;
         public Integer personasToque3 = 0;
         public Integer personasCaducadas = 0;
+        /** Quien recibe este detalle lo recibe como DUEÑO DE LA OPORTUNIDAD (toque 3): lleva otro mensaje, que pide apoyar. */
+        public Boolean comoDueno = false;
         /** Lo necesario para dar seguimiento (la comparten todas las copias del detalle de un mismo registro). */
         public Seguimiento seg = new Seguimiento();
 
@@ -45,6 +47,8 @@ public with sharing class EncuestaCorreoResumen {
     public class Seguimiento {
         public String responsableNombre;
         public String responsableCorreo;
+        public Id oportunidadId;
+        public String oportunidadNombre;
         public Integer enviadas = 0; // personas con encuesta enviada
         public Integer contestadas = 0;
         public Integer sinContestar = 0;
@@ -269,6 +273,107 @@ public with sharing class EncuestaCorreoResumen {
         m.setToAddresses(new List<String>{ destino });
         m.setOrgWideEmailAddressId(remitenteId);
         m.setSubject('Encuestas de satisfacción: ' + titulo + ' (' + resumen + ')');
+        m.setPlainTextBody(String.join(texto, '\n'));
+        m.setHtmlBody(String.join(h, '\n'));
+        m.setSaveAsActivity(false);
+        return m;
+    }
+
+    private static String especialistaDe(Detalle d) {
+        return String.isNotBlank(d.seg.responsableNombre) ? d.seg.responsableNombre : 'el especialista del Centro de Especialidad';
+    }
+
+    /** Correos del cliente a quienes hoy les salió el tercer intento (para buscarlos), a lo más tres y cuántos más. */
+    private static String clientesDelToque3(Detalle d) {
+        List<String> correos = new List<String>();
+        for (Persona pe : d.seg.personas) {
+            if (pe.toque == 3 && pe.caduco != true && String.isNotBlank(pe.correo) && !correos.contains(pe.correo)) {
+                correos.add(pe.correo);
+            }
+        }
+        Integer total = correos.size();
+        while (correos.size() > 3) {
+            correos.remove(correos.size() - 1);
+        }
+        return String.join(correos, ', ') + (total > 3 ? ' y ' + (total - 3) + ' más' : '');
+    }
+
+    private static String cuentaDe(Detalle d) {
+        return String.isNotBlank(d.cuenta) ? d.cuenta : 'sin cuenta';
+    }
+
+    private static String oportunidadDe(Detalle d) {
+        return String.isNotBlank(d.seg.oportunidadNombre) ? d.seg.oportunidadNombre : 'sin nombre';
+    }
+
+    /** El texto de la campanita del dueño de la oportunidad (una por registro). */
+    public static String avisoParaDueno(Detalle d) {
+        return 'Cuenta: ' + cuentaDe(d) + ' · Oportunidad: ' + oportunidadDe(d) + '. Tercer intento: ' + especialistaDe(d) + ' envió la encuesta de satisfacción' +
+            (d.seg.caduca != null ? ' y caduca el ' + fecha(d.seg.caduca) : '') + '. Contacta a tu cliente para apoyarlo o coordínate con tu especialista.';
+    }
+
+    /** Correo al dueño de la oportunidad cuando sale el tercer intento: pide apoyar para conseguir la respuesta del cliente. */
+    public static Messaging.SingleEmailMessage armarParaDueno(String nombre, String destino, List<Detalle> detalles, Id remitenteId) {
+        String hola = String.isBlank(nombre) ? 'Hola' : 'Hola ' + nombre;
+        String fuente = EncuestaCorreo.FUENTE;
+        Boolean uno = detalles.size() == 1;
+        String titulo = 'Tu cliente aún no contesta su encuesta';
+        String intro = 'Tu especialista del Centro de Especialidad envió la encuesta de satisfacción y ya va el tercer intento para que el cliente la conteste.';
+        String pedido = 'Ponte en contacto con tu cliente para brindarle apoyo y conseguir su respuesta, o coordínate con tu especialista.';
+        String asunto = 'Apoya a conseguir la encuesta de satisfacción: ' +
+            (uno ? (String.isNotBlank(detalles[0].cuenta) ? detalles[0].cuenta : detalles[0].nombre) + (detalles[0].seg.caduca != null ? ' (caduca ' + fecha(detalles[0].seg.caduca) + ')' : '')
+                 : detalles.size() + ' registros en tercer intento');
+
+        List<String> h = new List<String>();
+        h.add('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">');
+        h.add('<meta name="color-scheme" content="light only"><title>' + titulo.escapeHtml4() + '</title></head>');
+        h.add('<body bgcolor="#f7f7f7" style="margin:0;padding:0;background-color:#f7f7f7;' + fuente + 'color:#2b2f33;">');
+        h.add('<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f7f7f7"><tr><td align="center" style="padding:24px 12px;">');
+        h.add('<table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e3e5e7;border-radius:20px;">');
+        h.add('<tr><td bgcolor="#5b6670" style="background-color:#5b6670;padding:28px 32px;border-radius:20px 20px 0 0;">');
+        h.add('<img src="' + EncuestaCorreo.LOGO_URL + '" alt="Brivé" width="101" height="40" style="display:block;width:101px;height:40px;margin:0 0 18px;">');
+        h.add('<h1 style="margin:0;' + fuente + 'font-size:24px;line-height:1.2;font-weight:700;color:#ffffff;">' + titulo.escapeHtml4() + '.</h1></td></tr>');
+        h.add('<tr><td style="padding:24px 32px 8px;' + fuente + 'font-size:16px;line-height:1.6;color:#2b2f33;">');
+        h.add('<p style="margin:0 0 12px;font-size:18px;font-weight:700;">' + hola.escapeHtml4() + ',</p>');
+        h.add('<p style="margin:0 0 12px;">' + intro.escapeHtml4() + '</p>');
+        h.add('<p style="margin:0;font-weight:700;">' + pedido.escapeHtml4() + '</p></td></tr>');
+        h.add('<tr><td style="padding:16px 32px 24px;">');
+        List<String> texto = new List<String>{ hola + ',', '', intro, pedido };
+        for (Detalle d : detalles) {
+            String sub = d.tipo + (String.isNotBlank(d.solucion) ? ' · ' + d.solucion : '');
+            String especialista = especialistaDe(d) + (String.isNotBlank(d.seg.responsableCorreo) ? ' (' + d.seg.responsableCorreo + ')' : '');
+            String clientes = clientesDelToque3(d);
+            List<String> lineas = new List<String>{ 'Cuenta: ' + cuentaDe(d), 'Oportunidad: ' + oportunidadDe(d), 'Tu especialista: ' + especialista };
+            if (String.isNotBlank(clientes)) {
+                lineas.add('Sin contestar: ' + clientes);
+            }
+            if (d.seg.caduca != null) {
+                lineas.add('La encuesta caduca el ' + fecha(d.seg.caduca));
+            }
+            h.add('<div style="border-top:1px solid #e3e5e7;padding:12px 0;' + fuente + 'font-size:14px;line-height:1.7;color:#2b2f33;">');
+            h.add('<a href="' + enlaceDelRegistro(d.id).escapeHtml4() + '" style="font-size:16px;font-weight:700;color:#2b2f33;text-decoration:underline;">' + String.valueOf(d.nombre).escapeHtml4() + '</a>');
+            h.add('<div style="font-size:13px;color:#5b6670;">' + sub.escapeHtml4() + '</div>');
+            texto.add('');
+            texto.add('- ' + d.nombre + ' [' + sub + ']');
+            for (String linea : lineas) {
+                if (linea.startsWith('Oportunidad: ') && d.seg.oportunidadId != null) {
+                    h.add('<div>Oportunidad: <a href="' + enlaceDelRegistro(d.seg.oportunidadId).escapeHtml4() + '" style="color:#2b2f33;text-decoration:underline;">' + oportunidadDe(d).escapeHtml4() + '</a></div>');
+                } else {
+                    h.add('<div>' + linea.escapeHtml4() + '</div>');
+                }
+                texto.add('  ' + linea);
+            }
+            texto.add('  ' + enlaceDelRegistro(d.id));
+            h.add('</div>');
+        }
+        h.add('</td></tr></table>');
+        h.add('<p style="margin:16px 0 0;' + fuente + 'font-size:12px;color:#5b6670;">Brivé · Seguimiento de encuestas de satisfacción</p>');
+        h.add('</td></tr></table></body></html>');
+
+        Messaging.SingleEmailMessage m = new Messaging.SingleEmailMessage();
+        m.setToAddresses(new List<String>{ destino });
+        m.setOrgWideEmailAddressId(remitenteId);
+        m.setSubject(asunto);
         m.setPlainTextBody(String.join(texto, '\n'));
         m.setHtmlBody(String.join(h, '\n'));
         m.setSaveAsActivity(false);

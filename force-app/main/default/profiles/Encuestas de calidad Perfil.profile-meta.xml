@@ -1,11 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Profile xmlns="http://soap.sforce.com/2006/04/metadata">
+    <applicationVisibilities>
+        <application>Dashboard_Encuestas</application>
+        <default>false</default>
+        <visible>false</visible>
+    </applicationVisibilities>
+    <applicationVisibilities>
+        <application>standard__LightningSalesConsole</application>
+        <default>false</default>
+        <visible>false</visible>
+    </applicationVisibilities>
+    <classAccesses>
+        <apexClass>EncuestaAsistentes</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaAsistentesTest</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaAutoEnvio</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaAutoEnvioTest</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
     <classAccesses>
         <apexClass>EncuestaController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
         <apexClass>EncuestaCorreo</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaCorreoResumen</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaCorreoTest</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaCuentaController</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaCuentaControllerTest</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaDashboardController</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaDashboardControllerTest</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
@@ -45,14 +95,72 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>EncuestaTestAcceso</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>EncuestaToques</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaToquesAutomaticos</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EncuestaToquesAutomaticosTest</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
         <apexClass>EncuestaToquesTest</apexClass>
         <enabled>false</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>SurveyTestingUtil</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>SurveyTestingUtil_Test</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>ViewShareSurveyComponentController</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>ViewShareSurveyComponentController_Test</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
     <custom>true</custom>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Capacitaci_n__c.Contacto__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Capacitaci_n__c.Satisfacci_n_Capacitaci_n__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Capacitaci_n__c.Satisfaccion_capacitacion__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Delivery_y_Desarrollo__c.Contacto__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Delivery_y_Desarrollo__c.Encuesta_de_Satisfaccion__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Delivery_y_Desarrollo__c.Satisfacion_del_Cliente__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>Encuesta_Definicion__mdt.Activa__c</field>
@@ -156,6 +264,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Encuesta_Pregunta__mdt.Tipo__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Encuesta_Responsable__mdt.Correo__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Encuesta_Responsable__mdt.Nombre_Corto__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -344,8 +462,68 @@
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.Satisfacci_n_de_la_capacitaci_n__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.Satisfacci_n_del_proyecto_entregado_del__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Programa_de_Acompa_amiento__c.Enlace_Encuesta__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Programa_de_Acompa_amiento__c.Satisfacci_n_Total__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Programa_de_Acompa_amiento__c.Satisfacci_n_mes_3__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Programa_de_Acompa_amiento__c.Satisfacci_n_mes_6__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Programa_de_Acompa_amiento__c.Satisfacci_n_mes_9__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Programa_de_Acompa_amiento__c.SatisfaccionCap__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Programa_de_Acompa_amiento__c.SatisfaccionF__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Programa_de_Acompa_amiento__c.SatisfaccionImp__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Programa_de_Acompa_amiento__c.SatisfaccionJ__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Programa_de_Acompa_amiento__c.SatisfaccionPro__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Programa_de_Acompa_amiento__c.Satisfaccion__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -389,10 +567,43 @@
         <readable>false</readable>
     </fieldPermissions>
     <layoutAssignments>
+        <layout>Capacitaci_n__c-Formato Capacitación</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Delivery_y_Desarrollo__c-Formato Delivery y Desarrollo</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Encuesta_Definicion__mdt-Formato Definición de encuesta</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Encuesta_Pregunta__mdt-Formato Pregunta de encuesta</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Encuesta_Responsable__mdt-Formato Responsable de encuestas</layout>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>Encuesta__c-Formato Encuesta</layout>
     </layoutAssignments>
     <layoutAssignments>
         <layout>Respuesta_Encuesta__c-Formato Respuesta de encuesta</layout>
     </layoutAssignments>
+    <layoutAssignments>
+        <layout>Survey_Question__c-Survey Question Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Survey__c-Survey Layout</layout>
+    </layoutAssignments>
+    <tabVisibilities>
+        <tab>Dashboard_Encuestas</tab>
+        <visibility>Hidden</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>Survey_Question__c</tab>
+        <visibility>Hidden</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>Survey__c</tab>
+        <visibility>Hidden</visibility>
+    </tabVisibilities>
     <userLicense>Guest User License</userLicense>
 </Profile>

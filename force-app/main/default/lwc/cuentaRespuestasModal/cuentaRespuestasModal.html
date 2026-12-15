@@ -1,0 +1,55 @@
+<template>
+    <lightning-modal-header label={titulo}></lightning-modal-header>
+    <lightning-modal-body>
+        <div class="cuerpo">
+            <div class="resumen">
+                <ul class="chips" if:true={chips.length}>
+                    <template for:each={listaChips} for:item="c">
+                        <li key={c.key} class="chip">{c.texto}</li>
+                    </template>
+                </ul>
+                <p class="contexto">{lineaContexto}</p>
+                <p if:true={hayCalificacion} class="calificacion">
+                    <span class="punto" style={estiloCalificacion}></span>
+                    <span>Calificación del especialista</span>
+                    <strong>{textoCalificacion}</strong>
+                </p>
+            </div>
+
+            <template lwc:if={cargando}>
+                <p class="apagado" role="status" aria-live="polite">Cargando respuestas…</p>
+            </template>
+            <template lwc:if={hayError}>
+                <p class="error" role="alert">No se pudieron cargar las respuestas: {error}</p>
+                <button type="button" class="boton" onclick={manejarReintentar}>Reintentar</button>
+            </template>
+            <template lwc:if={sinRespuestas}>
+                <p class="apagado">Esta encuesta no tiene respuestas registradas.</p>
+            </template>
+
+            <template lwc:if={mostrarRespuestas}>
+                <dl if:true={hayItems} class="respuestas">
+                    <template for:each={items} for:item="i">
+                        <div key={i.key} class="respuesta">
+                            <dt>{i.pregunta}</dt>
+                            <dd if:true={i.valor}><strong>{i.valor}</strong></dd>
+                            <dd if:true={i.frases} class="secundario">{i.frases}</dd>
+                            <dd if:true={i.comentario}><blockquote>{i.comentario}</blockquote></dd>
+                        </div>
+                    </template>
+                </dl>
+                <section if:true={hayTemas} class="temas-bloque">
+                    <h3>Aspectos y temas elegidos</h3>
+                    <ul class="temas">
+                        <template for:each={temas} for:item="t">
+                            <li key={t.key}><strong>{t.aspecto}</strong><span>{t.temas}</span></li>
+                        </template>
+                    </ul>
+                </section>
+            </template>
+        </div>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <button type="button" class="boton" onclick={manejarCerrar}>Cerrar</button>
+    </lightning-modal-footer>
+</template>
