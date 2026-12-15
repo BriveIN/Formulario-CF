@@ -6,6 +6,7 @@
  * Quién recibe qué sale de la etiqueta Encuesta_Lideres_Resumen: `correo|nombre|soluciones`, un líder por `;`. Cada solución es un texto
  * que debe venir en la "Solución Adquirida" de la encuesta (`entorno` toma toda la familia Entorno+; `evaluatest` también Nuevo,
  * Operativos e I.A.). No entran las cuentas de prueba (Patito). Si un líder no tiene encuestas, no se le manda correo.
+ * Van en copia los de la etiqueta Encuesta_Avisos_Copia (no en las pruebas ni en un sandbox).
  * En un sandbox el correo va a la primera dirección de Encuesta_Correos_Sandbox (o a la de Encuesta_Redireccion_Sandbox).
  */
 public without sharing class EncuestaResumenLideres implements Schedulable {
@@ -22,6 +23,9 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
     @TestVisible private static Boolean simularSandbox;
     /** Solo pruebas: sustituye el valor de la etiqueta. */
     @TestVisible private static String configuracionDePrueba;
+
+    /** Solo pruebas: sustituye las copias (etiqueta Encuesta_Avisos_Copia). */
+    @TestVisible private static String copiasDePrueba;
 
     public class Lider {
         public String correo;
@@ -69,6 +73,17 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
             resultado.add(l);
         }
         return resultado;
+    }
+
+    private static List<String> copias() {
+        String texto = copiasDePrueba != null ? copiasDePrueba : Label.Encuesta_Avisos_Copia;
+        List<String> correos = new List<String>();
+        for (String c : texto.split('[,;\\s]+')) {
+            if (c.contains('@')) {
+                correos.add(c.toLowerCase());
+            }
+        }
+        return correos;
     }
 
     private static List<Encuesta__c> delResumen() {
@@ -169,7 +184,11 @@ public without sharing class EncuestaResumenLideres implements Schedulable {
                 destino = redirecciones.containsKey(l.correo) ? redirecciones.get(l.correo) : (permitidos.isEmpty() ? null : permitidos[0]);
             }
             if (destino != null) {
-                correosArmados.add(armar(l.nombre, destino, suyas, remitente, toques));
+                Messaging.SingleEmailMessage mensaje = armar(l.nombre, destino, suyas, remitente, toques);
+                if (soloA == null && !esSandbox && !copias().isEmpty()) {
+                    mensaje.setCcAddresses(copias());
+                }
+                correosArmados.add(mensaje);
             }
         }
         if (!correosArmados.isEmpty() && !Test.isRunningTest()) {

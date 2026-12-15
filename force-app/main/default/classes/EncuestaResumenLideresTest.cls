@@ -32,6 +32,7 @@ private class EncuestaResumenLideresTest {
     static void cadaLiderRecibeSoloSusSoluciones() {
         EncuestaResumenLideres.configuracionDePrueba = CONFIG;
         EncuestaResumenLideres.simularSandbox = false;
+        EncuestaResumenLideres.copiasDePrueba = 'uno@brivesoluciones.com, dos@brivesoluciones.com';
         Test.startTest();
         new EncuestaResumenLideres().execute(null);
         Test.stopTest();
@@ -40,6 +41,7 @@ private class EncuestaResumenLideresTest {
         Messaging.SingleEmailMessage liz = EncuestaResumenLideres.correosArmados[0];
         Messaging.SingleEmailMessage pao = EncuestaResumenLideres.correosArmados[1];
         Assert.areEqual('liz@brivesoluciones.com', liz.getToAddresses()[0]);
+        Assert.areEqual(new List<String>{ 'uno@brivesoluciones.com', 'dos@brivesoluciones.com' }, liz.getCcAddresses(), 'Van en copia');
         Assert.isTrue(liz.getHtmlBody().contains('Entorno+ NOM035'));
         Assert.isTrue(liz.getHtmlBody().contains('Semana del ' + Datetime.now().addDays(-7).format('dd/MM') + ' al ' + Datetime.now().format('dd/MM/yyyy')), 'Dice de qué día a qué día es');
         Encuesta__c una = [SELECT Id FROM Encuesta__c WHERE Token__c = 'r-1'];
@@ -93,7 +95,9 @@ private class EncuestaResumenLideresTest {
     @IsTest
     static void laPruebaVaSoloAUnaDireccionDeBrive() {
         EncuestaResumenLideres.configuracionDePrueba = CONFIG;
+        EncuestaResumenLideres.copiasDePrueba = 'uno@brivesoluciones.com';
         EncuestaResumenLideres.enviarPrueba('revisa@brivesoluciones.com');
+        Assert.isTrue(EncuestaResumenLideres.correosArmados[0].getCcAddresses() == null || EncuestaResumenLideres.correosArmados[0].getCcAddresses().isEmpty(), 'La prueba no lleva copia');
         Assert.areEqual('revisa@brivesoluciones.com', EncuestaResumenLideres.correosArmados[1].getToAddresses()[0]);
         try {
             EncuestaResumenLideres.enviarPrueba('alguien@cliente.com');
